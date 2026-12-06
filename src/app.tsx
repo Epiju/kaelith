@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ISLANDS } from './data.ts';
-import { loadSave, markSeen, resetSave, withIsland, writeSave, type Save } from './engine/progress.ts';
-import { Intro } from './ui/Intro.tsx';
+import { loadSave, markSeen, resetSave, withIsland, withStats, writeSave, type Save } from './engine/progress.ts';
+import { BADGES, freshBadges, MAX_STARS, totalStars } from './game/badges.ts';
+import { HowTo } from './ui/HowTo.tsx';
 import { MapScreen } from './ui/MapScreen.tsx';
-import { PuzzleScreen } from './ui/PuzzleScreen.tsx';
+import { PuzzleScreen, type PlayEvent } from './ui/PuzzleScreen.tsx';
+import { Souvenirs } from './ui/Souvenirs.tsx';
+import { Title } from './ui/Title.tsx';
+import { Toast, Wipe } from './ui/Toasts.tsx';
 import { Prologue } from './ui/Prologue.tsx';
 import { Finale } from './ui/Finale.tsx';
 
-/** Views live in the hash (#lettre, #carte, #tapis, #perles, #grimoire, #fin) so the back button works. */
-type View = 'intro' | 'lettre' | 'carte' | 'fin' | string;
+/**
+ * Views live in the hash (#lettre, #regles, #souvenirs, #carte, #tapis, #perles, #grimoire, #fin) so the
+ * back button works. No hash is the title screen.
+ */
+type View = 'intro' | 'lettre' | 'regles' | 'souvenirs' | 'carte' | 'fin' | string;
 
 const ATELIER = 'atelier';
 
@@ -24,6 +31,17 @@ export function App() {
   const [atelier, setAtelier] = useState(() => location.hash === `#${ATELIER}` || sessionStorageGet('atelier'));
   // the island just finished: the map plays Diddy's journey to the next one
   const [voyage, setVoyage] = useState<number | undefined>(undefined);
+  // badges just earned, shown one after the other
+  const [toasts, setToasts] = useState<string[]>([]);
+  const [titleBusy, setTitleBusy] = useState(false);
+  // where the rules lead: back to the menu, or on to the map the first time
+  const [afterRules, setAfterRules] = useState<View>('intro');
+  const [wipe, setWipe] = useState(0);
+  const firstView = useRef(true);
+  useEffect(() => {
+    if (firstView.current) firstView.current = false;
+    else setWipe((w) => w + 1);
+  }, [view]);
 
   useEffect(() => {
     const onHash = () => {
@@ -46,6 +64,35 @@ export function App() {
       return n;
     });
 
+  // a badge deserved is a badge given, and announced
+  useEffect(() => {
+    const fresh = freshBadges(save);
+    if (!fresh.length) return;
+    const now = new Date().toString();
+    update((s) => ({
+      ...s,
+      badges: {
+        ...s.badges,
+        ...Object.fromEntries(fresh.map((b) => [b.id, now])),
+      },
+    }));
+    setToasts((t) => [...t, ...fresh.map((b) => b.id)]);
+  }, [save]);
+
+  const onEvent = (e: PlayEvent) =>
+    update((s) =>
+      withStats(s, (st) => {
+        if (e.type === 'wrong') return { wrong: st.wrong + 1 };
+        if (e.type === 'hint') return { hints: st.hints + 1 };
+        const h = new Date().getHours();
+        return {
+          words: st.words + 1,
+          bestCombo: Math.max(st.bestCombo, e.combo),
+          night: st.night || h < 5,
+        };
+      }),
+    );
+
   const go = (v: View) => {
     if (v === 'intro') history.pushState(null, '', location.pathname + location.search);
     else location.hash = v;
@@ -61,62 +108,110 @@ export function App() {
   // remember which islands were already finished, to notice the moment one is
   const wasDone = useRef(ISLANDS.map((_, i) => done(i)));
 
-  const idx = ISLANDS.findIndex((x) => x.id === view);
-  if (idx >= 0 && unlocked(idx)) {
-    const island = ISLANDS[idx]!;
-    const next = ISLANDS[idx + 1];
+  const toast = toasts[0] && !(view === 'intro' && titleBusy) ? <Toast key={toasts[0]} id={toasts[0]} onDone={() => setToasts((t) => t.slice(1))} /> : null;
+  const overlay = (
+    <>
+      {toast}
+      {wipe > 0 && <Wipe key={wipe} onDone={() => setWipe(0)} />}
+    </>
+  );
+  return (
+    <>
+      {screen()}
+      {overlay}
+    </>
+  );
+
+  function screen() {
+    const idx = ISLANDS.findIndex((x) => x.id === view);
+    if (idx >= 0 && unlocked(idx)) {
+      const island = ISLANDS[idx]!;
+      const next = ISLANDS[idx + 1];
+      return (
+        <PuzzleScreen
+          key={island.id}
+          island={island}
+          saved={save.islands[island.id]}
+          seenIntro={seen(island.id)}
+          onIntroSeen={() => update((s) => markSeen(s, island.id))}
+          onSave={(st, d) => {
+            if (d && !wasDone.current[idx]) {
+              wasDone.current[idx] = true;
+              setVoyage(idx);
+            }
+            update((s) => withIsland(s, island.id, st, d));
+          }}
+          onEvent={onEvent}
+          onBack={() => go('carte')}
+          onNext={() => go(next ? 'carte' : 'fin')}
+          nextLabel={next ? `Cap sur ${next.name}` : 'Lire le chapitre 11'}
+        />
+      );
+    }
+    if (view === 'lettre')
+      return (
+        <Prologue
+          onDone={() => {
+            update((s) => markSeen(s, 'prologue'));
+            if (seen('howto')) go('carte');
+            else (setAfterRules('carte'), go('regles'));
+          }}
+        />
+      );
+    if (view === 'regles')
+      return (
+        <HowTo
+          doneLabel={afterRules === 'carte' ? 'Vers l’archipel' : 'Compris !'}
+          onDone={() => {
+            update((s) => markSeen(s, 'howto'));
+            go(afterRules);
+            setAfterRules('intro');
+          }}
+        />
+      );
+    if (view === 'souvenirs') return <Souvenirs save={save} islands={ISLANDS} onBack={() => go('intro')} />;
+    if (view === 'fin' && allDone)
+      return <Finale onBack={() => go('carte')} onEnd={() => update((s) => (s.stats?.finale ? s : withStats(s, () => ({ finale: true }))))} />;
+    if (view === 'carte' || idx >= 0 || view === 'fin') {
+      return (
+        <MapScreen
+          islands={ISLANDS}
+          save={save}
+          unlocked={unlocked}
+          allDone={allDone}
+          atelier={atelier}
+          voyage={voyage}
+          onVoyageDone={() => setVoyage(undefined)}
+          onOpen={(id) => go(id)}
+          onFinale={() => go('fin')}
+          onLetter={() => go('lettre')}
+          onMenu={() => go('intro')}
+        />
+      );
+    }
+    const started = Object.values(save.islands).some((x) => x.entries.some(Boolean));
     return (
-      <PuzzleScreen
-        key={island.id}
-        island={island}
-        saved={save.islands[island.id]}
-        seenIntro={seen(island.id)}
-        onIntroSeen={() => update((s) => markSeen(s, island.id))}
-        onSave={(st, d) => {
-          if (d && !wasDone.current[idx]) {
-            wasDone.current[idx] = true;
-            setVoyage(idx);
-          }
-          update((s) => withIsland(s, island.id, st, d));
-        }}
-        onBack={() => go('carte')}
-        onNext={() => go(next ? 'carte' : 'fin')}
-        nextLabel={next ? `Cap sur ${next.name}` : 'Lire le chapitre 11'}
-      />
-    );
-  }
-  if (view === 'lettre')
-    return (
-      <Prologue
-        onDone={() => {
-          update((s) => markSeen(s, 'prologue'));
-          go('carte');
-        }}
-      />
-    );
-  if (view === 'fin' && allDone) return <Finale onBack={() => go('carte')} />;
-  if (view === 'carte' || idx >= 0 || view === 'fin') {
-    return (
-      <MapScreen
-        islands={ISLANDS}
-        save={save}
-        unlocked={unlocked}
-        allDone={allDone}
-        atelier={atelier}
-        voyage={voyage}
-        onVoyageDone={() => setVoyage(undefined)}
-        onOpen={(id) => go(id)}
-        onFinale={() => go('fin')}
+      <Title
+        started={started}
+        openingSeen={seen('opening')}
+        badges={Object.keys(save.badges ?? {}).length}
+        badgeTotal={BADGES.length}
+        stars={totalStars(save)}
+        maxStars={MAX_STARS}
+        onPhase={(p) => setTitleBusy(p !== 'menu')}
+        onPlay={() => go(seen('prologue') ? 'carte' : 'lettre')}
+        onHowTo={() => (setAfterRules('intro'), go('regles'))}
+        onSouvenirs={() => go('souvenirs')}
         onLetter={() => go('lettre')}
+        onOpeningSeen={() => update((s) => markSeen(s, 'opening'))}
+        onPet={() => update((s) => withStats(s, (st) => ({ pets: st.pets + 1 })))}
         onReset={() => {
           wasDone.current = ISLANDS.map(() => false);
-          setSave(resetSave());
+          setSave((s) => resetSave(s));
         }}
       />
     );
   }
-  const started = Object.values(save.islands).some((x) => x.entries.some(Boolean));
-  return <Intro started={started} onStart={() => go(seen('prologue') ? 'carte' : 'lettre')} />;
 }
 
 function sessionStorageGet(k: string) {

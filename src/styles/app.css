@@ -46,8 +46,7 @@ button:focus-visible {
   stroke-linejoin: round;
 }
 
-/* ---------- linen hub: intro, map, finale ---------- */
-.intro,
+/* ---------- linen hub: map, letters, finale ---------- */
 .map,
 .prologue,
 .finale {
@@ -100,79 +99,6 @@ button:focus-visible {
 }
 .center {
   text-align: center;
-}
-
-/* intro */
-.intro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-}
-.hoop {
-  width: min(86vw, 380px, 40dvh);
-  height: auto;
-}
-.hoop-outer {
-  fill: none;
-  stroke: #b9864f;
-  stroke-width: 13;
-}
-.hoop-inner {
-  fill: none;
-  stroke: #d8a874;
-  stroke-width: 3;
-}
-.hoop-cloth {
-  fill: #f8f1e1;
-}
-.hoop-screw {
-  fill: #8a5f33;
-}
-.intro-text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
-  max-width: 34rem;
-}
-.series {
-  margin: 0;
-  font-weight: 500;
-  font-size: 15px;
-  color: #8e2c3a;
-}
-.intro h1 {
-  margin: 0;
-  font: 600 clamp(48px, 13vw, 76px) / 1 'Pixelify Sans', monospace;
-  letter-spacing: -0.02em;
-}
-.intro h1 span {
-  display: block;
-  margin-top: 10px;
-  font: 500 clamp(18px, 4.8vw, 23px) / 1.2 'Rubik', system-ui, sans-serif;
-  letter-spacing: 0;
-  color: #0e7c7b;
-}
-.lede {
-  margin: 0 0 6px;
-  font-size: 17px;
-  max-width: 34ch;
-}
-@media (min-width: 820px) and (min-height: 560px) {
-  .intro {
-    flex-direction: row;
-    gap: 56px;
-  }
-  .intro-text {
-    align-items: flex-start;
-    text-align: left;
-  }
-  .hoop {
-    width: min(44vw, 460px, 76dvh);
-  }
 }
 
 /* map */
@@ -1334,7 +1260,6 @@ button:focus-visible {
 
 /* Pixelify draws fi and fl like an A ("sans fin" read "sans An"). This sits in its own rule at the
    end because the font shorthand resets ligatures and the minifier reorders declarations in a rule. */
-.intro h1,
 .map-head h1,
 .island-name,
 .theme-tapis {

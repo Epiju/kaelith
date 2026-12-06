@@ -7,7 +7,7 @@ import { onSoundChange, setSound, soundOn } from '../audio/sound.ts';
  */
 export function SoundToggle({ inline = false }: { inline?: boolean }) {
   const [on, setOn] = useState(soundOn());
-  useEffect(() => onSoundChange(setOn), []);
+  useEffect(() => onSoundChange(() => setOn(soundOn())), []);
   const label = on ? 'Couper le son' : 'Activer le son';
   return (
     <button

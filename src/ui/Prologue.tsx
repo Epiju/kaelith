@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { sfx } from '../audio/sound.ts';
-import { useMusic } from '../audio/useMusic.ts';
+import { sfx, useMusic } from '../audio/sound.ts';
 import { Scene } from '../story/scenes.tsx';
 import { PROLOGUE } from '../story/text.ts';
 import { LetterPaper, letterDuration } from './Letter.tsx';
@@ -19,7 +18,7 @@ export function Prologue({ onDone }: { onDone: () => void }) {
 
   // the wind brings the parchment; the music box plays while she reads
   useEffect(() => (open ? undefined : sfx.wind(4.6)), [open]);
-  useMusic(open, { volume: 0.8 });
+  useMusic(open ? 'lullaby' : null, { volume: 0.8 });
 
   return (
     <main class="screen prologue story-page">

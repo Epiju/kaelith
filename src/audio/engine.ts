@@ -1,0 +1,280 @@
+/**
+ * The sound engine: one audio context, a small wooden-box room, and two buses (music and effects) that can be
+ * turned off separately. Everything is synthesised in the browser: there are no audio files.
+ * On iPhone, audio can only start inside a tap: every tap wakes it up if needed.
+ */
+
+const KEYS = { music: 'kaelith:music', sfx: 'kaelith:sfx', legacy: 'kaelith:sound' };
+/** overall level: phone speakers are small */
+const LOUDNESS = 1.5;
+
+export interface Prefs {
+  music: boolean;
+  sfx: boolean;
+}
+
+let prefs: Prefs = readPrefs();
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+let musicBus: GainNode | null = null;
+let sfxBus: GainNode | null = null;
+const listeners = new Set<(p: Prefs) => void>();
+const unlockListeners = new Set<() => void>();
+
+function readPrefs(): Prefs {
+  try {
+    const legacyOff = localStorage.getItem(KEYS.legacy) === 'off';
+    const m = localStorage.getItem(KEYS.music);
+    const s = localStorage.getItem(KEYS.sfx);
+    return { music: m ? m === 'on' : !legacyOff, sfx: s ? s === 'on' : !legacyOff };
+  } catch {
+    return { music: true, sfx: true };
+  }
+}
+
+export const getPrefs = () => prefs;
+export const soundOn = () => prefs.music || prefs.sfx;
+
+export function onSoundChange(f: (p: Prefs) => void) {
+  listeners.add(f);
+  return () => void listeners.delete(f);
+}
+
+/** Runs once the audio context exists (after the first tap), so the music can start. */
+export function onUnlock(f: () => void) {
+  unlockListeners.add(f);
+}
+
+export function setPrefs(p: Partial<Prefs>) {
+  prefs = { ...prefs, ...p };
+  try {
+    localStorage.setItem(KEYS.music, prefs.music ? 'on' : 'off');
+    localStorage.setItem(KEYS.sfx, prefs.sfx ? 'on' : 'off');
+    localStorage.removeItem(KEYS.legacy);
+  } catch {
+    /* private browsing: the choice lasts for this visit */
+  }
+  if (ctx && musicBus && sfxBus) {
+    musicBus.gain.setTargetAtTime(prefs.music ? 1 : 0, ctx.currentTime, 0.05);
+    sfxBus.gain.setTargetAtTime(prefs.sfx ? 1 : 0, ctx.currentTime, 0.05);
+    // a silent page gives the phone's audio back to other apps
+    if (!soundOn()) setTimeout(() => !soundOn() && ctx?.state === 'running' && void ctx.suspend(), 250);
+  }
+  if (soundOn()) unlock();
+  listeners.forEach((f) => f(prefs));
+}
+
+/** The corner speaker: everything on, or everything off. */
+export const setSound = (v: boolean) => setPrefs({ music: v, sfx: v });
+
+/** Called on every tap and key press: creates or resumes the audio context inside the gesture. */
+export function unlock() {
+  if (!soundOn()) return;
+  if (!ctx) {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    // iPhone: play even when the ring switch is on silent, since sound is part of the gift
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    if (nav.audioSession) nav.audioSession.type = 'playback';
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = LOUDNESS;
+    master.connect(ctx.destination);
+    const room = makeRoom(ctx, master);
+    musicBus = ctx.createGain();
+    musicBus.gain.value = prefs.music ? 1 : 0;
+    musicBus.connect(room);
+    sfxBus = ctx.createGain();
+    sfxBus.gain.value = prefs.sfx ? 1 : 0;
+    sfxBus.connect(room);
+    // an empty buffer fully unlocks older iPhones
+    const b = ctx.createBufferSource();
+    b.buffer = ctx.createBuffer(1, 1, 22050);
+    b.connect(ctx.destination);
+    b.start();
+    unlockListeners.forEach((f) => f());
+  }
+  if (ctx.state !== 'running') void ctx.resume();
+}
+
+export function installUnlock() {
+  for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.hidden) void ctx.suspend();
+    else if (soundOn()) void ctx.resume();
+  });
+}
+
+/** True once a tap has started the audio. */
+export const audioReady = () => !!ctx;
+
+export function sfxOut() {
+  return prefs.sfx && ctx && sfxBus ? { c: ctx, out: sfxBus as AudioNode } : null;
+}
+
+export function musicOut() {
+  return prefs.music && ctx && musicBus ? { c: ctx, out: musicBus as AudioNode } : null;
+}
+
+/** A short, warm reflection, like a music box in a wooden case. */
+function makeRoom(c: AudioContext, out: AudioNode) {
+  const input = c.createGain();
+  const dry = c.createGain();
+  dry.gain.value = 0.86;
+  input.connect(dry).connect(out);
+  const wet = c.createGain();
+  wet.gain.value = 0.22;
+  for (const [t, fb] of [
+    [0.071, 0.32],
+    [0.113, 0.26],
+  ] as const) {
+    const d = c.createDelay(1);
+    d.delayTime.value = t;
+    const f = c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 2600;
+    const g = c.createGain();
+    g.gain.value = fb;
+    input.connect(d);
+    d.connect(f).connect(g).connect(d);
+    f.connect(wet);
+  }
+  wet.connect(out);
+  return input;
+}
+
+/* ---------- instruments ---------- */
+
+export const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+
+function env(c: AudioContext, t: number, peak: number, end: number, attack = 0.004) {
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(peak, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  return g;
+}
+
+function osc(c: AudioContext, type: OscillatorType, f: number) {
+  const o = c.createOscillator();
+  o.type = type;
+  o.frequency.value = f;
+  return o;
+}
+
+/** One tine of the music box: a bright attack and a long, soft ring. */
+export function tine(c: AudioContext, out: AudioNode, midi: number, t: number, vol = 0.16, len = 1.6) {
+  const f = hz(midi);
+  for (const [ratio, amp] of [
+    [1, 1],
+    [2, 0.22],
+    [3.01, 0.09],
+    [4.2, 0.05],
+  ] as const) {
+    if (f * ratio > 12000) continue;
+    const end = t + len / Math.sqrt(ratio);
+    const o = osc(c, 'sine', f * ratio);
+    o.connect(env(c, t, vol * amp, end)).connect(out);
+    o.start(t);
+    o.stop(end + 0.05);
+  }
+}
+
+/** A wooden bar: marimba-like, short and round. */
+export function pluck(c: AudioContext, out: AudioNode, midi: number, t: number, vol = 0.08, len = 0.45) {
+  const f = hz(midi);
+  for (const [ratio, amp, l] of [
+    [1, 1, len],
+    [3.99, 0.3, len * 0.22],
+    [9.8, 0.06, 0.03],
+  ] as const) {
+    if (f * ratio > 12000) continue;
+    const o = osc(c, 'sine', f * ratio);
+    o.connect(env(c, t, vol * amp, t + l, 0.002)).connect(out);
+    o.start(t);
+    o.stop(t + l + 0.05);
+  }
+}
+
+/** A plucked double bass, a little goofy. */
+export function bass(c: AudioContext, out: AudioNode, midi: number, t: number, vol = 0.12, len = 0.4) {
+  const o = osc(c, 'triangle', hz(midi));
+  const f = c.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.setValueAtTime(1400, t);
+  f.frequency.exponentialRampToValueAtTime(300, t + len);
+  o.connect(f).connect(env(c, t, vol, t + len, 0.006)).connect(out);
+  o.start(t);
+  o.stop(t + len + 0.05);
+}
+
+/** A wood block. */
+export function tok(c: AudioContext, out: AudioNode, t: number, vol = 0.06, pitch = 1) {
+  const o = osc(c, 'sine', 1050 * pitch);
+  o.frequency.exponentialRampToValueAtTime(760 * pitch, t + 0.05);
+  o.connect(env(c, t, vol, t + 0.07, 0.001)).connect(out);
+  o.start(t);
+  o.stop(t + 0.1);
+}
+
+/** A soft shaker. */
+export function shaker(c: AudioContext, out: AudioNode, t: number, vol = 0.03) {
+  const n = noise(c);
+  const f = c.createBiquadFilter();
+  f.type = 'highpass';
+  f.frequency.value = 6500;
+  n.connect(f).connect(env(c, t, vol, t + 0.05, 0.01)).connect(out);
+  n.start(t, Math.random());
+  n.stop(t + 0.08);
+}
+
+/** A felt kick, barely there. */
+export function kick(c: AudioContext, out: AudioNode, t: number, vol = 0.1) {
+  const o = osc(c, 'sine', 120);
+  o.frequency.exponentialRampToValueAtTime(45, t + 0.14);
+  o.connect(env(c, t, vol, t + 0.18, 0.003)).connect(out);
+  o.start(t);
+  o.stop(t + 0.2);
+}
+
+let noiseBuf: AudioBuffer | null = null;
+export function noise(c: AudioContext) {
+  if (!noiseBuf || noiseBuf.sampleRate !== c.sampleRate) {
+    noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = c.createBufferSource();
+  s.buffer = noiseBuf;
+  s.loop = true;
+  return s;
+}
+
+/** A breath of filtered noise: paper, wind, a whoosh. */
+export function hiss(c: AudioContext, out: AudioNode, t: number, len: number, from: number, to: number, vol: number, q = 1.2) {
+  const n = noise(c);
+  const f = c.createBiquadFilter();
+  f.type = 'bandpass';
+  f.Q.value = q;
+  f.frequency.setValueAtTime(from, t);
+  f.frequency.exponentialRampToValueAtTime(to, t + len);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + len * 0.35);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  n.connect(f).connect(g).connect(out);
+  n.start(t, Math.random());
+  n.stop(t + len + 0.05);
+}
+
+export function blip(c: AudioContext, out: AudioNode, t: number, from: number, to: number, len: number, vol: number, type: OscillatorType = 'triangle') {
+  const o = osc(c, type, from);
+  o.frequency.exponentialRampToValueAtTime(to, t + len);
+  const g = c.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + len + 0.02);
+}

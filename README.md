@@ -10,7 +10,7 @@ Everything is in French. The app is built for phones, works offline once loaded,
 ```sh
 npm install
 npm run dev        # http://localhost:5173/kaelith/
-npm test           # engine tests
+npm test           # engine and badge tests
 npm run build      # type check + production build in dist/
 ```
 
@@ -67,14 +67,28 @@ Everything else that is told lives in `src/story/text.ts`:
 
 The pictures are in `src/story/scenes.tsx`. Each one is a small embroidered scene, made from the sprites in `src/art/sprites.ts`, that plays when it appears.
 
+## Title, menu and rewards
+
+The game opens on a title screen at night: a tap opens the book. The first time, a short opening plays, timed on the music: the floating island rises, Ashaël, Jorren and Diddy pop in, and the title is sewn stitch by stitch (`src/ui/Title.tsx`). It can be skipped, and replayed from Options.
+
+From the menu:
+
+- **Jouer / Continuer**: the first time, the parchment, then the rules (`src/ui/HowTo.tsx`, a little grid that plays itself), then the map.
+- **Comment jouer**: the rules again.
+- **Souvenirs**: the album of stars and badges (`src/ui/Souvenirs.tsx`).
+- **Options** (the gear): music and effects, replay the opening, reread the parchment, start the voyage again. Starting again clears the islands and the story, and keeps the badges.
+
+The three heroes on the title screen can be tapped. Each island gives up to three stars: three without help, two with one or two hints, one with more. The twelve badges are listed in `src/game/badges.ts`; each one is a test on the save, so they are worked out again on every change and can never be lost.
+
 ## Sound
 
-All the sound is made in the browser by `src/audio/sound.ts`, so there are no audio files:
+All the sound is made in the browser (`src/audio/`), so there are no audio files:
 
-- a music-box lullaby, played during the first letter and chapter 11;
-- small effects for keys, words found, hints, page turns, the wind and Diddy's flight.
+- `engine.ts`: the audio context, two buses (music, effects) and the instruments;
+- `music.ts`: the title theme (a bouncy tune for marimba and music box, with a short intro the opening is timed on) and the lullaby played during the letters and chapter 11;
+- `sfx.ts`: the effects, named after what happens (keys, words found, hints, stars, badges, Diddy's bark and sneeze…).
 
-On iPhone it starts after the first tap and plays even when the phone is on silent. The speaker button turns it off, and the choice is remembered.
+On iPhone it starts after the first tap and plays even when the phone is on silent. Music and effects can be turned off separately in Options, and the choice is remembered.
 
 ## Where things are
 
@@ -82,10 +96,13 @@ On iPhone it starts after the first tap and plays even when the phone is on sile
 | --- | --- |
 | `src/engine/` | Normalising answers, grid layout, play rules, saving progress |
 | `src/art/sprites.ts` | The cross-stitch characters and objects, one letter per stitch colour |
+| `src/art/` | Also: the sewn logo, the living heroes (blink, breathe, react), islands and the fir drawn by rule, badge patches |
+| `src/game/badges.ts` | Stars and badges |
 | `src/story/` | All the storytelling text, and the animated scenes |
 | `src/audio/` | Synthesised music and sound effects |
-| `src/ui/` | Intro, prologue, map, puzzle screen, chapter cards, island endings, chapter 11 |
+| `src/ui/` | Title and menu, rules, album, prologue, map, puzzle screen, chapter cards, island endings, chapter 11 |
 | `src/styles/app.css` | The three island themes (`.theme-tapis`, `.theme-perles`, `.theme-grimoire`) |
+| `src/styles/game.css` | Title, menu, rules, album, rewards and transitions |
 | `scripts/layout.ts` | Builds the grids from `content/islands.json` |
 
 ## Publishing

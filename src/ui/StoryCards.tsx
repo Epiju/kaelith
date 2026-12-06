@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { StitchG } from '../art/Stitched.tsx';
 import { sfx } from '../audio/sound.ts';
 import type { Island } from '../data.ts';
 import { Scene } from '../story/scenes.tsx';
@@ -32,20 +33,37 @@ export function ChapterCard({ island, onClose }: { island: Island; onClose: () =
 }
 
 /** The island's last word is found: its part of the story plays out. */
-export function IslandOutro({ island, nextLabel, onNext, onReview }: { island: Island; nextLabel: string; onNext: () => void; onReview: () => void }) {
+const STAR_WORDS = ['', 'Une étoile… et quelques éternuements.', 'Deux étoiles : joli voyage !', 'Trois étoiles, sans aucune aide !'];
+const STARS_AT = 0.5;
+
+export function IslandOutro({ island, stars, nextLabel, onNext, onReview }: { island: Island; stars: number; nextLabel: string; onNext: () => void; onReview: () => void }) {
   const outro = OUTROS[island.id];
   const last = outro.beats[outro.beats.length - 1]!.at;
   const [ready, setReady] = useState(false);
+  const [lit, setLit] = useState(0);
   useEffect(() => {
     const t = setTimeout(() => setReady(true), (last + 1.4) * 1000);
+    // the stars light up one by one, each a note higher
+    const st = Array.from({ length: stars }, (_, k) => setTimeout(() => (setLit(k + 1), sfx.star(k)), (STARS_AT + k * 0.45) * 1000));
+    if (stars === 3) st.push(setTimeout(() => sfx.tada(), (STARS_AT + 1.5) * 1000));
     // the lines they say ring a note each: low for Jorren, high for Ashaël
     const voices = outro.beats.flatMap((b) => (b.voice ? [setTimeout(() => sfx.voice(b.voice!), (b.at + 0.3) * 1000)] : []));
-    return () => [t, ...voices].forEach(clearTimeout);
+    return () => [t, ...st, ...voices].forEach(clearTimeout);
   }, []);
   return (
     <div class="story-card outro" role="dialog" aria-modal="true" aria-label={`${island.name} : île terminée`}>
       <div class="story-inner">
         <p class="kicker">Île terminée</p>
+        <div class="outro-stars" role="img" aria-label={`${stars} étoiles sur 3`}>
+          {[0, 1, 2].map((k) => (
+            <svg key={k} class={k < lit ? 'o-star lit' : 'o-star'} viewBox="0 0 28 28" width="44" height="44" aria-hidden="true">
+              <StitchG name={k < lit ? 'star' : 'starOff'} s={4} />
+            </svg>
+          ))}
+        </div>
+        <p class="outro-star-words" style={{ animationDelay: `${STARS_AT + stars * 0.45}s` }}>
+          {STAR_WORDS[stars]}
+        </p>
         <div class="story-scene">
           <Scene id={outro.scene} />
         </div>

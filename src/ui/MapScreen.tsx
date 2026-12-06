@@ -1,29 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { islandRows } from '../art/shapes.ts';
 import { stitchMarkup } from '../art/sprites.ts';
 import { StitchG } from '../art/Stitched.tsx';
-import { sfx } from '../audio/sound.ts';
+import { sfx, useMusic } from '../audio/sound.ts';
+import { islandStars, MAX_STARS, totalStars } from '../game/badges.ts';
 import type { Island } from '../data.ts';
 import type { Save } from '../engine/progress.ts';
 import { SoundToggle } from './SoundToggle.tsx';
-
-/** Island shapes are embroidered too: a noisy disc of stitches with a darker rim. */
-function islandRows(r: number, seed: number, fill: string, rim: string, sand: string) {
-  const rows: string[] = [];
-  const size = r * 2 + 1;
-  for (let y = 0; y < size; y++) {
-    let row = '';
-    for (let x = 0; x < size; x++) {
-      const dx = x - r;
-      const dy = (y - r) * 1.15;
-      const a = Math.atan2(dy, dx);
-      const edge = r * (0.8 + 0.12 * Math.sin(a * 3 + seed) + 0.08 * Math.sin(a * 5 + seed * 2));
-      const d = Math.hypot(dx, dy);
-      row += d > edge ? '.' : d > edge - 1.2 ? sand : d > edge - 2.3 ? rim : fill;
-    }
-    rows.push(row);
-  }
-  return rows;
-}
 
 // labels sit beside their island, on the open-sea side
 const SPOTS = [
@@ -113,11 +96,11 @@ interface Props {
   onOpen: (id: string) => void;
   onFinale: () => void;
   onLetter: () => void;
-  onReset: () => void;
+  onMenu: () => void;
 }
 
-export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, onVoyageDone, onOpen, onFinale, onLetter, onReset }: Props) {
-  const [confirm, setConfirm] = useState(false);
+export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, onVoyageDone, onOpen, onFinale, onLetter, onMenu }: Props) {
+  useMusic('title', { volume: 0.45 });
   const travelling = voyage !== undefined && voyage + 1 < islands.length ? voyage : undefined;
   const [lift, setLift] = useState(false);
   useEffect(() => {
@@ -149,6 +132,20 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
 
   return (
     <main class="screen map">
+      <nav class="map-top">
+        <button type="button" class="chip" onClick={() => (sfx.tap(), onMenu())}>
+          <svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true">
+            <path d="M14 4l-7 7 7 7" />
+          </svg>
+          Menu
+        </button>
+        <span class="chip star-chip" aria-label={`${totalStars(save)} étoiles sur ${MAX_STARS}`}>
+          <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+            <StitchG name="star" s={2} />
+          </svg>
+          {totalStars(save)}/{MAX_STARS}
+        </span>
+      </nav>
       <header class="map-head">
         <h1>L’Archipel de Kaelith</h1>
         <p>Trois îles, trois grilles. La suivante s’ouvre quand la précédente est terminée.</p>
@@ -156,6 +153,12 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
       <div class="map-wrap">
         <svg class="map-art" viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true">
           <g dangerouslySetInnerHTML={{ __html: art }} />
+          <g class="map-cloud" style={{ animationDelay: '-6s' }}>
+            <StitchG name="cloud" s={4} x={0} y={30} />
+          </g>
+          <g class="map-cloud slow" style={{ animationDelay: '-20s' }}>
+            <StitchG name="cloud" s={3} x={0} y={300} />
+          </g>
           <path d={path} class="route" />
           {SPOTS.map((p, i) => (
             <StitchG key={i} name={p.icon} s={4} x={p.x - (p.icon === 'carpet' ? 22 : p.icon === 'book' ? 18 : 10)} y={p.y - 14} />
@@ -181,6 +184,7 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
               key={isl.id}
               class={`island-btn ${done ? 'done' : ''} ${open ? '' : 'locked'}`}
               style={{
+                animationDelay: `${0.25 + i * 0.12}s`,
                 top: `${(spot.y / VH) * 100}%`,
                 ...(spot.side === 'right' ? { left: `${((spot.x + 60) / VW) * 100}%` } : { right: `${((VW - spot.x + 60) / VW) * 100}%` }),
               }}
@@ -189,6 +193,15 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
             >
               <span class="island-name">{isl.name}</span>
               <span class="island-status">{status}</span>
+              {done && (
+                <span class="island-stars" aria-label={`${islandStars(save, isl.id)} étoiles sur 3`}>
+                  {[0, 1, 2].map((k) => (
+                    <svg key={k} width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                      <StitchG name={k < islandStars(save, isl.id) ? 'star' : 'starOff'} s={2} />
+                    </svg>
+                  ))}
+                </span>
+              )}
             </button>
           );
         })}
@@ -206,21 +219,6 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
           Relire le parchemin de Julien
         </button>
         <SoundToggle inline />
-        {confirm ? (
-          <p class="reset-row">
-            Tout effacer ?{' '}
-            <button type="button" class="link" onClick={() => (onReset(), setConfirm(false))}>
-              Oui, recommencer
-            </button>{' '}
-            <button type="button" class="link" onClick={() => setConfirm(false)}>
-              Non
-            </button>
-          </p>
-        ) : (
-          <button type="button" class="link" onClick={() => setConfirm(true)}>
-            Recommencer le voyage
-          </button>
-        )}
       </footer>
     </main>
   );

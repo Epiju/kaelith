@@ -13,6 +13,7 @@ import '@fontsource/bagel-fat-one/400.css';
 import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/900.css';
 import './styles/app.css';
+import './styles/game.css';
 import { App } from './app.tsx';
 import { installUnlock } from './audio/sound.ts';
 

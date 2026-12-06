@@ -45,6 +45,9 @@ export const THREADS: Record<string, string> = {
   F: '#285634', // leaf shade
   J: '#2F9C7A', // jade dragon
   y: '#FFE38A', // warm glow, sparks
+  e: '#CBBFA6', // unlit: a star not earned, a badge still to win
+  I: '#B8C3CF', // needle steel
+  M: '#6F7C8C', // steel shade
 };
 
 export type SpriteName =
@@ -74,7 +77,18 @@ export type SpriteName =
   | 'dragon'
   | 'spark'
   | 'mote'
-  | 'flame';
+  | 'flame'
+  | 'star'
+  | 'starOff'
+  | 'needle'
+  | 'wand'
+  | 'paw'
+  | 'hat'
+  | 'gift'
+  | 'giftb'
+  | 'snow'
+  | 'cloud'
+  | 'makihead';
 
 export const SPRITES: Record<SpriteName, string[]> = {
   ashael: [
@@ -387,6 +401,110 @@ export const SPRITES: Record<SpriteName, string[]> = {
     'CGGGGC.K',
     'CGGGGCK',
     '.CCCC..',
+  ],
+  star: [
+    '...E...',
+    '..EyE..',
+    'EEEyEEE',
+    '.EyyyE.',
+    '..EEE..',
+    '.EE.EE.',
+    '.E...E.',
+  ],
+  starOff: [
+    '...e...',
+    '..eee..',
+    'eeeeeee',
+    '.eeeee.',
+    '..eee..',
+    '.ee.ee.',
+    '.e...e.',
+  ],
+  needle: [
+    '......II.',
+    '.....I.I.',
+    '.....II..',
+    '....II...',
+    '...IM....',
+    '..IM.....',
+    '.IM......',
+    'IM.......',
+    'I........',
+  ],
+  wand: [
+    '.....y..',
+    '....yXy.',
+    '.....y..',
+    '....n...',
+    '...n....',
+    '..n.....',
+    '.n......',
+    'n.......',
+  ],
+  paw: [
+    '..RR.RR..',
+    '..RR.RR..',
+    'RR.....RR',
+    'RR.RRR.RR',
+    '..RRRRR..',
+    '.RRRRRRR.',
+    '.RRRRRRR.',
+    '..RR.RR..',
+  ],
+  hat: [
+    '.....DT..',
+    '....TT...',
+    '...TTT...',
+    '...TyTT..',
+    '..TTTTT..',
+    '..TTTTTT.',
+    '.EEEEEEE.',
+    'DDDDDDDDD',
+  ],
+  gift: [
+    '..E...E..',
+    '...E.E...',
+    'rrrrErrrr',
+    'rrrrErrrr',
+    'EEEEEEEEE',
+    'rrrrErrrr',
+    'rrrrErrrr',
+    'rrrrErrrr',
+  ],
+  giftb: [
+    '.Y...Y.',
+    '..Y.Y..',
+    'TTTYTTT',
+    'YYYYYYY',
+    'TTTYTTT',
+    'TTTYTTT',
+    'TTTYTTT',
+  ],
+  snow: [
+    '..w..',
+    'w.w.w',
+    '.www.',
+    'w.w.w',
+    '..w..',
+  ],
+  cloud: [
+    '....iiii......',
+    '..iiwwwwii....',
+    '.iwwwwwwwwii..',
+    'iwwwwwwwwwwwi.',
+    '.iiiiiiiiiii..',
+  ],
+  makihead: [
+    '....R..........R....',
+    '....RR........RR....',
+    '....RPR......RPR....',
+    '....RPRRRRRRRRPR....',
+    '...RRRRRRRRRRRRRR...',
+    '...RRRCRRRRRRCRRR...',
+    '...RRRKRRRRRRKRRR...',
+    '...RCCCCCCCCCCCCR...',
+    '..RCCCCCCKKCCCCCCR..',
+    '...RCCCCKttKCCCCR...',
   ],
 };
 
