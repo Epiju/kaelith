@@ -15,7 +15,8 @@ import {
 import { normalizeKey } from '../engine/normalize.ts';
 import type { IslandSave } from '../engine/progress.ts';
 import { ProgressPicture } from './pictures.tsx';
-import { Stitched } from '../art/Stitched.tsx';
+import { ChapterCard, IslandOutro } from './StoryCards.tsx';
+import { sfx } from '../audio/sound.ts';
 
 const ROWS = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'];
 
@@ -25,12 +26,6 @@ const HINT: Record<Island['id'], { label: string; title: string }> = {
   grimoire: { label: 'Une note', title: 'Une note d’Ashaël dans la marge' },
 };
 
-const DONE_TEXT: Record<Island['id'], string> = {
-  tapis: 'Le tapis a cédé. Tout ce qu’il cachait est enfin à vos pieds.',
-  perles: 'Toutes les lanternes brillent au-dessus du port.',
-  grimoire: 'La dernière page attend. Le grimoire veut vous raconter quelque chose.',
-};
-
 interface Props {
   island: Island;
   saved?: IslandSave;
@@ -38,41 +33,77 @@ interface Props {
   onBack: () => void;
   onNext: () => void;
   nextLabel: string;
+  /** the chapter card has been shown before */
+  seenIntro: boolean;
+  onIntroSeen: () => void;
 }
 
-export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel }: Props) {
+/** A found word: its line of the story, and the island's picture taking one step forward. */
+function Moment({ island, wordId, solved, leaving, onClose }: { island: Island; wordId: string; solved: number; leaving: boolean; onClose: () => void }) {
+  const w = island.puzzle.wordById.get(wordId)!;
+  const [n, setN] = useState(solved - 1);
+  useEffect(() => {
+    const t = setTimeout(() => setN(solved), 450);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <button type="button" class={leaving ? 'moment leaving' : 'moment'} onClick={onClose} aria-live="polite">
+      <ProgressPicture theme={island.id} solved={n} total={island.puzzle.words.length} />
+      <span class="moment-word">{w.display}</span>
+      {w.fragment && <span class="moment-text">{w.fragment}</span>}
+    </button>
+  );
+}
+
+export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel, seenIntro, onIntroSeen }: Props) {
   const pz = island.puzzle;
   const [st, setSt] = useState<PlayState>(() => initialState(pz, saved));
   const [popped, setPopped] = useState<string[]>([]);
   const done = isComplete(pz, st);
   const [showDone, setShowDone] = useState(false);
+  const [showCard, setShowCard] = useState(!seenIntro && !done);
+  const [moment, setMoment] = useState<{ id: string; leaving: boolean } | null>(null);
   const word = currentWord(pz, st);
 
-  // save on every change; remember newly solved words for the pop animation
+  const closeMoment = () => {
+    setMoment((m) => (m ? { ...m, leaving: true } : m));
+    setTimeout(() => setMoment((m) => (m?.leaving ? null : m)), 380);
+  };
+
+  // save on every change; a newly solved word pops, sparkles, and brings its line of the story
   const prevSolved = useRef(st.solved);
   useEffect(() => {
     onSave(st, done);
     const fresh = st.solved.filter((id) => !prevSolved.current.includes(id));
     prevSolved.current = st.solved;
-    if (fresh.length) {
-      setPopped(fresh);
-      const t = setTimeout(() => setPopped([]), 700);
-      if (done) {
-        const d = setTimeout(() => setShowDone(true), 900);
-        return () => (clearTimeout(t), clearTimeout(d));
-      }
-      return () => clearTimeout(t);
+    if (!fresh.length) return;
+    setPopped(fresh);
+    if (done) sfx.island();
+    else sfx.word();
+    const timers = [setTimeout(() => setPopped([]), 800)];
+    if (done) {
+      setMoment(null);
+      timers.push(setTimeout(() => setShowDone(true), 1000));
+    } else {
+      setMoment({ id: fresh[fresh.length - 1]!, leaving: false });
+      timers.push(setTimeout(closeMoment, 5600));
     }
+    return () => timers.forEach(clearTimeout);
   }, [st]);
 
+  useEffect(() => {
+    if (st.wrong) sfx.wrong();
+  }, [st.wrong]);
+
   const act = (f: (s: PlayState) => PlayState) => setSt((s) => f(s));
-  const type = (ch: string) => act((s) => typeLetter(pz, s, ch));
+  const type = (ch: string) => (sfx.key(), act((s) => typeLetter(pz, s, ch)));
+  const erase = () => (sfx.back(), act((s) => backspace(pz, s)));
 
   // physical keyboard on a computer
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === 'Backspace') act((s) => backspace(pz, s));
+      if (e.key === 'Backspace') erase();
       else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         const horiz = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
         const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' ? pz.width : -pz.width;
@@ -147,13 +178,13 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel 
             <path d="M14 4l-7 7 7 7" />
           </svg>
         </button>
-        <div class="bar-title">
+        <button type="button" class="bar-title" onClick={() => setShowCard(true)} aria-label={`${island.name}, relire le début du chapitre`}>
           <h1>{island.name}</h1>
           <p>
             {island.progressLabel} : {st.solved.length} sur {pz.words.length}
           </p>
-        </div>
-        <button type="button" class="hint-btn" title={HINT[island.id].title} onClick={() => act((s) => revealLetter(pz, s))} disabled={done}>
+        </button>
+        <button type="button" class="hint-btn" title={HINT[island.id].title} onClick={() => (sfx.hint(island.id), act((s) => revealLetter(pz, s)))} disabled={done}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M8 1v4M8 11v4M1 8h4M11 8h4M3 3l2.2 2.2M10.8 10.8L13 13M13 3l-2.2 2.2M5.2 10.8L3 13" />
           </svg>
@@ -162,6 +193,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel 
       </header>
 
       <div class="stage" ref={stage}>
+        {moment && <Moment key={moment.id} island={island} wordId={moment.id} solved={st.solved.length} leaving={moment.leaving} onClose={closeMoment} />}
         {fit.pic > 0 && (
           <div class="pic-wrap" style={{ height: `${fit.pic}px` }}>
             <ProgressPicture theme={island.id} solved={st.solved.length} total={pz.words.length} />
@@ -236,7 +268,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel 
               </button>
             ))}
             {r === 2 && (
-              <button type="button" class="key wide" aria-label="Effacer" onClick={() => act((s) => backspace(pz, s))}>
+              <button type="button" class="key wide" aria-label="Effacer" onClick={erase}>
                 <svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true">
                   <path d="M8 4h13v14H8l-6-7z M11 8l6 6 M17 8l-6 6" />
                 </svg>
@@ -246,26 +278,15 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel 
         ))}
       </div>
 
-      {showDone && (
-        <div class="done" role="dialog" aria-modal="true" aria-labelledby="done-title">
-          <div class="done-card">
-            <div class="done-art">
-              <Stitched name="ashael" s={4} />
-              <Stitched name="heart" s={4} />
-              <Stitched name="jorren" s={4} />
-            </div>
-            <h2 id="done-title">Île terminée</h2>
-            <p>{DONE_TEXT[island.id]}</p>
-            <div class="done-actions">
-              <button type="button" class="btn" onClick={onNext}>
-                {nextLabel}
-              </button>
-              <button type="button" class="btn ghost" onClick={() => setShowDone(false)}>
-                Revoir la grille
-              </button>
-            </div>
-          </div>
-        </div>
+      {showDone && <IslandOutro island={island} nextLabel={nextLabel} onNext={onNext} onReview={() => setShowDone(false)} />}
+      {showCard && (
+        <ChapterCard
+          island={island}
+          onClose={() => {
+            setShowCard(false);
+            onIntroSeen();
+          }}
+        />
       )}
     </main>
   );

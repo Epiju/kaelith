@@ -9,14 +9,46 @@
       "name": "Le Tapis des Six Charbons",
       "progressLabel": "La bosse grandit",
       "words": [
-        { "answer": "Tapis", "clue": "On le fait au poker, eux l’ont fait craquer" },
-        { "answer": "Latté", "clue": "Doré, il se buvait à deux au fond de l’auberge" },
-        { "answer": "Bosse", "clue": "Elle grandit sous leurs pieds sans qu’ils la voient" },
-        { "answer": "Cristal", "clue": "Il se fissure à force de soigner les autres" },
-        { "answer": "Parchemin", "clue": "Sans destinataire, il finit sur une joue" },
-        { "answer": "Safran", "clue": "La couleur d’une mage et de son manteau" },
-        { "answer": "Brume", "clue": "Une année entière, elle avala les messages" },
-        { "answer": "Diddy", "clue": "Ni renard ni oiseau, il éternue des étincelles" }
+        {
+          "answer": "Parchemin",
+          "clue": "Sans destinataire, il a fini sur une joue",
+          "fragment": "Le vent d’Oriandre l’arracha du mur et le posa sur la joue d’Ashaël, comme un papillon épuisé."
+        },
+        {
+          "answer": "Pain",
+          "clue": "Partagé le premier soir, sans un seul regard",
+          "fragment": "Au Levain qui Chante, ils partagèrent un pain sans partager un regard."
+        },
+        {
+          "answer": "Brume",
+          "clue": "Une année entière, elle a mangé les messages",
+          "fragment": "L’année d’opale avalait les parchemins à peine scellés. Puis un oui hésitant passa. Un oui tout de même."
+        },
+        {
+          "answer": "Latté",
+          "clue": "Doré, il brillait de leur propre mana",
+          "fragment": "Le vingt-sixième jour du sixième mois, un latté et un café noir. Le temps se dilata. Il s’arrondit."
+        },
+        {
+          "answer": "Cigale",
+          "clue": "Elle chante l’été et fait trembler une mage",
+          "fragment": "Au festival des lanternes, Jorren se plaça un demi-pas devant elle. Juste assez proche."
+        },
+        {
+          "answer": "Diddy",
+          "clue": "Ni renard ni oiseau, il éternue des étincelles",
+          "fragment": "Il plongea le museau dans la mousse de Jorren et éternua des étincelles dorées."
+        },
+        {
+          "answer": "Bosse",
+          "clue": "Elle grandissait sous leurs pieds sans qu’ils la voient",
+          "fragment": "Chaque rire, chaque soupir soulagé glissait dans les fibres. Et la bosse grandissait."
+        },
+        {
+          "answer": "Tapis",
+          "clue": "On le fait au poker, le leur a fini par craquer",
+          "fragment": "Un tapis banal, un peu râpé, un peu bancal. Facile à ignorer."
+        }
       ]
     },
     {
@@ -24,14 +56,46 @@
       "name": "La Ville des Perles",
       "progressLabel": "Les lanternes s’allument",
       "words": [
-        { "answer": "Perles", "clue": "Fragments de nuit sucrée qui éclatent sous la dent" },
-        { "answer": "Osmanthe", "clue": "Sa fleur parfume le thé et prédit les vents" },
-        { "answer": "Lanterne", "clue": "Turquoise au-dessus de l’eau noire" },
-        { "answer": "Nacelle", "clue": "Céleste, elle les déposa sur l’île du thé" },
-        { "answer": "Dragon", "clue": "Distrait, il renversa une goutte brûlante" },
-        { "answer": "Cigale", "clue": "Elle chante l’été et fait trembler Ashaël" },
-        { "answer": "Thé", "clue": "Il a son royaume" },
-        { "answer": "Taverne", "clue": "Flottante, son plancher respire" }
+        {
+          "answer": "Nacelle",
+          "clue": "Céleste, elle les a emportés au-dessus des vagues",
+          "fragment": "Le huitième jour des douze lunes, la nacelle glissa hors du port dans un frémissement de lumière."
+        },
+        {
+          "answer": "Dragon",
+          "clue": "Distrait, il aurait renversé une île entière",
+          "fragment": "On disait l’île née d’une goutte de thé brûlant, renversée par un dragon distrait."
+        },
+        {
+          "answer": "Perles",
+          "clue": "Fragments de nuit sucrée qui éclatent sous la dent",
+          "fragment": "Ils goûtèrent un thé sombre dont les perles semblaient se réchauffer toutes seules."
+        },
+        {
+          "answer": "Osmanthe",
+          "clue": "Sa fleur parfume le thé et prédit les vents",
+          "fragment": "Au marché, des fleurs d’osmanthe flottaient dans des bols d’eau chaude pour prédire les vents."
+        },
+        {
+          "answer": "Lanterne",
+          "clue": "Si nombreuses ici qu’on dirait un ciel à l’envers",
+          "fragment": "Des lanternes suspendues si nombreuses qu’on aurait dit un ciel inversé."
+        },
+        {
+          "answer": "Taverne",
+          "clue": "Ici, elle flotte et son plancher respire",
+          "fragment": "Les tavernes flottantes vibraient doucement sous leurs pas, comme si elles respiraient."
+        },
+        {
+          "answer": "Turquoise",
+          "clue": "La couleur des lanternes sur l’eau noire",
+          "fragment": "Sur la terrasse, un regard qui accueillait. Qui reconnaissait. Qui acceptait."
+        },
+        {
+          "answer": "Thé",
+          "clue": "Son royaume était un vieux rêve de Jorren",
+          "fragment": "Un rêve glissé au détour d’un latté. Ashaël en avait retenu chaque mot : ce serait son cadeau d’anniversaire."
+        }
       ]
     },
     {
@@ -39,14 +103,46 @@
       "name": "Le Grimoire sans fin",
       "progressLabel": "Les pages s’écrivent",
       "words": [
-        { "answer": "Grimoire", "clue": "Couverture brune, pages blanches, aucune fin prévue" },
-        { "answer": "Printemps", "clue": "Saison du retour, patiente" },
-        { "answer": "Navire", "clue": "Aux voiles brillantes, il emporta Jorren pour l’hiver" },
-        { "answer": "Hiver", "clue": "La saison des luttes" },
-        { "answer": "Rune", "clue": "Jorren la dessine pour retenir un équilibre" },
-        { "answer": "Ensemble", "clue": "Comment ils avancent, d’après la dernière page" },
-        { "answer": "Plume", "clue": "Ashaël la tient en cherchant quoi écrire" },
-        { "answer": "Lumière", "clue": "À nourrir chez soi avant de la partager" }
+        {
+          "answer": "Hiver",
+          "clue": "Celui des luttes, avec la mer au milieu",
+          "fragment": "Des parchemins brûlés sur les bords, et le souvenir d’un latté doré comme refuge."
+        },
+        {
+          "answer": "Navire",
+          "clue": "Ses voiles brillantes l’ont emporté, puis ramené",
+          "fragment": "Ashaël resta sur le quai jusqu’à ce que la silhouette du bateau se dissolve dans la brume."
+        },
+        {
+          "answer": "Printemps",
+          "clue": "Patient, il est venu après l’hiver des luttes",
+          "fragment": "« Ce n’est pas l’île qui me soigne. C’est toi. C’est nous. Je reviens au printemps. »"
+        },
+        {
+          "answer": "Cristal",
+          "clue": "Fissuré à force de soigner, il brille à nouveau",
+          "fragment": "La lumière dans son cristal était indubitable : stable, profonde, retrouvée."
+        },
+        {
+          "answer": "Rune",
+          "clue": "Jorren la tisse, la dessine, l’écoute",
+          "fragment": "Parfois, Jorren y dessinait une rune qui représentait un équilibre encore fragile."
+        },
+        {
+          "answer": "Plume",
+          "clue": "Ashaël la tient en cherchant quoi écrire",
+          "fragment": "Elle prit sa plume, puis se tourna vers Jorren, cherchant quoi écrire."
+        },
+        {
+          "answer": "Ensemble",
+          "clue": "Comment ils avancent, désormais",
+          "fragment": "« Nous avançons. Ensemble. »"
+        },
+        {
+          "answer": "Grimoire",
+          "clue": "Couverture brune, pages vierges, aucune fin",
+          "fragment": "Il ne suivait aucun ordre logique. Il n’avait pas de fin."
+        }
       ]
     }
   ]

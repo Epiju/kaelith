@@ -12,6 +12,8 @@ import { encode } from '../src/engine/codec.ts';
 interface ContentWord {
   answer: string;
   clue: string;
+  /** a line of the story, shown when the word is found (it often names the answer, so it is scrambled too) */
+  fragment?: string;
 }
 interface ContentIsland {
   id: string;
@@ -43,13 +45,27 @@ const islands = content.islands.map((isl) => {
     answer: normalizeAnswer(w.answer),
     display: w.answer,
     clue: w.clue,
+    fragment: w.fragment ?? '',
     enumeration: enumeration(w.answer),
   }));
   const dupes = words.filter((w, i) => words.findIndex((x) => x.answer === w.answer) !== i);
   if (dupes.length) throw new Error(`Mot en double dans ${isl.id} : ${dupes.map((d) => d.display).join(', ')}`);
 
-  const layout = generateLayout(words, { maxCols: 9, maxRows: 11, seed: isl.seed ?? 25 });
-  console.log(`\n${isl.name}  (${layout.width}×${layout.height}, ${layout.crossings} croisements)\n`);
+  // the seed picks among many possible grids; when one fails, the next seeds are tried in order
+  const base = isl.seed ?? 25;
+  let layout: ReturnType<typeof generateLayout> | undefined;
+  let seed = base;
+  for (; seed < base + 40 && !layout; seed++) {
+    try {
+      layout = generateLayout(words, { maxCols: 9, maxRows: 11, seed });
+    } catch (e) {
+      if (seed === base + 39) throw e;
+    }
+  }
+  if (!layout) throw new Error(`Aucune grille pour ${isl.id}`);
+  seed--;
+  const note = seed === base ? '' : `, seed ${seed} : à recopier dans "seed" pour la garder`;
+  console.log(`\n${isl.name}  (${layout.width}×${layout.height}, ${layout.crossings} croisements${note})\n`);
   console.log(renderAscii(layout));
 
   return {
@@ -65,6 +81,7 @@ const islands = content.islands.map((isl) => {
         id: w.id,
         display: encode(w.display),
         clue: w.clue,
+        fragment: encode(w.fragment),
         enumeration: w.enumeration,
       })),
     },

@@ -5,6 +5,8 @@ export interface ClueWord {
   /** The answer as written in the content file, with accents and spaces ("Latté doré"). */
   display: string;
   clue: string;
+  /** A line of the story, shown when the word is found. */
+  fragment?: string;
   enumeration: string;
 }
 
@@ -25,6 +27,7 @@ export interface Word {
   clue: string;
   enumeration: string;
   display: string;
+  fragment: string;
 }
 
 export interface Cell {
@@ -78,6 +81,7 @@ export function buildPuzzle(data: PuzzleData): Puzzle {
       clue: meta?.clue ?? '',
       enumeration: meta?.enumeration ?? `(${p.answer.length})`,
       display: meta?.display ?? p.answer,
+      fragment: meta?.fragment ?? '',
     });
   }
 

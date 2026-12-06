@@ -1,0 +1,26 @@
+import { useEffect, useState } from 'preact/hooks';
+import { onSoundChange, setSound, soundOn } from '../audio/sound.ts';
+
+/**
+ * The little speaker in the corner: sound on or off, remembered between visits.
+ * `inline` puts it in the flow of the page, with words, where a corner would crowd a title.
+ */
+export function SoundToggle({ inline = false }: { inline?: boolean }) {
+  const [on, setOn] = useState(soundOn());
+  useEffect(() => onSoundChange(setOn), []);
+  const label = on ? 'Couper le son' : 'Activer le son';
+  return (
+    <button
+      type="button"
+      class={`sound-btn ${on ? '' : 'off'} ${inline ? 'inline' : ''}`}
+      aria-label={inline ? undefined : label}
+      onClick={() => setSound(!on)}
+    >
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+        <path class="spk" d="M3 8h3.5L11 4v14l-4.5-4H3z" />
+        {on ? <path class="waves" d="M14 8.2c1 .8 1 4.8 0 5.6M16.6 6c2.2 2 2.2 8 0 10" /> : <path class="waves" d="M14.5 8.5l5 5M19.5 8.5l-5 5" />}
+      </svg>
+      {inline && <span>{label}</span>}
+    </button>
+  );
+}

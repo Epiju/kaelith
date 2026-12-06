@@ -116,6 +116,13 @@ describe('shipped puzzles', () => {
       expect(runs(l, grid(l))).toEqual(placements.map((p) => p.answer).sort());
       for (const w of isl.puzzle.words) expect(w.clue.length).toBeGreaterThan(3);
     });
+    it(`${isl.id} gives every word its line of the story, scrambled like the answers`, () => {
+      for (const w of isl.puzzle.words) {
+        const answer = decode(w.display);
+        expect(decode(w.fragment).length).toBeGreaterThan(10);
+        expect(w.fragment.toLowerCase()).not.toContain(answer.toLowerCase());
+      }
+    });
   }
 });
 

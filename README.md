@@ -28,11 +28,16 @@ The words and clues all live in `content/islands.json`:
   "progressLabel": "La bosse grandit",
   "seed": 25,
   "words": [
-    { "answer": "Latté", "clue": "Doré, il se buvait à deux au fond de l’auberge" }
+    {
+      "answer": "Latté",
+      "clue": "Doré, il brillait de leur propre mana",
+      "fragment": "Le vingt-sixième jour du sixième mois, un latté et un café noir. Le temps s’arrondit."
+    }
   ]
 }
 ```
 
+- `fragment` is the line of the story that appears when the word is found. It is scrambled in the build like the answers.
 - `answer` is written naturally. Accents are ignored in the grid, `Œ` becomes `OE`, and spaces and hyphens are dropped.
   The clue shows the length, such as `(5)` or `(5, 4)` for two words.
 - Aim for 6 to 10 words per island. Grids are at most 9 columns wide so they fit a phone.
@@ -45,11 +50,31 @@ npm run layout -- perles  # only one island, the others keep their grid
 ```
 
 This prints each grid so you can check it by eye, then writes `src/data/puzzles.json`, the file the app reads.
-If you don't like a grid, change `seed` and run it again.
+If you don't like a grid, change `seed` and run it again. When a seed gives no grid, the script tries the next ones and prints the seed it used.
 Answers in `puzzles.json` are scrambled so a curious look at the page source does not give them away.
 They are not encrypted, and `content/islands.json` holds them in plain text.
 
-Set `"placeholder": false` once the real words are in. That removes the "example grids" notes.
+Set `"placeholder": false` once the real words are in. That removes the "version d’essai" notes.
+
+## The story
+
+Everything else that is told lives in `src/story/text.ts`:
+
+- the parchment that opens the game and Jorren's Christmas letter at the end;
+- the chapter card shown when each island opens;
+- the captions of each island's ending;
+- the twelve pages of chapter 11.
+
+The pictures are in `src/story/scenes.tsx`. Each one is a small embroidered scene, made from the sprites in `src/art/sprites.ts`, that plays when it appears.
+
+## Sound
+
+All the sound is made in the browser by `src/audio/sound.ts`, so there are no audio files:
+
+- a music-box lullaby, played during the first letter and chapter 11;
+- small effects for keys, words found, hints, page turns, the wind and Diddy's flight.
+
+On iPhone it starts after the first tap and plays even when the phone is on silent. The speaker button turns it off, and the choice is remembered.
 
 ## Where things are
 
@@ -57,7 +82,9 @@ Set `"placeholder": false` once the real words are in. That removes the "example
 | --- | --- |
 | `src/engine/` | Normalising answers, grid layout, play rules, saving progress |
 | `src/art/sprites.ts` | The cross-stitch characters and objects, one letter per stitch colour |
-| `src/ui/` | Intro, map, puzzle screen, progress pictures, the ending |
+| `src/story/` | All the storytelling text, and the animated scenes |
+| `src/audio/` | Synthesised music and sound effects |
+| `src/ui/` | Intro, prologue, map, puzzle screen, chapter cards, island endings, chapter 11 |
 | `src/styles/app.css` | The three island themes (`.theme-tapis`, `.theme-perles`, `.theme-grimoire`) |
 | `scripts/layout.ts` | Builds the grids from `content/islands.json` |
 

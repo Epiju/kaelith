@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { ISLANDS } from './data.ts';
-import { loadSave, resetSave, withIsland, writeSave, type Save } from './engine/progress.ts';
+import { loadSave, markSeen, resetSave, withIsland, writeSave, type Save } from './engine/progress.ts';
 import { Intro } from './ui/Intro.tsx';
 import { MapScreen } from './ui/MapScreen.tsx';
 import { PuzzleScreen } from './ui/PuzzleScreen.tsx';
+import { Prologue } from './ui/Prologue.tsx';
 import { Finale } from './ui/Finale.tsx';
 
-/** Views live in the hash (#carte, #tapis, #perles, #grimoire, #fin) so the back button works. */
-type View = 'intro' | 'carte' | 'fin' | string;
+/** Views live in the hash (#lettre, #carte, #tapis, #perles, #grimoire, #fin) so the back button works. */
+type View = 'intro' | 'lettre' | 'carte' | 'fin' | string;
 
 const ATELIER = 'atelier';
 
@@ -21,6 +22,8 @@ export function App() {
   const [view, setView] = useState<View>(readView);
   // #atelier opens every island (for testing); it lasts until the tab is closed
   const [atelier, setAtelier] = useState(() => location.hash === `#${ATELIER}` || sessionStorageGet('atelier'));
+  // the island just finished: the map plays Diddy's journey to the next one
+  const [voyage, setVoyage] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     const onHash = () => {
@@ -36,6 +39,13 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  const update = (f: (s: Save) => Save) =>
+    setSave((s) => {
+      const n = f(s);
+      if (n !== s) writeSave(n);
+      return n;
+    });
+
   const go = (v: View) => {
     if (v === 'intro') history.pushState(null, '', location.pathname + location.search);
     else location.hash = v;
@@ -46,6 +56,10 @@ export function App() {
   const done = (i: number) => !!save.islands[ISLANDS[i]!.id]?.doneAt;
   const unlocked = (i: number) => atelier || i === 0 || done(i - 1);
   const allDone = atelier || ISLANDS.every((_, i) => done(i));
+  const seen = (k: string) => !!save.seen?.includes(k);
+
+  // remember which islands were already finished, to notice the moment one is
+  const wasDone = useRef(ISLANDS.map((_, i) => done(i)));
 
   const idx = ISLANDS.findIndex((x) => x.id === view);
   if (idx >= 0 && unlocked(idx)) {
@@ -56,19 +70,30 @@ export function App() {
         key={island.id}
         island={island}
         saved={save.islands[island.id]}
-        onSave={(st, d) =>
-          setSave((s) => {
-            const n = withIsland(s, island.id, st, d);
-            writeSave(n);
-            return n;
-          })
-        }
+        seenIntro={seen(island.id)}
+        onIntroSeen={() => update((s) => markSeen(s, island.id))}
+        onSave={(st, d) => {
+          if (d && !wasDone.current[idx]) {
+            wasDone.current[idx] = true;
+            setVoyage(idx);
+          }
+          update((s) => withIsland(s, island.id, st, d));
+        }}
         onBack={() => go('carte')}
         onNext={() => go(next ? 'carte' : 'fin')}
-        nextLabel={next ? `Cap sur ${next.name}` : 'Ouvrir le grimoire'}
+        nextLabel={next ? `Cap sur ${next.name}` : 'Lire le chapitre 11'}
       />
     );
   }
+  if (view === 'lettre')
+    return (
+      <Prologue
+        onDone={() => {
+          update((s) => markSeen(s, 'prologue'));
+          go('carte');
+        }}
+      />
+    );
   if (view === 'fin' && allDone) return <Finale onBack={() => go('carte')} />;
   if (view === 'carte' || idx >= 0 || view === 'fin') {
     return (
@@ -78,14 +103,20 @@ export function App() {
         unlocked={unlocked}
         allDone={allDone}
         atelier={atelier}
+        voyage={voyage}
+        onVoyageDone={() => setVoyage(undefined)}
         onOpen={(id) => go(id)}
         onFinale={() => go('fin')}
-        onReset={() => setSave(resetSave())}
+        onLetter={() => go('lettre')}
+        onReset={() => {
+          wasDone.current = ISLANDS.map(() => false);
+          setSave(resetSave());
+        }}
       />
     );
   }
   const started = Object.values(save.islands).some((x) => x.entries.some(Boolean));
-  return <Intro started={started} onStart={() => go('carte')} />;
+  return <Intro started={started} onStart={() => go(seen('prologue') ? 'carte' : 'lettre')} />;
 }
 
 function sessionStorageGet(k: string) {

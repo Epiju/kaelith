@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { stitchMarkup } from '../art/sprites.ts';
 import { StitchG } from '../art/Stitched.tsx';
+import { sfx } from '../audio/sound.ts';
 import type { Island } from '../data.ts';
 import type { Save } from '../engine/progress.ts';
+import { SoundToggle } from './SoundToggle.tsx';
 
 /** Island shapes are embroidered too: a noisy disc of stitches with a darker rim. */
 function islandRows(r: number, seed: number, fill: string, rim: string, sand: string) {
@@ -41,19 +43,96 @@ function waves() {
   return out;
 }
 
+type Pt = [number, number];
+interface Seg {
+  p0: Pt;
+  c1: Pt;
+  c2: Pt;
+  p3: Pt;
+}
+const [A0, B0, C0] = SPOTS as [(typeof SPOTS)[0], (typeof SPOTS)[0], (typeof SPOTS)[0]];
+// the dashed route between the islands, one curve per crossing
+const SEGS: Seg[] = [
+  { p0: [A0.x + 40, A0.y + 40], c1: [A0.x + 90, A0.y + 90], c2: [B0.x - 90, B0.y - 70], p3: [B0.x - 44, B0.y - 46] },
+  { p0: [B0.x - 40, B0.y + 46], c1: [B0.x - 70, B0.y + 90], c2: [C0.x + 110, C0.y - 70], p3: [C0.x + 44, C0.y - 44] },
+];
+const segPath = ({ p0, c1, c2, p3 }: Seg) => `M${p0} C ${c1} ${c2} ${p3}`;
+function at({ p0, c1, c2, p3 }: Seg, t: number): Pt {
+  const u = 1 - t;
+  const f = (k: 0 | 1) => u * u * u * p0[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t * t * t * p3[k];
+  return [f(0), f(1)];
+}
+const VOYAGE_S = 2.8;
+
+/** Fog over an island that is still out of reach. */
+function IslandMist({ x, y, lifting }: { x: number; y: number; lifting: boolean }) {
+  return (
+    <g class={lifting ? 'isl-mist lifting' : 'isl-mist'}>
+      <rect x={x - 70} y={y - 44} width="120" height="30" rx="15" />
+      <rect x={x - 46} y={y - 14} width="128" height="34" rx="17" style={{ animationDelay: '-2s' }} />
+      <rect x={x - 76} y={y + 18} width="110" height="28" rx="14" style={{ animationDelay: '-4s' }} />
+    </g>
+  );
+}
+
+/** Diddy rolls on the air from the island just finished to the next, leaving crumbs of sun. */
+function Voyage({ seg, flip }: { seg: Seg; flip: boolean }) {
+  const motion = useRef<SVGAnimateMotionElement>(null);
+  useEffect(() => {
+    motion.current?.beginElement();
+  }, []);
+  return (
+    <g>
+      {Array.from({ length: 9 }, (_, k) => {
+        const t = (k + 1) / 10;
+        const [x, y] = at(seg, t);
+        return (
+          <g key={k} class="voyage-spark" style={{ animationDelay: `${0.2 + t * VOYAGE_S}s` }}>
+            <StitchG name={k % 2 ? 'mote' : 'spark'} s={3} x={x - 4} y={y - 4} />
+          </g>
+        );
+      })}
+      <g>
+        <StitchG name="diddy" s={2.4} x={-24} y={-30} flip={flip} />
+        {/* Preact's SVG types lack animateMotion's path attribute */}
+        <animateMotion ref={motion} dur={`${VOYAGE_S}s`} begin="indefinite" fill="freeze" {...({ path: segPath(seg) } as object)} />
+      </g>
+    </g>
+  );
+}
+
 interface Props {
   islands: Island[];
   save: Save;
   unlocked: (i: number) => boolean;
   allDone: boolean;
   atelier: boolean;
+  /** index of the island just finished: Diddy travels to the next one */
+  voyage?: number;
+  onVoyageDone: () => void;
   onOpen: (id: string) => void;
   onFinale: () => void;
+  onLetter: () => void;
   onReset: () => void;
 }
 
-export function MapScreen({ islands, save, unlocked, allDone, atelier, onOpen, onFinale, onReset }: Props) {
+export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, onVoyageDone, onOpen, onFinale, onLetter, onReset }: Props) {
   const [confirm, setConfirm] = useState(false);
+  const travelling = voyage !== undefined && voyage + 1 < islands.length ? voyage : undefined;
+  const [lift, setLift] = useState(false);
+  useEffect(() => {
+    if (voyage === undefined) return;
+    const raf = requestAnimationFrame(() => setLift(true));
+    const t = setTimeout(onVoyageDone, (VOYAGE_S + 2.6) * 1000);
+    if (voyage + 1 < islands.length) sfx.voyage(VOYAGE_S);
+    const m = setTimeout(sfx.mist, (VOYAGE_S - 0.4) * 1000);
+    return () => (cancelAnimationFrame(raf), clearTimeout(t), clearTimeout(m));
+  }, [voyage]);
+
+  // Diddy waits by the island in progress
+  const doneAt = (i: number) => !!save.islands[islands[i]!.id]?.doneAt;
+  const here = Math.max(0, islands.findIndex((_, i) => unlocked(i) && !doneAt(i)));
+  const rest = allDone && islands.every((_, i) => doneAt(i)) ? SPOTS.length - 1 : here;
   const art = useMemo(() => {
     const isl = SPOTS.map((p) => {
       const rows = islandRows(p.r, p.seed, p.fill, p.rim, 'a');
@@ -66,8 +145,7 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, onOpen, o
     return sea + isl;
   }, []);
 
-  const [a, b, c] = SPOTS as [typeof SPOTS[0], typeof SPOTS[0], typeof SPOTS[0]];
-  const path = `M${a.x + 40} ${a.y + 40} C ${a.x + 90} ${a.y + 90}, ${b.x - 90} ${b.y - 70}, ${b.x - 44} ${b.y - 46} M${b.x - 40} ${b.y + 46} C ${b.x - 70} ${b.y + 90}, ${c.x + 110} ${c.y - 70}, ${c.x + 44} ${c.y - 44}`;
+  const path = SEGS.map(segPath).join(' ');
 
   return (
     <main class="screen map">
@@ -82,7 +160,14 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, onOpen, o
           {SPOTS.map((p, i) => (
             <StitchG key={i} name={p.icon} s={4} x={p.x - (p.icon === 'carpet' ? 22 : p.icon === 'book' ? 18 : 10)} y={p.y - 14} />
           ))}
-          <StitchG name="diddy" s={2.4} x={150} y={292} />
+          {SPOTS.map((p, i) =>
+            !unlocked(i) || i === (travelling ?? -9) + 1 ? <IslandMist key={i} x={p.x} y={p.y} lifting={unlocked(i) && lift} /> : null,
+          )}
+          {travelling !== undefined ? (
+            <Voyage seg={SEGS[travelling]!} flip={travelling === 1} />
+          ) : (
+            <StitchG name="diddy" s={2.4} x={SPOTS[rest]!.x - 34} y={SPOTS[rest]!.y + 44} flip={rest === 1} />
+          )}
         </svg>
         {islands.map((isl, i) => {
           const spot = SPOTS[i]!;
@@ -111,12 +196,16 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, onOpen, o
       <footer class="map-foot">
         {allDone ? (
           <button type="button" class="btn big" onClick={onFinale}>
-            Ouvrir le grimoire
+            Lire le chapitre 11
           </button>
         ) : (
-          <p class="quiet">Le grimoire s’ouvrira à la fin du voyage.</p>
+          <p class="quiet">Le chapitre 11 s’écrira à la fin du voyage.</p>
         )}
         {atelier && <p class="quiet">Mode atelier : toutes les îles sont ouvertes.</p>}
+        <button type="button" class="link" onClick={onLetter}>
+          Relire le parchemin de Julien
+        </button>
+        <SoundToggle inline />
         {confirm ? (
           <p class="reset-row">
             Tout effacer ?{' '}

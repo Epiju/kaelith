@@ -21,7 +21,8 @@ export const THREADS: Record<string, string> = {
   N: '#3A2618', // short dark hair, eyebrows
   z: '#D6AD90', // stubble
   W: '#F4EFE6', // drawstrings
-  // Diddy
+  // Diddy, after Maki the shiba
+  t: '#E2716B', // tongue
   R: '#C8642A', // russet fur
   C: '#F6E3B8', // cream belly and snout
   G: '#E9A91C', // gold feathers
@@ -36,78 +37,115 @@ export const THREADS: Record<string, string> = {
   n: '#3B2418', // grimoire leather
   s: '#2C6FB7', // sea
   a: '#E7C98A', // sand
+  // props of the story
+  c: '#C98B3E', // bread crust
+  k: '#3A2216', // black coffee
+  i: '#DCEBF0', // pale light: steam, cicada wings, moon, sails' shine
+  f: '#3F7A4A', // leaves, fir
+  F: '#285634', // leaf shade
+  J: '#2F9C7A', // jade dragon
+  y: '#FFE38A', // warm glow, sparks
 };
 
-export type SpriteName = 'ashael' | 'jorren' | 'diddy' | 'crystal' | 'heart' | 'latte' | 'carpet' | 'lantern' | 'book' | 'parchment';
+export type SpriteName =
+  | 'ashael'
+  | 'jorren'
+  | 'diddy'
+  | 'crystal'
+  | 'cracked'
+  | 'heart'
+  | 'latte'
+  | 'coffee'
+  | 'carpet'
+  | 'lantern'
+  | 'book'
+  | 'parchment'
+  | 'letter'
+  | 'quill'
+  | 'bread'
+  | 'cicada'
+  | 'nacelle'
+  | 'ship'
+  | 'pagoda'
+  | 'tree'
+  | 'fir'
+  | 'moon'
+  | 'bubbletea'
+  | 'dragon'
+  | 'spark'
+  | 'mote'
+  | 'flame';
 
 export const SPRITES: Record<SpriteName, string[]> = {
   ashael: [
-    '......hHHHh.......',
-    '.....HhHHhHH......',
-    '.....HHHhHHh......',
-    '......HhHHH.......',
-    '...hHHHHHHHHHHh...',
-    '..HHhHHHHhHHHHHh..',
-    '.hHHHHHHHHHHhHHHh.',
-    '.HHHSSSSSSSSSSHHH.',
-    'hHHSSSSSSSSSSSSHHh',
-    'HHhSSggSSSSggSSHhH',
-    'HHSSgKKggggKKgSSHH',
-    'hHSSSggSSSSggSSSHh',
+    '..........OO......',
+    '.........YYO......',
+    '........YYYY......',
+    '.......YYYYY......',
+    '......YYyYYYY.....',
+    '.....YYYYYYYYY....',
+    '...OOOOOOOOOOOO...',
+    '.YYYYYYYYYYYYYYYY.',
+    '.HHhSSSSSSSSSShHH.',
+    'hHHSgggSSSSgggSHHh',
+    'HHHgSKSggggSKSgHHH',
+    'HhHSgggSSSSgggSHhH',
     'HHESPSSSSSSSSPSEHH',
-    'HhESSSSSmmSSSSSEhH',
-    '.HH.SSSSSSSSSS.HH.',
-    '..h...SSSSSS...h..',
-    '....YYYYYYYYYY....',
-    '...YYYYYXXYYYYY...',
-    '..YYYYYOYYOYYYYY..',
-    '..SYYYYOYYOYYYYS..',
-    '...YYYYOYYOYYYY...',
-    '...YYYYOYYOYYYY...',
-    '....YYYYYYYYYY....',
+    'HhESSSSmwwmSSSSEhH',
+    '.HH.SSSSmmSSSS.HH.',
+    '..h...SSSSSS...h.X',
+    '....OYYYYYYYYO..Xn',
+    '...YYYYYYYYYYYY..n',
+    '..YYyYYYYYYYYyYYSn',
+    '.SYYYYYYYyYYYYYY.n',
+    '..YYYYYYYYYYYYYY.n',
+    '..YYYyYYYYYYyYYY.n',
+    '..YYYYYYYYYYYYYY..',
+    '..OOOOOOOOOOOOOO..',
     '.....KK....KK.....',
+    '.....nn....nn.....',
   ],
   jorren: [
-    '............TT....',
-    '..........TTTTD...',
-    '........TTTTTD....',
-    '.......TTTTTT.....',
-    '.....TTTTTTTTT....',
-    '....TTTTTTTTTTT...',
-    '...TTTTTTXTTTTTT..',
-    '..DDDDDDDDDDDDDDD.',
-    '..DTDTDTDTDTDTDTD.',
+    '............TTD...',
+    '..........TTTD....',
+    '.........TTTT.....',
+    '.......TTTTT......',
+    '.......TTyTT......',
+    '......TTTTTTT.....',
+    '.....TTTTTTTT.....',
+    '....EEEEEEEEEE....',
+    '.DDDDDDDDDDDDDDDD.',
     '...NLLLLLLLLLLN...',
     '...NLNNLLLLNNLN...',
     '...LLKKLLLLKKLL...',
-    '...LPLLLLLLLLPL...',
-    '...LzLLLmmLLLzL...',
-    '....zLzLzLzLzL....',
-    '......LLLLLL......',
-    '...TTTTWTTWTTTT...',
-    '..TTTTTWTTWTTTTT..',
-    '..TTTTTTTTTTTTTT..',
-    '..LTTTDDDDDDTTTL..',
-    '...TTTDTTTTDTTT...',
-    '...TTTDDDDDDTTT...',
-    '....TTTTTTTTTT....',
+    '...LPLLLLLLLLPL..X',
+    '...LzLLmLLmLLzL.XX',
+    '....zLzLmmLzLz...n',
+    '......LLLLLL.....n',
+    '....TTTTEETTTT...n',
+    '...TTTTTTTTTTTT..n',
+    '.LTTTTTTyTTTTTTTLn',
+    '..TTTTTyyyTTTTTT.n',
+    '..TTTTTTyTTTTTTT.n',
+    '..DDDDDDDDDDDDDD.n',
     '.....KK....KK.....',
   ],
   diddy: [
-    '..............R...R.',
-    '.............RPR.RPR',
-    '.BB..........RRRRRRR',
-    'BGGB........RRRRwKRR',
-    'BGBGB.......RRRRKKRC',
-    'BGGBGB......RPRRRCCK',
-    '.BGBGGB......RRRCCC.',
-    '..BGGBGB..BBRRRCCC..',
-    '...BGGGGRBGGBRRCC...',
-    '....GGRRRRBGBRRRC...',
-    '.....RRRRRRRRRRRC...',
-    '......RRRRRRRRRCC...',
-    '.......R.R....R.R...',
-    '.......K.K....K.K...',
+    '....R..........R....',
+    '....RR........RR....',
+    '....RPR......RPR....',
+    '....RPRRRRRRRRPR....',
+    '...RRRRRRRRRRRRRR...',
+    '...RRRCRRRRRRCRRR...',
+    '...RRRKRRRRRRKRRR...',
+    '...RCCCCCCCCCCCCR...',
+    '..RCCCCCCKKCCCCCCR..',
+    '...RCCCCKttKCCCCR...',
+    '....RBBBBEEBBBBR.RR.',
+    '....RRRCCCCCCRRRRCR.',
+    '...RRRRCCCCCCRRRRR..',
+    '...RRRCCRCCRCCRRR...',
+    '..RRRRCC....CCRRRR..',
   ],
   crystal: [
     '..X..',
@@ -159,6 +197,188 @@ export const SPRITES: Record<SpriteName, string[]> = {
     'aWKKWWa',
     'aaaaaa.',
   ],
+  coffee: [
+    '.i..i...',
+    '..i..i..',
+    'WWWWWW..',
+    'WkkkkWW.',
+    'WkkkkW.W',
+    'WkkkkWW.',
+    '.WWWW...',
+  ],
+  cracked: [
+    '..X..',
+    '.XKX.',
+    'XXwKX',
+    '.KXX.',
+    '..X..',
+  ],
+  letter: [
+    '.aaaaaaaaaa.',
+    'aWWWWWWWWWWa',
+    'aWKKKKWWWWWa',
+    'aWWWWWWWWWWa',
+    'aWKKKKKKKWWa',
+    'aWKKKKKKWWWa',
+    'aWWWWWWWWWWa',
+    'aWKKKKKKKKWa',
+    'aWKKKKWWWWWa',
+    'aWWWWWWWWWWa',
+    'aWWWWWWKKKWa',
+    'aWWWWWWWWWWa',
+    '.aaaaaaaaaa.',
+  ],
+  quill: [
+    '......WW',
+    '.....WWi',
+    '....WWi.',
+    '...WWi..',
+    '..WWi...',
+    '..Wi....',
+    '.K......',
+    'K.......',
+  ],
+  bread: [
+    '..cccccccc..',
+    '.ccCccCccCc.',
+    'cccCccCccCcc',
+    'cccccccccccc',
+    '.cccccccccc.',
+  ],
+  cicada: [
+    'K.......K',
+    '.K.fff.K.',
+    '..fKfKf..',
+    'iiifffiii',
+    'iiifffiii',
+    '.iiFfFii.',
+    '...F.F...',
+  ],
+  nacelle: [
+    '...rrrrrr...',
+    '..rrYYYYrr..',
+    '.rrrrYYrrrr.',
+    'rrYrrrrrrYrr',
+    'rrYYrrrrYYrr',
+    'rrrrrYYrrrrr',
+    '.rrrrYYrrrr.',
+    '..rrrrrrrr..',
+    '...rqqqqr...',
+    '....c..c....',
+    '....c..c....',
+    '...c....c...',
+    '..nnnnnnnn..',
+    '..naanaana..',
+    '...nnnnnn...',
+  ],
+  ship: [
+    '........c.........',
+    '.......iW.........',
+    '......iWW....c....',
+    '.....iWWW....W....',
+    '....iWWWW...iWW...',
+    '...iWWWWW..iWWW...',
+    '..iWWWWWW.iWWWW...',
+    '.iWWWWWWW.WWWWW...',
+    '........c....c....',
+    'nn......c....c..nn',
+    '.nnnnnnnnnnnnnnnn.',
+    '..nYnnnnnnnnnnYn..',
+    '...nnnnnnnnnnnn...',
+  ],
+  pagoda: [
+    '......qq......',
+    '....rrrrrr....',
+    'q.rrrrrrrrrr.q',
+    '.qqqqqqqqqqqq.',
+    '...aXaaaaXa...',
+    '...aaaaaaaa...',
+    '..rrrrrrrrrr..',
+    'qrrrrrrrrrrrrq',
+    '.qqqqqqqqqqqq.',
+    '..aaXaaaaXaa..',
+    '..aaaaKKaaaa..',
+    '..aaaaKKaaaa..',
+    '..aaaaKKaaaa..',
+    '.qqqqqqqqqqqq.',
+  ],
+  tree: [
+    '...ffff....',
+    '.ffFffffF..',
+    'fffffFffff.',
+    'fFffffffFff',
+    'ffffFffffff',
+    '.fffffFfff.',
+    '..ffFffff..',
+    '....nn.....',
+    '....nn.....',
+    '....nn.....',
+    '...nnnn....',
+  ],
+  fir: [
+    '.....Y.....',
+    '....YwY....',
+    '.....f.....',
+    '....fFf....',
+    '...ffFEf...',
+    '..fffFfff..',
+    '....fFf....',
+    '...fXFfP...',
+    '..ffffFff..',
+    '.ffPfFffXf.',
+    '....fFf....',
+    '..ffEfFfff.',
+    '.fXfffFfPf.',
+    'ffffffFffff',
+    '.....n.....',
+    '....nnn....',
+  ],
+  moon: [
+    '..iii.',
+    '.ii...',
+    'ii....',
+    'ii....',
+    'ii....',
+    '.ii...',
+    '..iii.',
+  ],
+  bubbletea: [
+    '....r.',
+    '...r..',
+    'iiirii',
+    'iaarai',
+    '.aara.',
+    '.aaaa.',
+    '.aKaK.',
+    '.KaKa.',
+    '..KK..',
+  ],
+  dragon: [
+    '...........G.G..',
+    '...........JJJ..',
+    '..........JJwJJG',
+    '..JJ.....JJJJJ.G',
+    '.JGGJ...JJJGJ...',
+    'JG..GJJJJGGJ....',
+    'J....JGGJJ......',
+    '......JJ.JJ.....',
+  ],
+  spark: [
+    '.y.',
+    'ywy',
+    '.y.',
+  ],
+  mote: ['y'],
+  // their companions in the story are bright, restless fires
+  flame: [
+    '..y..',
+    '.yOy.',
+    '.yOOy',
+    'yOrOy',
+    'yOrOy',
+    '.OrO.',
+    '..O..',
+  ],
   latte: [
     '.w.w..',
     '..w.w.',
@@ -193,6 +413,17 @@ export function stitchMarkup(rows: string[], s: number, threads = THREADS): stri
     out += `<path d="${ds.join('')}" stroke="${colour}" stroke-width="${sw}" stroke-linecap="round" fill="none"/>`;
   }
   return out;
+}
+
+/**
+ * Characters that stand on the ground keep their feet where a sprite this many rows tall would have them,
+ * whatever their own height: Alice (1 m 76) is drawn taller than Julien (1 m 60), and both still stand on the same floor.
+ */
+const FOOT: Partial<Record<SpriteName, number>> = { ashael: 24, jorren: 24 };
+
+export function footOffset(name: SpriteName, s: number) {
+  const f = FOOT[name];
+  return f ? (f - SPRITES[name].length) * s : 0;
 }
 
 export function spriteSize(name: SpriteName, s: number) {

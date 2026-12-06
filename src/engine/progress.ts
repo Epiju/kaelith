@@ -11,6 +11,12 @@ export interface IslandSave {
 export interface Save {
   islands: Record<string, IslandSave>;
   finaleSeen?: boolean;
+  /** story pages already shown once: 'prologue', and each island's chapter card */
+  seen?: string[];
+}
+
+export function markSeen(save: Save, key: string): Save {
+  return save.seen?.includes(key) ? save : { ...save, seen: [...(save.seen ?? []), key] };
 }
 
 export function loadSave(): Save {

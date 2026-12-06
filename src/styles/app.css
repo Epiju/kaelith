@@ -49,6 +49,7 @@ button:focus-visible {
 /* ---------- linen hub: intro, map, finale ---------- */
 .intro,
 .map,
+.prologue,
 .finale {
   min-height: 100dvh;
   background-color: #ede3cc;
@@ -286,6 +287,11 @@ button:focus-visible {
 }
 .bar-title {
   flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
 }
 .bar-title h1 {
   margin: 0;
@@ -478,51 +484,6 @@ button:focus-visible {
 .key:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--key-shadow);
-}
-
-/* finished island */
-.done {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgb(27 31 59 / 0.55);
-  animation: fade 0.35s ease-out;
-}
-.done-card {
-  width: min(100%, 360px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 26px 22px 22px;
-  border-radius: 18px;
-  background: var(--card-bg, var(--cell-bg));
-  color: var(--card-ink, var(--cell-ink));
-  text-align: center;
-}
-.done-art {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-}
-.done-card h2 {
-  margin: 4px 0 0;
-  font-family: var(--f-display);
-  font-weight: var(--w-display, 600);
-  font-size: 30px;
-  line-height: 1.05;
-}
-.done-card p {
-  margin: 0 0 6px;
-  font-size: 16px;
-}
-.done-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
 }
 
 /* ---------- Le Tapis des Six Charbons ---------- */
@@ -733,65 +694,376 @@ button:focus-visible {
   fill: #e9a11b;
 }
 
-/* ---------- finale ---------- */
-.finale {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-}
-.stagebox {
-  width: min(100%, 560px);
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 0 0 3px #1b1f3b;
-  animation: fade 0.6s ease-out;
-}
+/* ---------- embroidered scenes (src/story/scenes.tsx) ---------- */
 .scene {
   display: block;
   width: 100%;
   height: auto;
 }
-.ground-mist .scene {
-  background: #d7ddd6;
+.mv {
+  animation: move var(--t) cubic-bezier(0.3, 0.7, 0.3, 1) var(--d) both;
 }
-.ground-saffron .scene {
-  background: #f2b21b;
+.fx {
+  transform-box: fill-box;
+  transform-origin: center;
 }
-.ground-latte .scene {
-  background: #e9c79a;
+.fx-appear {
+  animation: appear 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) var(--d) both;
 }
-.ground-teal .scene {
-  background: #0e7c7b;
+.fx-vanish {
+  animation: vanish 0.7s ease-in var(--v, 3s) both;
 }
-.ground-night .scene {
-  background: #1b1f3b;
+.fx-bob {
+  animation: bob 2.6s ease-in-out infinite;
 }
-.caption {
-  margin: 0;
-  padding: 14px 18px 16px;
-  background: #fff8e8;
-  font-size: 17px;
-  line-height: 1.4;
-  min-height: 5.4em;
+.fx-spin {
+  animation: spin var(--t) cubic-bezier(0.3, 0.7, 0.3, 1) var(--d) both;
+}
+.fx-pulse {
+  animation: pulse 1.9s ease-in-out infinite;
+}
+.fx-shiver {
+  transform-origin: 50% 100%;
+  animation: flicker 0.9s ease-in-out infinite;
+}
+.fx-sway {
+  transform-origin: 50% 0;
+  animation: sway 3.2s ease-in-out infinite;
+}
+.fx-twinkle {
+  animation: twinkle 2.2s ease-in-out var(--d) infinite;
+}
+.gust {
+  fill: none;
+  stroke: #0e7c7b;
+  stroke-opacity: 0.45;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 70 420;
+  animation: gust 3.4s linear infinite;
+}
+.gust.late {
+  animation-delay: -1.5s;
 }
 .mist rect {
   fill: #ffffff;
   opacity: 0.55;
-  animation: drift 9s linear infinite alternate;
+  animation: drift 11s ease-in-out infinite alternate;
 }
-.actor {
-  animation-name: move, idle;
-  animation-fill-mode: both;
-  animation-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1), ease-in-out;
-  animation-iteration-count: 1, infinite;
+.mist.thick rect {
+  opacity: 0.8;
 }
-.actor.bob {
-  animation-name: move, bob;
+.flake {
+  fill: #ffffff;
+  animation: fall 6s linear infinite;
+}
+.halo,
+.glow-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.5;
+  animation: glow 2.4s ease-in-out infinite;
+}
+.halo {
+  fill: #ffe38a;
+}
+.ring {
+  fill: none;
+  stroke: #ffe38a;
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring 4.4s ease-out 2.4s infinite;
+}
+.ring.late {
+  animation-delay: 4.6s;
+}
+.ring.gold {
+  stroke: #f2b21b;
+  animation: ring 2.6s ease-out 1.9s 2;
+}
+.ring.teal {
+  stroke: #7fe0da;
+  animation: ring 2.6s ease-out 2.25s 2;
+}
+.string {
+  fill: none;
+  stroke: #c9b79c;
+  stroke-width: 1.5;
+}
+.lantern-glow {
+  fill: #ffb347;
+  opacity: 0.3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 2.6s ease-in-out infinite;
+}
+.lantern-glow.warm {
+  fill: #ffe38a;
+}
+.lantern-glow.turquoise {
+  fill: #3ccfc0;
+}
+.shimmer {
+  fill: #3ccfc0;
+  opacity: 0.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shimmer 2.6s ease-in-out infinite;
+}
+/* the bump under the carpet grows during the scene */
+.swell {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: swell 7s ease-in-out both;
+}
+/* and here it trembles, then gives way */
+.dome {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: collapse 0.35s ease-in 1.85s both;
+}
+.dome-shake {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: tremble 0.14s linear 13;
+}
+.ink-line {
+  fill: none;
+  stroke: #0b5d63;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+  animation: ink 0.9s ease-out forwards;
+}
+
+/* ---------- story pages: prologue, chapter cards, endings ---------- */
+.story-card {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--ink);
+  animation: fade 0.4s ease-out;
+}
+.story-inner {
+  min-height: 100%;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 18px) max(18px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px)
+    max(18px, env(safe-area-inset-left));
+}
+.kicker {
+  margin: 0;
+  font: 600 13px/1.2 var(--f-ui);
+  color: var(--kicker, inherit);
+  opacity: 0.85;
+}
+.story-card h2 {
+  margin: -4px 0 0;
+  font-family: var(--f-display);
+  font-weight: var(--w-display, 600);
+  font-size: clamp(26px, 7.4vw, 34px);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.story-scene {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px var(--frame, #1b1f3b);
+}
+.narr,
+.beat {
+  margin: 0;
+  font: 400 16.5px/1.42 'Newsreader', Georgia, serif;
+  animation: rise 0.8s ease-out both;
+}
+.narr:last-of-type {
+  font-style: italic;
+}
+.beat {
+  font-size: 19px;
+  text-align: center;
+  text-wrap: balance;
+}
+.beat.jorren,
+.beat.ashael {
+  font-style: italic;
+  font-size: 23px;
+}
+.story-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  animation: rise 0.6s ease-out both;
+}
+.story-card .btn {
+  width: 100%;
+}
+.theme-tapis {
+  --frame: #1b1f3b;
+  --kicker: #8e2c3a;
+}
+.theme-perles {
+  --frame: #fff7f0;
+  --kicker: #ffe6da;
+}
+.theme-grimoire {
+  --frame: #3b2418;
+  --kicker: #b9730a;
+}
+.theme-perles .story-card .btn {
+  background: #fff7f0;
+  color: #2a1610;
+  box-shadow: 0 3px 0 #4e0d0b;
+}
+.theme-perles .story-card .btn.ghost {
+  background: transparent;
+  color: #fff7f0;
+  box-shadow: inset 0 0 0 2px #fff7f0;
+}
+
+/* the moment a word is found: a scrap of her story slides in over the grid */
+.stage {
+  position: relative;
+}
+.moment {
+  position: absolute;
+  z-index: 5;
+  top: 6px;
+  left: 50%;
+  width: min(calc(100% - 20px), 420px);
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 10px 14px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--moment-bg, #fff8e8);
+  color: var(--moment-ink, #1b1f3b);
+  box-shadow: 0 0 0 2px var(--moment-ring, #1b1f3b), 0 10px 24px rgb(0 0 0 / 0.25);
+  text-align: left;
+  animation: slide-in 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+.moment.leaving {
+  animation: slide-out 0.4s ease-in both;
+}
+.moment .pic {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 104px;
+}
+.moment-word {
+  font-family: var(--f-display);
+  font-weight: var(--w-display, 600);
+  font-size: 20px;
+  line-height: 1.1;
+  color: var(--moment-word, #0e7c7b);
+}
+.moment-text {
+  font: italic 400 16px/1.38 'Newsreader', Georgia, serif;
+}
+.theme-perles {
+  --moment-bg: #0b1630;
+  --moment-ink: #fff7f0;
+  --moment-ring: #3ccfc0;
+  --moment-word: #3ccfc0;
+}
+.theme-grimoire {
+  --moment-ring: #3b2418;
+  --moment-bg: #ffffff;
+  --moment-word: #0b5d63;
+}
+/* crumbs of sun, like the ones Diddy leaves behind */
+.cell.pop::after {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  background: radial-gradient(circle, #ffe38a 0 2px, transparent 2.6px) 0 0 / 34% 34%;
+  pointer-events: none;
+  animation: sparkle 0.8s ease-out forwards;
+}
+
+/* letters: the prologue, and Jorren's last page (not .letter, which is a grid cell's letter) */
+.missive {
+  position: relative;
+  padding: 22px 22px 18px;
+  border-radius: 6px;
+  background: #fbf4e2;
+  color: #2b2118;
+  box-shadow: 0 0 0 2px #e7c98a, 0 0 0 5px #fbf4e2, 0 0 0 7px #c9a25a, 0 14px 30px rgb(60 40 10 / 0.18);
+  transform-origin: 50% 0;
+  animation: unfold 0.8s cubic-bezier(0.3, 1.2, 0.5, 1) both;
+}
+.missive p {
+  margin: 0 0 10px;
+  font: 500 17px/1.5 'Shantell Sans', 'Comic Sans MS', cursive;
+  animation: rise 0.9s ease-out both;
+}
+.missive .missive-sign {
+  margin: 14px 0 0;
+  text-align: right;
+  font-size: 20px;
+  color: #0b5d63;
+}
+.prologue,
+.finale {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.story-page .story-inner {
+  flex: 1;
+}
+.prologue .story-scene {
+  box-shadow: 0 0 0 3px #1b1f3b;
+}
+.prologue h1,
+.finale h1 {
+  margin: 0;
+  font: 600 clamp(26px, 7.4vw, 34px) / 1.05 'Pixelify Sans', monospace;
+  letter-spacing: -0.01em;
+  font-variant-ligatures: no-common-ligatures;
+}
+
+/* ---------- chapter 11 ---------- */
+.finale .story-inner {
+  gap: 14px;
+}
+.finale-head p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: #0e7c7b;
+}
+.page {
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fbf4e2;
+  box-shadow: 0 0 0 3px #1b1f3b, 0 12px 28px rgb(60 40 10 / 0.16);
+  text-align: left;
+  color: inherit;
+}
+.page-text {
+  margin: 0;
+  min-height: 6.6em;
+  padding: 14px 18px 16px;
+  font: italic 400 18px/1.42 'Newsreader', Georgia, serif;
+  animation: rise 0.9s ease-out 0.4s both;
 }
 .finale-nav {
-  width: min(100%, 560px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -799,17 +1071,55 @@ button:focus-visible {
 }
 .dots {
   display: flex;
-  gap: 6px;
+  justify-content: center;
+  gap: 3px;
 }
 .dot {
-  width: 9px;
-  height: 9px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #1b1f3b;
-  opacity: 0.25;
+  opacity: 0.2;
 }
 .dot.on {
   opacity: 1;
+  background: #e07b12;
+}
+.dot.past {
+  opacity: 0.55;
+}
+.christmas-art {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 6px;
+  margin-bottom: -4px;
+}
+
+/* ---------- map: mist over the islands still to come, and Diddy's journey ---------- */
+.isl-mist rect {
+  fill: #ffffff;
+  opacity: 0.82;
+  animation: drift-short 6s ease-in-out infinite alternate;
+}
+.isl-mist {
+  transition: opacity 1.4s ease-out;
+}
+.isl-mist.lifting {
+  opacity: 0;
+  transition-delay: 2.2s;
+}
+.voyage-spark {
+  opacity: 0;
+  animation: crumb 1.6s ease-out both;
+}
+@keyframes crumb {
+  15% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes move {
@@ -829,14 +1139,162 @@ button:focus-visible {
     translate: 0 -5px;
   }
 }
-@keyframes idle {
-  to {
-    opacity: 1;
-  }
-}
 @keyframes drift {
   to {
     transform: translateX(160px);
+  }
+}
+@keyframes drift-short {
+  to {
+    transform: translateX(14px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+@keyframes vanish {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes spin {
+  from {
+    rotate: -620deg;
+  }
+}
+@keyframes pulse {
+  50% {
+    scale: 1.16;
+    opacity: 0.75;
+  }
+}
+@keyframes flicker {
+  25% {
+    rotate: -5deg;
+    scale: 1 1.06;
+  }
+  75% {
+    rotate: 4deg;
+    scale: 1 0.96;
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    rotate: -5deg;
+  }
+  50% {
+    rotate: 5deg;
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    scale: 0.8;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.15;
+  }
+}
+@keyframes gust {
+  from {
+    stroke-dashoffset: 490;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fall {
+  from {
+    transform: translate(0, -10px);
+  }
+  to {
+    transform: translate(22px, 260px);
+  }
+}
+@keyframes glow {
+  50% {
+    opacity: 0.18;
+    scale: 1.25;
+  }
+}
+@keyframes ring {
+  from {
+    opacity: 0.9;
+    scale: 0.5;
+  }
+  to {
+    opacity: 0;
+    scale: 5;
+  }
+}
+@keyframes shimmer {
+  50% {
+    opacity: 0.15;
+    scale: 1 0.6;
+  }
+}
+@keyframes swell {
+  from {
+    scale: 1 0.12;
+  }
+}
+@keyframes collapse {
+  to {
+    opacity: 0;
+    scale: 1.2 0;
+  }
+}
+@keyframes tremble {
+  25% {
+    rotate: -2.5deg;
+  }
+  75% {
+    rotate: 2.5deg;
+  }
+}
+@keyframes ink {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    scale: 1 0.06;
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    translate: -50% -30px;
+  }
+}
+@keyframes slide-out {
+  to {
+    opacity: 0;
+    translate: -50% -30px;
+  }
+}
+@keyframes sparkle {
+  from {
+    opacity: 1;
+    scale: 0.4;
+  }
+  to {
+    opacity: 0;
+    scale: 1.35;
   }
 }
 @keyframes blink {
@@ -881,4 +1339,53 @@ button:focus-visible {
 .island-name,
 .theme-tapis {
   font-variant-ligatures: no-common-ligatures;
+}
+
+/* ---------- sound ---------- */
+.sound-btn {
+  position: fixed;
+  z-index: 30;
+  top: calc(env(safe-area-inset-top) + 10px);
+  right: max(10px, env(safe-area-inset-right));
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #1b1f3b;
+  border-radius: 50%;
+  background: rgb(246 238 220 / 0.86);
+  color: #1b1f3b;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.sound-btn:active {
+  transform: scale(0.94);
+}
+.sound-btn svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sound-btn .spk {
+  fill: currentColor;
+}
+.sound-btn.off {
+  color: #7a705c;
+  border-color: #7a705c;
+}
+.sound-btn.inline {
+  position: static;
+  width: auto;
+  height: 40px;
+  padding: 0 14px 0 10px;
+  grid-auto-flow: column;
+  gap: 6px;
+  border-radius: 20px;
+  border-width: 1.5px;
+  background: transparent;
+  font-size: 14px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

@@ -28,6 +28,6 @@ export const ISLANDS: Island[] = raw.islands.map((isl) => ({
     width: isl.puzzle.width,
     height: isl.puzzle.height,
     placements: isl.puzzle.placements.map((p) => ({ ...p, dir: p.dir as Dir, answer: decode(p.answer) })),
-    words: isl.puzzle.words.map((w) => ({ ...w, display: decode(w.display) })),
+    words: isl.puzzle.words.map((w) => ({ ...w, display: decode(w.display), fragment: decode(w.fragment ?? '') })),
   }),
 }));

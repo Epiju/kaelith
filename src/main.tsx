@@ -14,5 +14,8 @@ import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/900.css';
 import './styles/app.css';
 import { App } from './app.tsx';
+import { installUnlock } from './audio/sound.ts';
+
+installUnlock();
 
 render(<App />, document.getElementById('app')!);
