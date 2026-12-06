@@ -1,0 +1,53 @@
+{
+  "title": "Les Aventures des Kawaii Wizards",
+  "chapter": "Chapitre 11",
+  "chapterName": "Le vingt-cinquième jour des douze lunes",
+  "placeholder": true,
+  "islands": [
+    {
+      "id": "tapis",
+      "name": "Le Tapis des Six Charbons",
+      "progressLabel": "La bosse grandit",
+      "words": [
+        { "answer": "Tapis", "clue": "On le fait au poker, eux l’ont fait craquer" },
+        { "answer": "Latté", "clue": "Doré, il se buvait à deux au fond de l’auberge" },
+        { "answer": "Bosse", "clue": "Elle grandit sous leurs pieds sans qu’ils la voient" },
+        { "answer": "Cristal", "clue": "Il se fissure à force de soigner les autres" },
+        { "answer": "Parchemin", "clue": "Sans destinataire, il finit sur une joue" },
+        { "answer": "Safran", "clue": "La couleur d’une mage et de son manteau" },
+        { "answer": "Brume", "clue": "Une année entière, elle avala les messages" },
+        { "answer": "Diddy", "clue": "Ni renard ni oiseau, il éternue des étincelles" }
+      ]
+    },
+    {
+      "id": "perles",
+      "name": "La Ville des Perles",
+      "progressLabel": "Les lanternes s’allument",
+      "words": [
+        { "answer": "Perles", "clue": "Fragments de nuit sucrée qui éclatent sous la dent" },
+        { "answer": "Osmanthe", "clue": "Sa fleur parfume le thé et prédit les vents" },
+        { "answer": "Lanterne", "clue": "Turquoise au-dessus de l’eau noire" },
+        { "answer": "Nacelle", "clue": "Céleste, elle les déposa sur l’île du thé" },
+        { "answer": "Dragon", "clue": "Distrait, il renversa une goutte brûlante" },
+        { "answer": "Cigale", "clue": "Elle chante l’été et fait trembler Ashaël" },
+        { "answer": "Thé", "clue": "Il a son royaume" },
+        { "answer": "Taverne", "clue": "Flottante, son plancher respire" }
+      ]
+    },
+    {
+      "id": "grimoire",
+      "name": "Le Grimoire sans fin",
+      "progressLabel": "Les pages s’écrivent",
+      "words": [
+        { "answer": "Grimoire", "clue": "Couverture brune, pages blanches, aucune fin prévue" },
+        { "answer": "Printemps", "clue": "Saison du retour, patiente" },
+        { "answer": "Navire", "clue": "Aux voiles brillantes, il emporta Jorren pour l’hiver" },
+        { "answer": "Hiver", "clue": "La saison des luttes" },
+        { "answer": "Rune", "clue": "Jorren la dessine pour retenir un équilibre" },
+        { "answer": "Ensemble", "clue": "Comment ils avancent, d’après la dernière page" },
+        { "answer": "Plume", "clue": "Ashaël la tient en cherchant quoi écrire" },
+        { "answer": "Lumière", "clue": "À nourrir chez soi avant de la partager" }
+      ]
+    }
+  ]
+}

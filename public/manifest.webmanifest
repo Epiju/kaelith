@@ -1,0 +1,14 @@
+{
+  "name": "Chapitre 11 : le vingt-cinquième jour des douze lunes",
+  "short_name": "Kaelith",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EDE3CC",
+  "theme_color": "#EDE3CC",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

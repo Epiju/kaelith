@@ -1,0 +1,251 @@
+import type { Dir, Placement } from './layout.ts';
+
+export interface ClueWord {
+  id: string;
+  /** The answer as written in the content file, with accents and spaces ("Latté doré"). */
+  display: string;
+  clue: string;
+  enumeration: string;
+}
+
+export interface PuzzleData {
+  id: string;
+  width: number;
+  height: number;
+  placements: Placement[];
+  words: ClueWord[];
+}
+
+export interface Word {
+  id: string;
+  number: number;
+  dir: Dir;
+  cells: number[];
+  answer: string;
+  clue: string;
+  enumeration: string;
+  display: string;
+}
+
+export interface Cell {
+  index: number;
+  row: number;
+  col: number;
+  solution: string;
+  number?: number;
+  across?: string;
+  down?: string;
+}
+
+export interface Puzzle {
+  id: string;
+  width: number;
+  height: number;
+  /** null where there is no letter */
+  cells: (Cell | null)[];
+  words: Word[];
+  wordById: Map<string, Word>;
+}
+
+const DR: Record<Dir, [number, number]> = { across: [0, 1], down: [1, 0] };
+
+export function buildPuzzle(data: PuzzleData): Puzzle {
+  const { width, height } = data;
+  const cells: (Cell | null)[] = Array.from({ length: width * height }, () => null);
+  const clueOf = new Map(data.words.map((w) => [w.id, w]));
+  const words: Word[] = [];
+
+  for (const p of data.placements) {
+    const [dr, dc] = DR[p.dir];
+    const idx: number[] = [];
+    for (let i = 0; i < p.answer.length; i++) {
+      const r = p.row + dr * i;
+      const c = p.col + dc * i;
+      const index = r * width + c;
+      const cell = cells[index] ?? { index, row: r, col: c, solution: p.answer[i]! };
+      if (cell.solution !== p.answer[i]) throw new Error(`Croisement incohérent en ${r},${c}`);
+      cell[p.dir] = p.id;
+      cells[index] = cell;
+      idx.push(index);
+    }
+    const meta = clueOf.get(p.id);
+    words.push({
+      id: p.id,
+      number: 0,
+      dir: p.dir,
+      cells: idx,
+      answer: p.answer,
+      clue: meta?.clue ?? '',
+      enumeration: meta?.enumeration ?? `(${p.answer.length})`,
+      display: meta?.display ?? p.answer,
+    });
+  }
+
+  // modern numbering: row by row, each cell that starts a word gets the next number
+  let n = 0;
+  const starts = new Map<number, number>();
+  for (const cell of cells) {
+    if (!cell) continue;
+    const starting = words.some((w) => w.cells[0] === cell.index);
+    if (starting) {
+      n++;
+      cell.number = n;
+      starts.set(cell.index, n);
+    }
+  }
+  for (const w of words) w.number = starts.get(w.cells[0]!)!;
+  words.sort((a, b) => (a.dir === b.dir ? a.number - b.number : a.dir === 'across' ? -1 : 1));
+
+  return { id: data.id, width, height, cells, words, wordById: new Map(words.map((w) => [w.id, w])) };
+}
+
+/* ------------------------------------------------------------------ */
+/* Play state                                                          */
+/* ------------------------------------------------------------------ */
+
+export interface PlayState {
+  /** one letter or '' per cell index */
+  entries: string[];
+  revealed: number[];
+  cursor: number;
+  dir: Dir;
+  solved: string[];
+  /** word id that was just filled wrong, for a shake */
+  wrong: string | null;
+}
+
+export function initialState(pz: Puzzle, saved?: Partial<PlayState>): PlayState {
+  const first = pz.words[0]!;
+  const entries = Array.from({ length: pz.cells.length }, (_, i) => saved?.entries?.[i] ?? '');
+  const st: PlayState = {
+    entries,
+    revealed: saved?.revealed ?? [],
+    cursor: first.cells[0]!,
+    dir: first.dir,
+    solved: [],
+    wrong: null,
+  };
+  st.solved = solvedWords(pz, st.entries);
+  const target = firstOpenWord(pz, st) ?? first;
+  st.cursor = firstEmptyIn(target, st.entries) ?? target.cells[0]!;
+  st.dir = target.dir;
+  return st;
+}
+
+export function solvedWords(pz: Puzzle, entries: string[]): string[] {
+  return pz.words.filter((w) => w.cells.every((i, k) => entries[i] === w.answer[k])).map((w) => w.id);
+}
+
+export function isComplete(pz: Puzzle, st: PlayState): boolean {
+  return st.solved.length === pz.words.length;
+}
+
+export function currentWord(pz: Puzzle, st: PlayState): Word {
+  const cell = pz.cells[st.cursor]!;
+  const id = cell[st.dir] ?? cell.across ?? cell.down!;
+  return pz.wordById.get(id)!;
+}
+
+function firstEmptyIn(w: Word, entries: string[], after = -1): number | undefined {
+  const k0 = after < 0 ? 0 : w.cells.indexOf(after) + 1;
+  for (let k = k0; k < w.cells.length; k++) if (!entries[w.cells[k]!]) return w.cells[k];
+  for (let k = 0; k < k0; k++) if (!entries[w.cells[k]!]) return w.cells[k];
+  return undefined;
+}
+
+function firstOpenWord(pz: Puzzle, st: PlayState, from?: Word): Word | undefined {
+  const list = pz.words;
+  const start = from ? list.indexOf(from) + 1 : 0;
+  for (let k = 0; k < list.length; k++) {
+    const w = list[(start + k) % list.length]!;
+    if (!st.solved.includes(w.id) && firstEmptyIn(w, st.entries) !== undefined) return w;
+  }
+  return undefined;
+}
+
+/** Tap on a cell: select it; tapping the selected cell again turns the direction. */
+export function selectCell(pz: Puzzle, st: PlayState, index: number): PlayState {
+  const cell = pz.cells[index];
+  if (!cell) return st;
+  let dir = st.dir;
+  if (index === st.cursor && cell.across && cell.down) dir = dir === 'across' ? 'down' : 'across';
+  else if (!cell[dir]) dir = cell.across ? 'across' : 'down';
+  return { ...st, cursor: index, dir, wrong: null };
+}
+
+export function toggleDir(pz: Puzzle, st: PlayState): PlayState {
+  const cell = pz.cells[st.cursor]!;
+  const dir: Dir = st.dir === 'across' ? 'down' : 'across';
+  return cell[dir] ? { ...st, dir, wrong: null } : st;
+}
+
+export function gotoWord(pz: Puzzle, st: PlayState, delta: 1 | -1): PlayState {
+  const list = pz.words;
+  const k = list.indexOf(currentWord(pz, st));
+  const w = list[(k + delta + list.length) % list.length]!;
+  return { ...st, dir: w.dir, cursor: firstEmptyIn(w, st.entries) ?? w.cells[0]!, wrong: null };
+}
+
+function settle(pz: Puzzle, st: PlayState, touched: Word[]): PlayState {
+  const solved = solvedWords(pz, st.entries);
+  let wrong: string | null = null;
+  for (const w of touched) {
+    const full = w.cells.every((i) => st.entries[i]);
+    if (full && !solved.includes(w.id)) wrong = w.id;
+  }
+  return { ...st, solved, wrong };
+}
+
+function wordsAt(pz: Puzzle, index: number): Word[] {
+  const c = pz.cells[index]!;
+  return [c.across, c.down].filter(Boolean).map((id) => pz.wordById.get(id!)!);
+}
+
+export function typeLetter(pz: Puzzle, st: PlayState, letter: string): PlayState {
+  const cell = pz.cells[st.cursor];
+  if (!cell) return st;
+  const w = currentWord(pz, st);
+  // a revealed or solved letter stays; typing just moves on
+  const locked = st.revealed.includes(st.cursor) || wordsAt(pz, st.cursor).some((x) => st.solved.includes(x.id));
+  const entries = locked ? st.entries : st.entries.map((e, i) => (i === st.cursor ? letter : e));
+  let next: PlayState = settle(pz, { ...st, entries }, wordsAt(pz, st.cursor));
+
+  // move on: next empty cell in this word, else the next open word
+  const k = w.cells.indexOf(st.cursor);
+  const inWord = firstEmptyIn(w, entries, st.cursor);
+  if (next.solved.includes(w.id) || inWord === undefined) {
+    if (next.wrong === w.id) {
+      next = { ...next, cursor: w.cells[Math.min(k + 1, w.cells.length - 1)]! };
+    } else {
+      const nw = firstOpenWord(pz, next, w);
+      if (nw) next = { ...next, dir: nw.dir, cursor: firstEmptyIn(nw, entries) ?? nw.cells[0]! };
+    }
+  } else {
+    // prefer the very next cell when it is empty, otherwise jump to the next gap
+    const after = w.cells[k + 1];
+    next = { ...next, cursor: after !== undefined && !entries[after] ? after : inWord };
+  }
+  return next;
+}
+
+export function backspace(pz: Puzzle, st: PlayState): PlayState {
+  const w = currentWord(pz, st);
+  const locked = (i: number) => st.revealed.includes(i) || wordsAt(pz, i).some((x) => st.solved.includes(x.id));
+  let target = st.cursor;
+  if (!st.entries[target] || locked(target)) {
+    const k = w.cells.indexOf(target);
+    if (k > 0) target = w.cells[k - 1]!;
+  }
+  if (locked(target)) return { ...st, cursor: target, wrong: null };
+  const entries = st.entries.map((e, i) => (i === target ? '' : e));
+  return { ...settle(pz, { ...st, entries }, []), cursor: target, wrong: null };
+}
+
+/** Hint: write the right letter in the selected cell. */
+export function revealLetter(pz: Puzzle, st: PlayState): PlayState {
+  const cell = pz.cells[st.cursor];
+  if (!cell || st.entries[st.cursor] === cell.solution) return st;
+  const entries = st.entries.map((e, i) => (i === st.cursor ? cell.solution : e));
+  const revealed = [...st.revealed, st.cursor];
+  return settle(pz, { ...st, entries, revealed }, wordsAt(pz, st.cursor));
+}
