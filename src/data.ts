@@ -3,7 +3,8 @@ import { decode } from './engine/codec.ts';
 import { buildPuzzle, type Puzzle } from './engine/puzzle.ts';
 import type { Dir } from './engine/layout.ts';
 
-export type ThemeId = 'tapis' | 'perles' | 'grimoire';
+/** The islands, in the order of the voyage: her four chapters, then the two far lands of chapter 11. */
+export type ThemeId = 'brume' | 'tapis' | 'perles' | 'grimoire' | 'chardons' | 'enfers';
 
 export interface Island {
   id: ThemeId;

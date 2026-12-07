@@ -1,0 +1,175 @@
+:root {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #161a30;
+  color: #f4ecdc;
+  font: 400 16px/1.5 'Rubik', system-ui, sans-serif;
+}
+.lab {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+@media (max-width: 600px) {
+  .lab {
+    padding: 28px 16px 60px;
+  }
+  h1 {
+    font-size: 34px;
+  }
+}
+.lab-head {
+  max-width: 760px;
+}
+.kicker {
+  margin: 0;
+  font: 500 13px/1.2 'Pixelify Sans', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f2c28a;
+}
+h1 {
+  margin: 6px 0 10px;
+  font: 600 44px/1.05 'Pixelify Sans', monospace;
+}
+h2 {
+  margin: 0;
+  font: 600 24px/1.2 'Pixelify Sans', monospace;
+}
+h3 {
+  margin: 14px 0 6px;
+  font: 500 14px/1.2 'Rubik', sans-serif;
+  color: #a7b9c9;
+}
+.lede {
+  font: 400 19px/1.5 'Newsreader', Georgia, serif;
+  color: #e6dccb;
+}
+section {
+  margin-top: 48px;
+}
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.note {
+  max-width: 760px;
+  margin: 8px 0 16px;
+  color: #c9c2b6;
+}
+.pause {
+  padding: 8px 14px;
+  border: 1px solid #4a3f6b;
+  border-radius: 999px;
+  background: #1f2442;
+  color: #f4ecdc;
+  font: 500 14px 'Rubik', sans-serif;
+  cursor: pointer;
+}
+.scenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+.scene-view {
+  margin: 0;
+  max-width: 100%;
+}
+/* on a phone the big canvases shrink to fit */
+.scene-frame canvas,
+.walk canvas {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+}
+.scene-frame {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px #2e3260,
+    0 20px 50px rgb(0 0 0 / 0.45);
+  line-height: 0;
+  touch-action: manipulation;
+}
+figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #a7b9c9;
+}
+.hint {
+  color: #f2c28a;
+}
+.anims {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
+}
+.anim-card {
+  margin: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: #ede3cc repeating-linear-gradient(0deg, rgb(120 90 40 / 0.07) 0 1px, transparent 1px 7px);
+  text-align: center;
+}
+.anim-card figcaption {
+  color: #1b1f3b;
+}
+.walk {
+  padding: 12px;
+  border-radius: 12px;
+  background: #ede3cc repeating-linear-gradient(0deg, rgb(120 90 40 / 0.07) 0 1px, transparent 1px 5px);
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.swatch {
+  margin: 0;
+  text-align: center;
+}
+.swatch figcaption {
+  margin-top: 2px;
+  font: 400 11px/1.2 ui-monospace, monospace;
+  color: #8a8fa8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-frame {
+    animation: none;
+  }
+}
+.living {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+.living canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.prog {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 13px 'Rubik', sans-serif;
+  color: #a7b9c9;
+}
+.scene-view.phone .scene-frame {
+  border-radius: 28px;
+  box-shadow:
+    0 0 0 8px #0d0f1c,
+    0 0 0 9px #2e3260,
+    0 20px 50px rgb(0 0 0 / 0.45);
+}

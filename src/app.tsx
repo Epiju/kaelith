@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { ISLANDS } from './data.ts';
+import { BOOK, ISLANDS } from './data.ts';
 import { loadSave, markSeen, resetSave, withIsland, withStats, writeSave, type Save } from './engine/progress.ts';
 import { BADGES, freshBadges, MAX_STARS, totalStars } from './game/badges.ts';
+import { shareText } from './game/share.ts';
+import { applyCode, readCode, travelCode } from './game/passcode.ts';
 import { HowTo } from './ui/HowTo.tsx';
 import { MapScreen } from './ui/MapScreen.tsx';
 import { PuzzleScreen, type PlayEvent } from './ui/PuzzleScreen.tsx';
@@ -145,6 +147,7 @@ export function App() {
           onBack={() => go('carte')}
           onNext={() => go(next ? 'carte' : 'fin')}
           nextLabel={next ? `Cap sur ${next.name}` : 'Lire le chapitre 11'}
+          code={travelCode(save, ISLANDS)}
         />
       );
     }
@@ -171,7 +174,13 @@ export function App() {
       );
     if (view === 'souvenirs') return <Souvenirs save={save} islands={ISLANDS} onBack={() => go('intro')} />;
     if (view === 'fin' && allDone)
-      return <Finale onBack={() => go('carte')} onEnd={() => update((s) => (s.stats?.finale ? s : withStats(s, () => ({ finale: true }))))} />;
+      return (
+        <Finale
+          onBack={() => go('carte')}
+          onEnd={() => update((s) => (s.stats?.finale ? s : withStats(s, () => ({ finale: true }))))}
+          share={() => shareText(save, ISLANDS, `Les Aventures des Kawaii Wizards · ${BOOK.chapter}`)}
+        />
+      );
     if (view === 'carte' || idx >= 0 || view === 'fin') {
       return (
         <MapScreen
@@ -208,6 +217,13 @@ export function App() {
         onReset={() => {
           wasDone.current = ISLANDS.map(() => false);
           setSave((s) => resetSave(s));
+        }}
+        onCode={(text) => {
+          const stars = readCode(text, ISLANDS.length);
+          if (!stars) return null;
+          update((s) => applyCode(s, ISLANDS, stars));
+          wasDone.current = ISLANDS.map((_, i) => i < stars.length || done(i));
+          return stars.length;
         }}
       />
     );

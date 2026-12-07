@@ -2,6 +2,7 @@
  * Every line of the storytelling, in one place so it can be rewritten without touching the code.
  * The narration retells "Les Aventures des Kawaii Wizards" in its own words, with her characters' names.
  * The two letters are from Julien to Alice, under their real names: drafts for him to rewrite in his own voice.
+ * Her ten chapters and the epilogue make the first four islands; the two far lands are new pages, chapter 11 itself.
  */
 import type { ThemeId } from '../data.ts';
 import type { SceneId } from './scenes.tsx';
@@ -17,7 +18,7 @@ export const PROLOGUE: Letter = {
   greeting: 'Alice,',
   lines: [
     'Tu as écrit dix chapitres de notre histoire, et un grimoire sans fin.',
-    'Le onzième, c’est moi qui le tiens. Mais le vent d’Oriandre, fidèle à lui-même, en a dispersé les mots sur trois îles de l’archipel.',
+    'Le onzième, c’est moi qui le tiens. Mais le vent d’Oriandre, fidèle à lui-même, en a dispersé les mots sur les îles de l’archipel, et jusque sur deux terres lointaines où ton histoire ne nous avait pas encore menés.',
     'Retrouve-les, un à un. Le chapitre s’écrira tout seul.',
   ],
   signature: 'Julien',
@@ -28,7 +29,7 @@ export const CHRISTMAS: Letter = {
   greeting: 'Alice,',
   lines: [
     'Tu as écrit notre histoire mieux que je n’aurais su la raconter.',
-    'Pour ce chapitre, je n’ai pas cherché de grand sortilège : seulement des mots cachés sur trois îles, pour que tu les retrouves un à un.',
+    'Pour ce chapitre, je n’ai pas cherché de grand sortilège : seulement des mots cachés sur six îles, pour que tu les retrouves un à un.',
     'Le grimoire n’a pas de fin. J’ai bien l’intention d’y écrire avec toi encore très longtemps.',
     'Joyeux Noël.',
   ],
@@ -44,18 +45,28 @@ export interface StoryCard {
 
 /** Shown when an island is opened: where we are in her story. */
 export const CHAPTER_CARDS: Record<ThemeId, StoryCard> = {
-  tapis: {
-    scene: 'lattes',
-    kicker: 'Chapitres 1 à 8',
+  brume: {
+    scene: 'oriandre',
+    kicker: 'Chapitres 1 à 3',
     lines: [
-      'Il y eut un parchemin emporté par le vent, un pain partagé sans un regard, une année de brume, puis un café où le temps s’arrondit.',
-      'Vinrent ensuite les lattés dorés des Six Charbons. Sous leur table, un vieux tapis gardait tout ce qu’ils n’osaient pas se dire.',
+      'Dans l’archipel de Kaelith vivaient deux sorciers qui soignaient tout le monde, sauf eux-mêmes. Leurs cristaux se fissuraient sans bruit, aux deux bouts d’une même île.',
+      'Un jour, le vent d’Oriandre arracha un parchemin d’un mur d’auberge. Il y eut un pain partagé sans un regard, puis une année de brume où rien n’arriva.',
+      'Chaque mot retrouvé lève un peu la brume.',
+    ],
+    action: 'Lire le parchemin',
+  },
+  tapis: {
+    scene: 'charbons',
+    kicker: 'Chapitres 4 à 8',
+    lines: [
+      'Le vingt-sixième jour du sixième mois, un latté et un café noir. Puis un été de petits pas, et le rituel des lattés dorés aux Six Charbons.',
+      'Sous leur table, un vieux tapis gardait tout ce qu’ils n’osaient pas se dire, pendant soixante jours de sortilèges muets.',
       'Chaque mot retrouvé glisse dessous, et la bosse grandit.',
     ],
     action: 'S’asseoir à la table du fond',
   },
   perles: {
-    scene: 'nacelle',
+    scene: 'port',
     kicker: 'Chapitre 9',
     lines: [
       'Allégés par la vérité, ils montèrent dans une nacelle céleste le huitième jour des douze lunes.',
@@ -65,7 +76,7 @@ export const CHAPTER_CARDS: Record<ThemeId, StoryCard> = {
     action: 'Débarquer en ville',
   },
   grimoire: {
-    scene: 'hiver',
+    scene: 'promontoire',
     kicker: 'Chapitre 10 et épilogue',
     lines: [
       'Puis vint l’hiver des luttes : la mer entre eux, et des parchemins qui arrivaient brûlés sur les bords.',
@@ -73,6 +84,26 @@ export const CHAPTER_CARDS: Record<ThemeId, StoryCard> = {
       'Chaque mot retrouvé y écrit une ligne.',
     ],
     action: 'Ouvrir le grimoire',
+  },
+  chardons: {
+    scene: 'chardons',
+    kicker: 'Chapitre 11 · l’été',
+    lines: [
+      'Un été, ils voguèrent vers le nord, jusqu’au Royaume des Chardons : un pays de pluie fine, de cornemuses et de licornes, où ni l’un ni l’autre n’avait jamais mis les pieds.',
+      'Sur un volcan endormi veille une citadelle. Une troupe de bardes, de ceux qui inventent des mondes en lançant des dés, devait y conter une histoire pour une seule nuit.',
+      'Chaque mot retrouvé fait tourner le dé d’une face.',
+    ],
+    action: 'Monter vers la citadelle',
+  },
+  enfers: {
+    scene: 'enfers',
+    kicker: 'Chapitre 11 · Noël',
+    lines: [
+      'Au bout de l’année, ils traversèrent la mer jusqu’à l’archipel du Soleil-Levant, dans une cité où la terre respire : la vapeur y monte de mille fissures.',
+      'On y visite sept enfers qui n’en sont pas, bleus, rouges ou blancs comme le lait. Sur la colline, une chambre les attend, et un bain de pierre face à la baie.',
+      'Chaque mot retrouvé recharge un peu leurs cristaux. La lune, elle, se lève.',
+    ],
+    action: 'Se glisser dans le bain',
   },
 };
 
@@ -84,8 +115,16 @@ export interface Outro {
 
 /** Played when the last word of an island is found. */
 export const OUTROS: Record<ThemeId, Outro> = {
+  brume: {
+    scene: 'oriandre',
+    beats: [
+      { at: 0, text: 'Après un an d’actes manqués, un parchemin tint bon. Il n’en restait qu’une poignée de mots.' },
+      { at: 3.6, text: '« Oui. »', voice: 'jorren' },
+      { at: 5, text: 'Hésitant. Mais un oui tout de même.' },
+    ],
+  },
   tapis: {
-    scene: 'tapis',
+    scene: 'charbons',
     beats: [
       { at: 0, text: 'Le troisième jour des douze lunes, le tapis céda sous tout ce qu’il cachait.' },
       { at: 3.4, text: '« Je crois que… »', voice: 'jorren' },
@@ -93,23 +132,40 @@ export const OUTROS: Record<ThemeId, Outro> = {
     ],
   },
   perles: {
-    scene: 'perles',
+    scene: 'port',
     beats: [
       { at: 0, text: 'Le soir venu, les lanternes turquoise se reflétaient dans l’eau noire.' },
       { at: 3.6, text: 'La lumière qu’ils ramenaient brillait assez pour tenir tout un hiver.' },
     ],
   },
   grimoire: {
-    scene: 'grimoire',
+    scene: 'promontoire',
     beats: [
       { at: 0, text: '« Nous avançons. Ensemble. »' },
       { at: 3.6, text: 'Le vent souleva les pages. Il en restait une, toute blanche.' },
+    ],
+  },
+  chardons: {
+    scene: 'chardons',
+    beats: [
+      { at: 0, text: 'Sur l’esplanade, le dé roula longtemps. Des milliers de voyageurs retenaient leur souffle.' },
+      { at: 3.6, text: 'Vingt.' },
+      { at: 5, text: '« On revient l’été prochain ? »', voice: 'ashael' },
+    ],
+  },
+  enfers: {
+    scene: 'enfers',
+    beats: [
+      { at: 0, text: 'La lune pleine se posa sur la baie. Dans le bain, leurs cristaux brillaient comme au premier jour.' },
+      { at: 3.8, text: '« Joyeux Noël. »', voice: 'jorren' },
     ],
   },
 };
 
 export interface FinaleScene {
   scene: SceneId;
+  /** for the living scenes: how far along the place is (the mist lifting, the bump growing...) */
+  progress?: number;
   text: string;
   /** seconds before moving on by itself */
   hold?: number;
@@ -117,16 +173,18 @@ export interface FinaleScene {
 
 /** Chapter 11: the whole story told again, then the new page. */
 export const FINALE: FinaleScene[] = [
-  { scene: 'archipel', text: 'Dans l’archipel brumeux de Kaelith vivaient deux sorciers qui soignaient tout le monde… sauf eux-mêmes.' },
-  { scene: 'parchemin', text: 'Un jour, le vent d’Oriandre arracha un parchemin d’un mur d’auberge et le posa sur la joue d’Ashaël.' },
-  { scene: 'levain', text: 'Au Levain qui Chante, ils partagèrent un pain sans partager un regard.' },
-  { scene: 'brume', text: 'Une année de brume avala leurs messages. Puis un oui hésitant passa. Un oui tout de même.' },
-  { scene: 'cafe', text: 'Le vingt-sixième jour du sixième mois : un latté, un café noir. Le temps se dilata. Il s’arrondit.' },
-  { scene: 'cigales', text: 'Au festival des lanternes et des cigales, il marcha un demi-pas devant elle. Juste assez proche.' },
-  { scene: 'lattes', text: 'Aux Six Charbons, les lattés dorés brillaient de leur propre mana. « Rentre bien. » « On se revoit bientôt. »' },
-  { scene: 'tapis', text: 'Le troisième jour des douze lunes, le tapis céda. « Je crois que… » « Moi aussi. »', hold: 8 },
-  { scene: 'perles', text: 'Puis la Ville des Perles, ses lanternes turquoise, et un regard qui accueillait.' },
-  { scene: 'hiver', text: 'L’hiver mit la mer entre eux. « Ce n’est pas l’île qui me soigne. C’est toi. C’est nous. »', hold: 8 },
-  { scene: 'grimoire', text: 'Au printemps, un grimoire aux pages vierges. « Nous avançons. Ensemble. »' },
-  { scene: 'noel', text: 'Le vingt-cinquième jour des douze lunes, pour la première fois, ce fut Jorren qui prit la plume.', hold: 8 },
+  { scene: 'oriandre', progress: 0, text: 'Dans l’archipel brumeux de Kaelith vivaient deux sorciers qui soignaient tout le monde… sauf eux-mêmes.' },
+  { scene: 'oriandre', progress: 0.25, text: 'Un jour, le vent d’Oriandre arracha un parchemin d’un mur d’auberge et le posa sur la joue d’Ashaël.' },
+  { scene: 'oriandre', progress: 0.5, text: 'Au Levain qui Chante, ils partagèrent un pain sans partager un regard.' },
+  { scene: 'oriandre', progress: 1, text: 'Une année de brume avala leurs messages. Puis un oui hésitant passa. Un oui tout de même.' },
+  { scene: 'charbons', progress: 0, text: 'Le vingt-sixième jour du sixième mois : un latté, un café noir. Le temps se dilata. Il s’arrondit.' },
+  { scene: 'charbons', progress: 0.375, text: 'Au festival des lanternes et des cigales, il marcha un demi-pas devant elle. Juste assez proche.' },
+  { scene: 'charbons', progress: 0.75, text: 'Aux Six Charbons, les lattés dorés brillaient de leur propre mana. « Rentre bien. » « On se revoit bientôt. »' },
+  { scene: 'charbons', progress: 1, text: 'Le troisième jour des douze lunes, le tapis céda. « Je crois que… » « Moi aussi. »', hold: 8 },
+  { scene: 'port', progress: 1, text: 'Puis la Ville des Perles, ses lanternes turquoise, et un regard qui accueillait.' },
+  { scene: 'promontoire', progress: 0, text: 'L’hiver mit la mer entre eux. « Ce n’est pas l’île qui me soigne. C’est toi. C’est nous. »', hold: 8 },
+  { scene: 'promontoire', progress: 1, text: 'Au printemps, un grimoire aux pages vierges. « Nous avançons. Ensemble. »' },
+  { scene: 'chardons', progress: 1, text: 'Un été, au Royaume des Chardons, des bardes lancèrent un dé au pied d’une citadelle. Vingt. Ils crièrent avec des milliers d’autres.' },
+  { scene: 'enfers', progress: 0.5, text: 'Puis la cité aux mille vapeurs, ses sept enfers, et un bain de pierre sous la lune, pour recharger les cristaux.' },
+  { scene: 'enfers', progress: 1, text: 'Le vingt-cinquième jour des douze lunes, pour la première fois, ce fut Jorren qui prit la plume.', hold: 8 },
 ];

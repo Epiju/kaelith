@@ -278,3 +278,99 @@ export function blip(c: AudioContext, out: AudioNode, t: number, from: number, t
   o.start(t);
   o.stop(t + len + 0.02);
 }
+
+/** A tin whistle: a soft sine with a breath at the start and a little vibrato once the note settles. */
+export function whistle(c: AudioContext, out: AudioNode, midi: number, t: number, vol = 0.07, len = 0.6) {
+  const f = hz(midi);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.05);
+  g.gain.setValueAtTime(vol, t + Math.max(0.06, len - 0.12));
+  g.gain.linearRampToValueAtTime(0.0001, t + len + 0.08);
+  const o = osc(c, 'sine', f);
+  const o2 = osc(c, 'triangle', f * 2);
+  const g2 = c.createGain();
+  g2.gain.value = 0.12;
+  const lfo = osc(c, 'sine', 5.3);
+  const depth = c.createGain();
+  depth.gain.setValueAtTime(0, t);
+  depth.gain.linearRampToValueAtTime(f * 0.006, t + Math.min(0.35, len * 0.6));
+  lfo.connect(depth);
+  depth.connect(o.frequency);
+  depth.connect(o2.frequency);
+  o.connect(g);
+  o2.connect(g2).connect(g);
+  g.connect(out);
+  // the breath on the attack
+  const n = noise(c);
+  const bp = c.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = f * 2;
+  bp.Q.value = 1.4;
+  n.connect(bp).connect(env(c, t, vol * 0.35, t + 0.09, 0.01)).connect(out);
+  for (const x of [o, o2, lfo]) {
+    x.start(t);
+    x.stop(t + len + 0.12);
+  }
+  n.start(t, Math.random());
+  n.stop(t + 0.12);
+}
+
+/** A lute string: bright when plucked, warming as it rings. */
+export function lute(c: AudioContext, out: AudioNode, midi: number, t: number, vol = 0.05, len = 0.9) {
+  const f = hz(midi);
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.Q.value = 0.7;
+  lp.frequency.setValueAtTime(Math.min(9000, f * 9), t);
+  lp.frequency.exponentialRampToValueAtTime(Math.max(300, f * 1.6), t + len * 0.7);
+  const e = env(c, t, vol, t + len, 0.002);
+  lp.connect(e).connect(out);
+  for (const [type, ratio, amp] of [
+    ['sawtooth', 1, 0.5],
+    ['triangle', 1.003, 1],
+  ] as const) {
+    const o = osc(c, type, f * ratio);
+    const g = c.createGain();
+    g.gain.value = amp;
+    o.connect(g).connect(lp);
+    o.start(t);
+    o.stop(t + len + 0.05);
+  }
+}
+
+/** A harmonium breathing under the tune: slow to come, slow to go. */
+export function pad(c: AudioContext, out: AudioNode, midi: number, t: number, vol = 0.02, len = 2) {
+  const f = hz(midi);
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 1100;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + Math.min(0.7, len * 0.4));
+  g.gain.setValueAtTime(vol, t + len * 0.7);
+  g.gain.linearRampToValueAtTime(0.0001, t + len + 0.6);
+  lp.connect(g).connect(out);
+  for (const ratio of [1, 1.004, 0.997]) {
+    const o = osc(c, 'triangle', f * ratio);
+    o.connect(lp);
+    o.start(t);
+    o.stop(t + len + 0.7);
+  }
+}
+
+/** The crackle of an old record, or of the fire: a few tiny clicks. */
+export function crackle(c: AudioContext, out: AudioNode, t: number, vol = 0.02) {
+  const hp = c.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 2500;
+  hp.connect(out);
+  for (let k = 0; k < 3; k++) {
+    if (Math.random() < 0.35) continue;
+    const at = t + Math.random() * 0.6;
+    const n = noise(c);
+    n.connect(env(c, at, vol * (0.4 + Math.random()), at + 0.006 + Math.random() * 0.01, 0.0005)).connect(hp);
+    n.start(at, Math.random());
+    n.stop(at + 0.03);
+  }
+}

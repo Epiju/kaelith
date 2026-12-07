@@ -183,10 +183,24 @@ export function toggleDir(pz: Puzzle, st: PlayState): PlayState {
   return cell[dir] ? { ...st, dir, wrong: null } : st;
 }
 
+/** The previous or next clue. Words already found are skipped while some are still open. */
 export function gotoWord(pz: Puzzle, st: PlayState, delta: 1 | -1): PlayState {
   const list = pz.words;
-  const k = list.indexOf(currentWord(pz, st));
-  const w = list[(k + delta + list.length) % list.length]!;
+  const open = list.some((w) => !st.solved.includes(w.id));
+  let k = list.indexOf(currentWord(pz, st));
+  let w = list[k]!;
+  for (let n = 0; n < list.length; n++) {
+    k = (k + delta + list.length) % list.length;
+    w = list[k]!;
+    if (!open || !st.solved.includes(w.id)) break;
+  }
+  return { ...st, dir: w.dir, cursor: firstEmptyIn(w, st.entries) ?? w.cells[0]!, wrong: null };
+}
+
+/** Go straight to a word, as when its clue is picked from the list: its first empty cell, its direction. */
+export function selectWord(pz: Puzzle, st: PlayState, id: string): PlayState {
+  const w = pz.wordById.get(id);
+  if (!w) return st;
   return { ...st, dir: w.dir, cursor: firstEmptyIn(w, st.entries) ?? w.cells[0]!, wrong: null };
 }
 
@@ -205,51 +219,64 @@ function wordsAt(pz: Puzzle, index: number): Word[] {
   return [c.across, c.down].filter(Boolean).map((id) => pz.wordById.get(id!)!);
 }
 
-export function typeLetter(pz: Puzzle, st: PlayState, letter: string): PlayState {
-  const cell = pz.cells[st.cursor];
-  if (!cell) return st;
-  const w = currentWord(pz, st);
-  // a revealed or solved letter stays; typing just moves on
-  const locked = st.revealed.includes(st.cursor) || wordsAt(pz, st.cursor).some((x) => st.solved.includes(x.id));
-  const entries = locked ? st.entries : st.entries.map((e, i) => (i === st.cursor ? letter : e));
-  let next: PlayState = settle(pz, { ...st, entries }, wordsAt(pz, st.cursor));
+const isLocked = (pz: Puzzle, st: PlayState, i: number) => st.revealed.includes(i) || wordsAt(pz, i).some((x) => st.solved.includes(x.id));
 
-  // move on: next empty cell in this word, else the next open word
-  const k = w.cells.indexOf(st.cursor);
-  const inWord = firstEmptyIn(w, entries, st.cursor);
+/** After a letter is written at `at`: on to the next empty cell of the word, else to the next open word. */
+function moveOn(pz: Puzzle, next: PlayState, w: Word, at: number): PlayState {
+  const k = w.cells.indexOf(at);
+  const inWord = firstEmptyIn(w, next.entries, at);
   if (next.solved.includes(w.id) || inWord === undefined) {
-    if (next.wrong === w.id) {
-      next = { ...next, cursor: w.cells[Math.min(k + 1, w.cells.length - 1)]! };
-    } else {
-      const nw = firstOpenWord(pz, next, w);
-      if (nw) next = { ...next, dir: nw.dir, cursor: firstEmptyIn(nw, entries) ?? nw.cells[0]! };
-    }
-  } else {
-    // prefer the very next cell when it is empty, otherwise jump to the next gap
-    const after = w.cells[k + 1];
-    next = { ...next, cursor: after !== undefined && !entries[after] ? after : inWord };
+    if (next.wrong === w.id) return { ...next, cursor: w.cells[Math.min(k + 1, w.cells.length - 1)]! };
+    const nw = firstOpenWord(pz, next, w);
+    return nw ? { ...next, dir: nw.dir, cursor: firstEmptyIn(nw, next.entries) ?? nw.cells[0]! } : next;
   }
-  return next;
+  // prefer the very next cell when it is empty, otherwise jump to the next gap
+  const after = w.cells[k + 1];
+  return { ...next, cursor: after !== undefined && !next.entries[after] ? after : inWord };
+}
+
+export function typeLetter(pz: Puzzle, st: PlayState, letter: string): PlayState {
+  if (!pz.cells[st.cursor]) return st;
+  const w = currentWord(pz, st);
+  // a revealed or solved letter stays: the letter goes in the next free cell of the word instead
+  let at = st.cursor;
+  if (isLocked(pz, st, at)) {
+    const free = w.cells.slice(w.cells.indexOf(at) + 1).find((i) => !isLocked(pz, st, i));
+    if (free === undefined) return moveOn(pz, st, w, at);
+    at = free;
+  }
+  const entries = st.entries.map((e, i) => (i === at ? letter : e));
+  return moveOn(pz, settle(pz, { ...st, entries }, wordsAt(pz, at)), w, at);
 }
 
 export function backspace(pz: Puzzle, st: PlayState): PlayState {
   const w = currentWord(pz, st);
-  const locked = (i: number) => st.revealed.includes(i) || wordsAt(pz, i).some((x) => st.solved.includes(x.id));
+  const locked = (i: number) => isLocked(pz, st, i);
   let target = st.cursor;
   if (!st.entries[target] || locked(target)) {
-    const k = w.cells.indexOf(target);
-    if (k > 0) target = w.cells[k - 1]!;
+    // step back over letters that cannot be erased, to the previous one she wrote
+    let j = w.cells.indexOf(target) - 1;
+    while (j >= 0 && locked(w.cells[j]!)) j--;
+    if (j < 0) return { ...st, wrong: null };
+    target = w.cells[j]!;
   }
-  if (locked(target)) return { ...st, cursor: target, wrong: null };
   const entries = st.entries.map((e, i) => (i === target ? '' : e));
   return { ...settle(pz, { ...st, entries }, []), cursor: target, wrong: null };
 }
 
-/** Hint: write the right letter in the selected cell. */
+/**
+ * Hint: write the right letter in the selected cell, or, if that one is already right, in the next cell of
+ * the word that is not. The cursor then moves on as if the letter had been typed. Returns the same state
+ * when there is nothing left to reveal in the word.
+ */
 export function revealLetter(pz: Puzzle, st: PlayState): PlayState {
-  const cell = pz.cells[st.cursor];
-  if (!cell || st.entries[st.cursor] === cell.solution) return st;
-  const entries = st.entries.map((e, i) => (i === st.cursor ? cell.solution : e));
-  const revealed = [...st.revealed, st.cursor];
-  return settle(pz, { ...st, entries, revealed }, wordsAt(pz, st.cursor));
+  if (!pz.cells[st.cursor]) return st;
+  const w = currentWord(pz, st);
+  const right = (i: number) => st.entries[i] === pz.cells[i]!.solution;
+  const k = w.cells.indexOf(st.cursor);
+  const at = [...w.cells.slice(k), ...w.cells.slice(0, k)].find((i) => !right(i));
+  if (at === undefined) return st;
+  const entries = st.entries.map((e, i) => (i === at ? pz.cells[at]!.solution : e));
+  const revealed = [...st.revealed, at];
+  return moveOn(pz, settle(pz, { ...st, entries, revealed }, wordsAt(pz, at)), w, at);
 }

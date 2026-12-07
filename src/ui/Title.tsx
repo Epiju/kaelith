@@ -1,120 +1,64 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { Bubble, Hero, Sparkles, type HeroName } from '../art/Hero.tsx';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { AnimName, Who } from '../art/actor.ts';
 import { StitchedLogo } from '../art/Logo.tsx';
-import { bigFir, floatingIsland, moonRows } from '../art/shapes.ts';
-import { stitchMarkup } from '../art/sprites.ts';
 import { StitchG } from '../art/Stitched.tsx';
 import { audioReady, getPrefs, music, onSoundChange, setPrefs, sfx, useMusic, type Prefs } from '../audio/sound.ts';
 import { BOOK } from '../data.ts';
+import { brushes, type Hit, type SceneState } from '../scenes/kit.ts';
+import { LivingView } from '../scenes/LivingView.tsx';
+import { heroes, SPOTS, TAVERNE } from '../scenes/taverne.ts';
+import { FILM_LOGO, IntroFilm, WALK_START, WAVE_AT } from './IntroFilm.tsx';
 import { NightSky } from './NightSky.tsx';
+import { DESK, useMedia, WIDE } from './useMedia.ts';
 
 /**
- * The title screen. The first time, a tap opens the book and a short opening plays, timed on the music:
- * the island rises, the three heroes pop in one by one, the title is sewn stitch by stitch. Then the menu.
+ * The title screen. A tap opens the book (the phone wants a tap before any sound). The first time, the opening film
+ * plays in the tavern at the end of the world; then the menu, in the same tavern, where the three of them stay by
+ * the fire and answer when touched.
  */
 
 type Phase = 'tap' | 'opening' | 'menu';
 
-/** Cues of the opening, in seconds, on the bars of the title theme. */
-const CUE = [0, 4.1, 6.2, 8.3, 10.3, 14.5, 16.6] as const;
 const LOGO_SEW = 4.2;
-const CAPTIONS = [
-  'Il était une fois, dans l’archipel brumeux de Kaelith…',
-  'une sorcière au chapeau safran,',
-  'un mage au chapeau sarcelle,',
-  'et Diddy, qui éternue des étincelles.',
-];
 
-const S = 4;
-const GROUND = 204;
-const ISLAND_W = 76;
-const HERO = {
-  ashael: { x: 46, y: GROUND - 24 * S, tip: [116, 162], head: [82, 98] },
-  jorren: { x: 242, y: GROUND - 24 * S, tip: [308, 162], head: [278, 110] },
-  diddy: { x: 140, y: GROUND + 2 - 15 * S, tip: [178, 180], head: [180, 144] },
-} as const;
-
-const LINES: Record<HeroName, string[]> = {
-  ashael: ['Abracadabroderie !', 'Un point, deux points… croix !', 'Safran-tastique !'],
-  jorren: ['Par ma barbe de trois jours !', 'Sarcelle-ment !', 'Ça, c’est de la magie.'],
-  diddy: ['Wouf !', 'Wouf wouf !', 'Wouuuf ?'],
+const LINES: Record<Who, string[]> = {
+  ash: ['Abracadabroderie !', 'Un point, deux points… croix !', 'Safran-tastique !', 'Joyeux Noël !'],
+  jor: ['Par ma barbe de trois jours !', 'Sarcelle-ment !', 'Ça, c’est de la magie.', 'Le micro est allumé ?'],
+  did: ['Wouf !', 'Wouf wouf !', 'Wouuuf ?'],
 };
 
-interface Burst {
-  id: number;
-  x: number;
-  y: number;
-  colour: 'gold' | 'teal' | 'saffron';
-}
+/** The three of them by the fire, to be touched. */
+const HERO_HITS: Hit[] = [
+  { id: 'ash', x: SPOTS.ash.x - 9, y: SPOTS.ash.floor - 26, w: 18, h: 26, label: 'Ashaël' },
+  { id: 'jor', x: SPOTS.jor.x - 9, y: SPOTS.jor.floor - 23, w: 18, h: 23, label: 'Jorren' },
+  { id: 'did', x: SPOTS.did.x - 10, y: SPOTS.did.floor - 15, w: 20, h: 15, label: 'Diddy' },
+];
 
-function Scene({ shown, entrance, react, bursts, bubble, onTap }: {
-  shown: (n: number) => boolean;
-  entrance: boolean;
-  react: Record<HeroName, number>;
-  bursts: Burst[];
-  bubble: { who: HeroName; text: string; key: number } | null;
-  onTap: (who: HeroName) => void;
-}) {
-  const art = useMemo(() => {
-    const isl = floatingIsland(ISLAND_W, 16, 4);
-    const fir = bigFir(5);
-    return {
-      island: stitchMarkup(isl, S),
-      fir: stitchMarkup(fir.tree, S),
-      lightsA: stitchMarkup(fir.lightsA, S),
-      lightsB: stitchMarkup(fir.lightsB, S),
-      moon: stitchMarkup(moonRows(8), 3),
-    };
-  }, []);
-  const ix = (360 - ISLAND_W * S) / 2;
-  const cls = (n: number, kind: string) => (entrance ? `enter-${kind}` : 'enter-quick') + ` q${n}`;
-  return (
-    <svg class="title-scene" viewBox="24 40 312 254" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ashaël, Jorren et Diddy sur une île flottante, sous la neige, au pied d’un sapin">
-      <g class="moon" transform="translate(286,42)" dangerouslySetInnerHTML={{ __html: art.moon }} />
-      <g class={`island ${entrance ? 'rise' : ''}`}>
-        <g class="isl-bob">
-          {/* sky lanterns drift up from the island */}
-          {[60, 196, 296].map((x, i) => (
-            <g key={x} class="sky-lantern" style={{ animationDelay: `${-i * 4.6}s` }}>
-              <StitchG name="lantern" s={2.4} x={x} y={170} />
-            </g>
-          ))}
-          <g transform={`translate(${ix},${GROUND - S})`} dangerouslySetInnerHTML={{ __html: art.island }} />
-          <g transform={`translate(130,${GROUND + 2 - 32 * S})`}>
-            <g dangerouslySetInnerHTML={{ __html: art.fir }} />
-            <g class="lights a" dangerouslySetInnerHTML={{ __html: art.lightsA }} />
-            <g class="lights b" dangerouslySetInnerHTML={{ __html: art.lightsB }} />
-          </g>
-          <StitchG name="gift" s={3} x={112} y={GROUND - 23} />
-          <StitchG name="giftb" s={3} x={222} y={GROUND - 20} />
-          <StitchG name="gift" s={2.2} x={98} y={GROUND - 17} class="tilt" />
-          {shown(1) && (
-            <g class={cls(1, 'pop')}>
-              <Hero name="ashael" s={S} x={HERO.ashael.x} y={HERO.ashael.y} react={react.ashael} blinkDelay={0.4} onTap={() => onTap('ashael')} label="Ashaël" />
-            </g>
-          )}
-          {shown(2) && (
-            <g class={cls(2, 'pop')}>
-              <Hero name="jorren" s={S} x={HERO.jorren.x} y={HERO.jorren.y} react={react.jorren} blinkDelay={2.1} onTap={() => onTap('jorren')} label="Jorren" />
-            </g>
-          )}
-          {shown(3) && (
-            <g class={cls(3, 'drop')}>
-              <Hero name="diddy" s={S} x={HERO.diddy.x} y={HERO.diddy.y} react={react.diddy} blinkDelay={1.3} onTap={() => onTap('diddy')} label="Diddy, à caresser" />
-            </g>
-          )}
-          {bursts.map((b) => (
-            <Sparkles key={b.id} x={b.x} y={b.y} colour={b.colour} n={10} />
-          ))}
-          {bubble && (
-            <g key={bubble.key}>
-              <Bubble x={HERO[bubble.who].head[0]} y={HERO[bubble.who].head[1]} text={bubble.text} minX={28} maxX={332} />
-            </g>
-          )}
-        </g>
-      </g>
-    </svg>
-  );
+/** A little speech bubble over someone's head, in cream thread with a dark outline. */
+function bubble(ctx: CanvasRenderingContext2D, s: number, x: number, y: number, text: string, alpha: number) {
+  const px = Math.max(11, s * 3.2);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = `500 ${px}px 'Shantell Sans', 'Comic Sans MS', cursive`;
+  const w = ctx.measureText(text).width + px * 1.2;
+  const h = px * 1.8;
+  const bx = Math.round(x * s - w / 2);
+  const by = Math.round(y * s - h - px * 0.6);
+  ctx.fillStyle = '#fff8ea';
+  ctx.strokeStyle = '#1b1f3b';
+  ctx.lineWidth = Math.max(1.5, s * 0.35);
+  ctx.beginPath();
+  ctx.roundRect(bx, by, w, h, h / 2);
+  ctx.moveTo(x * s - px * 0.4, by + h);
+  ctx.lineTo(x * s, by + h + px * 0.6);
+  ctx.lineTo(x * s + px * 0.2, by + h);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#1b1f3b';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, x * s, by + h / 2 + 1);
+  ctx.restore();
 }
 
 function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
@@ -128,7 +72,110 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
   );
 }
 
-function Options({ onClose, onReplay, onLetter, onReset }: { onClose: () => void; onReplay: () => void; onLetter: () => void; onReset: () => void }) {
+/** On an iPhone, in Safari: the book can live on the home screen, full screen like an app. */
+const A2HS_KEY = 'kaelith:a2hs';
+const canInstall = () => {
+  if (typeof navigator === 'undefined') return false;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone || matchMedia('(display-mode: standalone)').matches;
+  return ios && !standalone;
+};
+const installDismissed = () => {
+  try {
+    return localStorage.getItem(A2HS_KEY) === '1';
+  } catch {
+    return true;
+  }
+};
+
+const ShareIcon = () => (
+  <svg class="inline-ico" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+    <path d="M9 11V2M5.5 5.5L9 2l3.5 3.5M4 9H3v7h12V9h-1" />
+  </svg>
+);
+const AddIcon = () => (
+  <svg class="inline-ico" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+    <rect x="2.5" y="2.5" width="13" height="13" rx="3" />
+    <path d="M9 6v6M6 9h6" />
+  </svg>
+);
+
+function InstallSheet({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  return (
+    <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div class="sheet install-sheet" role="dialog" aria-modal="true" aria-labelledby="install-title">
+        <h2 id="install-title">Le livre sur ton écran d’accueil</h2>
+        <ol class="install-steps">
+          <li>
+            Dans Safari, touche <b>Partager</b> <ShareIcon /> (parfois rangé sous <b>•••</b>).
+          </li>
+          <li>
+            Choisis <b>Sur l’écran d’accueil</b> <AddIcon />.
+          </li>
+          <li>Ouvre le livre depuis sa nouvelle icône : plein écran, comme une vraie appli.</li>
+        </ol>
+        <p class="quiet">À faire avant de commencer : l’icône et Safari ne partagent pas la progression.</p>
+        <button type="button" class="btn" onClick={onDone}>
+          Compris
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Typing a travel code from another phone or computer: the voyage comes back where it was. */
+function CodeForm({ onCode }: { onCode: (text: string) => number | null }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  if (!open)
+    return (
+      <button type="button" class="sheet-row" onClick={() => (sfx.tap(), setOpen(true))}>
+        J’ai un code de voyage
+      </button>
+    );
+  return (
+    <form
+      class="code-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const n = onCode(text);
+        if (n === null) {
+          sfx.wrong();
+          setMsg({ ok: false, text: 'Ce code ne mène nulle part… Vérifie les deux mots.' });
+        } else {
+          sfx.tada();
+          setMsg({ ok: true, text: n > 1 ? `Voyage retrouvé : ${n} îles terminées.` : 'Voyage retrouvé : une île terminée.' });
+        }
+      }}
+    >
+      <label for="code-in">Les deux mots notés à la fin d’une île</label>
+      <div class="code-row">
+        <input id="code-in" type="text" value={text} autocomplete="off" autocapitalize="characters" spellcheck={false} placeholder="NEIGE · HIBOU" onInput={(e) => (setText((e.target as HTMLInputElement).value), setMsg(null))} />
+        <button type="submit" class="btn small">
+          Valider
+        </button>
+      </div>
+      {msg && <p class={msg.ok ? 'code-msg ok' : 'code-msg'}>{msg.text}</p>}
+    </form>
+  );
+}
+
+function Options({
+  onClose,
+  onReplay,
+  onLetter,
+  onReset,
+  onInstall,
+  onCode,
+}: {
+  onClose: () => void;
+  onReplay: () => void;
+  onLetter: () => void;
+  onReset: () => void;
+  onInstall?: () => void;
+  onCode: (text: string) => number | null;
+}) {
   const [prefs, setP] = useState<Prefs>(getPrefs());
   const [confirm, setConfirm] = useState(false);
   useEffect(() => onSoundChange(setP), []);
@@ -144,6 +191,12 @@ function Options({ onClose, onReplay, onLetter, onReset }: { onClose: () => void
         <button type="button" class="sheet-row" onClick={onLetter}>
           Relire le parchemin de Julien
         </button>
+        {onInstall && (
+          <button type="button" class="sheet-row" onClick={onInstall}>
+            Mettre le livre sur l’écran d’accueil
+          </button>
+        )}
+        <CodeForm onCode={onCode} />
         {confirm ? (
           <div class="sheet-confirm">
             <p>Les îles et l’histoire repartent de zéro. Tes souvenirs restent.</p>
@@ -183,6 +236,8 @@ interface Props {
   onOpeningSeen: () => void;
   onPet: () => void;
   onReset: () => void;
+  /** a travel code typed in the options: how many islands it brought back, or null if it is not a code */
+  onCode: (text: string) => number | null;
   onPhase?: (p: Phase) => void;
 }
 
@@ -191,107 +246,142 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 export function Title(p: Props) {
   // a tap is needed before the phone lets any sound play; once the audio runs, the menu comes straight away
   const [phase, setPhase] = useState<Phase>(() => (audioReady() ? 'menu' : 'tap'));
-  const [stage, setStage] = useState(phase === 'menu' ? 6 : 0);
-  const [entrance, setEntrance] = useState(false);
-  const [skipped, setSkipped] = useState(false);
+  const [logo, setLogo] = useState(phase === 'menu' ? 2 : 0);
+  const [caption, setCaption] = useState<string | undefined>(undefined);
+  const [filmKey, setFilmKey] = useState(0);
   const [options, setOptions] = useState(false);
-  const [react, setReact] = useState<Record<HeroName, number>>({ ashael: 0, jorren: 0, diddy: 0 });
-  const [bursts, setBursts] = useState<Burst[]>([]);
-  const [bubble, setBubble] = useState<{ who: HeroName; text: string; key: number } | null>(null);
+  const [install, setInstall] = useState(false);
+  const [installable] = useState(canInstall);
+  const [chip, setChip] = useState(() => installable && !installDismissed());
+  const wide = useMedia(WIDE);
+  const desk = useMedia(DESK);
+  const closeInstall = (forever: boolean) => {
+    setInstall(false);
+    if (!forever) return;
+    setChip(false);
+    try {
+      localStorage.setItem(A2HS_KEY, '1');
+    } catch {
+      /* private mode: the chip comes back, no harm */
+    }
+  };
   const timers = useRef<number[]>([]);
   const pets = useRef(0);
-  const nextId = useRef(1);
+  const t0 = useRef(0);
+  /** what each of them last said, and when (scene time) */
+  const said = useRef<Partial<Record<Who, { text: string; at: number }>>>({});
+  const sneezes = useRef<number[]>([]);
 
-  useMusic(phase === 'tap' ? null : 'title');
+  useMusic(phase === 'tap' ? null : 'tavern');
   useEffect(() => p.onPhase?.(phase), [phase]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const later = (s: number, f: () => void) => void timers.current.push(window.setTimeout(f, s * 1000));
-  const burst = (x: number, y: number, colour: Burst['colour'] = 'gold') => {
-    const id = nextId.current++;
-    setBursts((b) => [...b, { id, x, y, colour }]);
-    later(1.1, () => setBursts((b) => b.filter((x) => x.id !== id)));
-  };
-  const say = (who: HeroName, text: string) => {
-    const key = nextId.current++;
-    setBubble({ who, text, key });
-    later(1.8, () => setBubble((b) => (b?.key === key ? null : b)));
-  };
-  const bump = (who: HeroName) => setReact((r) => ({ ...r, [who]: r[who] + 1 }));
 
   const playOpening = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     setPhase('opening');
-    setStage(0);
-    setSkipped(false);
-    setEntrance(true);
-    setBubble(null);
-    music('title', { intro: true, restart: true });
-    CUE.forEach((t, n) => n && later(t, () => setStage(n)));
-    later(CUE[1], () => (sfx.puff(), burst(HERO.ashael.x + 36, GROUND - 40, 'saffron')));
-    later(CUE[2], () => (sfx.puff(true), burst(HERO.jorren.x + 36, GROUND - 40, 'teal')));
-    later(CUE[3] + 0.45, () => sfx.boing(1));
-    later(CUE[3] + 0.85, () => sfx.boing(0.6));
-    later(CUE[3] + 1.3, () => (sfx.sneeze(), burst(HERO.diddy.tip[0], HERO.diddy.tip[1]), bump('diddy')));
-    for (let k = 0; k < 12; k++) later(CUE[4] + k * (LOGO_SEW / 12), () => sfx.stitches(4, 0.07));
-    later(CUE[5], () => sfx.whoosh());
-    later(CUE[6], () => {
-      sfx.tada();
-      setPhase('menu');
-      p.onOpeningSeen();
-    });
+    setLogo(0);
+    setCaption(undefined);
+    setFilmKey((k) => k + 1);
+    music('tavern', { intro: true, restart: true });
+    // the film runs on the music's clock (its notes start a little after the call)
+    t0.current = performance.now() + 120;
+    later(FILM_LOGO, () => setLogo(1));
+    for (let k = 0; k < 12; k++) later(FILM_LOGO + 0.2 + k * (LOGO_SEW / 12), () => sfx.stitches(4, 0.07));
+    later(FILM_LOGO + LOGO_SEW + 0.3, () => (sfx.whoosh(), setLogo(2)));
+    // Diddy sneezes as they wave
+    later(WALK_START + WAVE_AT + 1.25, () => sfx.sneeze());
+    // a door, and steps on the floorboards
+    later(WALK_START + 0.3, () => sfx.secret('door'));
+  };
+
+  const toMenu = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setLogo(2);
+    setCaption(undefined);
+    setPhase('menu');
+    p.onOpeningSeen();
   };
 
   const skip = () => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-    setSkipped(true);
-    setStage(6);
-    setPhase('menu');
     sfx.whoosh();
-    p.onOpeningSeen();
+    toMenu();
   };
 
   const openBook = () => {
     if (p.openingSeen || reducedMotion()) {
       setPhase('menu');
-      setStage(6);
+      setLogo(2);
       sfx.start();
     } else playOpening();
   };
 
-  const onTap = (who: HeroName) => {
+  /** A touch in the tavern: the three of them answer; the scene's own secrets have their sounds. */
+  const onTouch = (id: string) => {
     if (phase !== 'menu') return;
-    bump(who);
-    const h = HERO[who];
-    if (who === 'ashael') {
+    const now = (performance.now() - menuStart.current) / 1000 + 30;
+    const say = (who: Who) => {
+      const lines = LINES[who];
+      said.current[who] = { text: lines[Math.floor(Math.random() * lines.length)]!, at: now };
+    };
+    if (id === 'ash') {
       sfx.wand();
-      burst(h.tip[0], h.tip[1], 'saffron');
-    } else if (who === 'jorren') {
+      say('ash');
+    } else if (id === 'jor') {
       sfx.voice('jorren');
       sfx.boing(0.7);
-      burst(h.tip[0], h.tip[1], 'teal');
-    } else {
+      say('jor');
+    } else if (id === 'did') {
       pets.current++;
       p.onPet();
       if (pets.current % 5 === 0) {
         sfx.sneeze();
-        later(0.5, () => burst(h.tip[0], h.tip[1]));
-        say('diddy', 'Atchoum !');
-        return;
+        sneezes.current.push(now);
+        said.current.did = { text: 'Atchoum !', at: now };
+      } else {
+        sfx.bark();
+        say('did');
       }
-      sfx.bark();
-    }
-    const lines = LINES[who];
-    say(who, lines[Math.floor(Math.random() * lines.length)]!);
+    } else if (id === 'badger') sfx.secret('cloud');
+    else if (id === 'fire') sfx.puff(true);
+    else if (id === 'window') sfx.shoot();
+    else if (id === 'fir') sfx.jingle();
+    else if (id === 'gifts') sfx.pop(1.1);
+    else if (id === 'hat') sfx.wand();
+    else if (id === 'mic') sfx.secret('mic');
+    else if (id === 'mugs') sfx.pop(1.5);
   };
 
-  const shown = (n: number) => phase !== 'tap' && stage >= n;
+  const menuStart = useRef(performance.now());
+  useEffect(() => {
+    if (phase === 'menu') menuStart.current = performance.now();
+  }, [phase]);
+
+  /** The three of them by the fire in the menu: breathing, blinking, waving when touched. */
+  const menuHeroes = (ctx: CanvasRenderingContext2D, t: number, s: number, st: SceneState) => {
+    const { since } = brushes(ctx, s, t, st.taps);
+    const cast = (['ash', 'jor', 'did'] as Who[]).map((who) => {
+      const ago = since(who);
+      const sneezing = who === 'did' && sneezes.current.some((at) => t - at < 1.95);
+      const anim: AnimName = who === 'did' ? (sneezing ? 'sneeze' : 'idle') : ago < 2.2 ? 'wave' : 'idle';
+      return { who, x: SPOTS[who].x, anim, t: anim === 'idle' ? t + (who === 'jor' ? 1.3 : who === 'did' ? 0.6 : 0) : sneezing ? t - Math.max(...sneezes.current) : ago };
+    });
+    heroes(ctx, s, cast);
+    for (const who of ['ash', 'jor', 'did'] as Who[]) {
+      const b = said.current[who];
+      if (!b || t - b.at > 1.9) continue;
+      const top = SPOTS[who].floor - (who === 'did' ? 15 : who === 'jor' ? 23 : 26);
+      bubble(ctx, s, SPOTS[who].x, top, b.text, Math.min(1, (1.9 - (t - b.at)) * 3));
+    }
+  };
+
   const menu = phase === 'menu';
 
   return (
-    <main class={`screen title phase-${phase} ${skipped ? 'skipped' : ''}`}>
+    <main class={`screen title tavern phase-${phase} ${wide ? 'wide' : ''}`}>
       <NightSky />
 
       {phase === 'tap' && (
@@ -318,6 +408,12 @@ export function Title(p: Props) {
         )}
       </div>
       <div class="title-corner right">
+        {menu && chip && !p.started && !desk && (
+          <button type="button" class="install-chip" onClick={() => (sfx.tap(), setInstall(true))}>
+            <AddIcon />
+            Écran d’accueil
+          </button>
+        )}
         {phase === 'opening' && (
           <button type="button" class="skip-btn" onClick={skip}>
             Passer
@@ -329,22 +425,23 @@ export function Title(p: Props) {
       </div>
 
       <header class="title-top">
-        <p class={`series ${shown(4) ? 'in' : ''}`}>Les Aventures des</p>
-        <div class="logo-slot">{shown(4) && <StitchedLogo sew={entrance && !skipped} dur={LOGO_SEW} class={menu ? 'wave' : ''} />}</div>
-        <div class={`ribbon ${shown(5) ? 'in' : ''}`}>
+        <p class={`series ${logo ? 'in' : ''}`}>Les Aventures des</p>
+        <div class="logo-slot">{logo > 0 && <StitchedLogo sew={phase === 'opening'} dur={LOGO_SEW} class={menu ? 'wave' : ''} />}</div>
+        <div class={`ribbon ${logo > 1 ? 'in' : ''}`}>
           <span class="ribbon-band">{BOOK.chapter}</span>
           <span class="ribbon-sub">{BOOK.chapterName}</span>
         </div>
       </header>
 
       <div class="title-stage">
-        {phase !== 'tap' && <Scene shown={shown} entrance={entrance} react={react} bursts={bursts} bubble={bubble} onTap={onTap} />}
+        {phase === 'opening' && <IntroFilm key={filmKey} clock={() => (performance.now() - t0.current) / 1000} onEnd={toMenu} onCaption={setCaption} />}
+        {menu && <LivingView scene={TAVERNE} fit={wide ? 'cover' : 'focus'} overlay={menuHeroes} hits={HERO_HITS} onTouch={onTouch} start={30} />}
       </div>
 
       <div class="title-bottom">
-        {phase === 'opening' && stage < 4 && (
-          <p key={stage} class="caption">
-            {CAPTIONS[stage]}
+        {phase === 'opening' && caption && (
+          <p key={caption} class="caption">
+            {caption}
           </p>
         )}
         {menu && (
@@ -378,8 +475,11 @@ export function Title(p: Props) {
           onReplay={() => (setOptions(false), playOpening())}
           onLetter={() => (setOptions(false), p.onLetter())}
           onReset={p.onReset}
+          onInstall={installable ? () => (setOptions(false), setInstall(true)) : undefined}
+          onCode={p.onCode}
         />
       )}
+      {install && <InstallSheet onClose={() => closeInstall(false)} onDone={() => (sfx.tap(), closeInstall(true))} />}
     </main>
   );
 }

@@ -5,6 +5,9 @@ import { sfx } from '../audio/sound.ts';
 import type { Island } from '../data.ts';
 import type { Save } from '../engine/progress.ts';
 import { BADGES, MAX_STARS, islandStars, totalStars, badgeById } from '../game/badges.ts';
+import { shareText } from '../game/share.ts';
+import { BOOK } from '../data.ts';
+import { ShareButton } from './ShareButton.tsx';
 
 const fmt = (d: string) => {
   const date = new Date(d);
@@ -74,6 +77,8 @@ export function Souvenirs({ save, islands, onBack }: { save: Save; islands: Isla
           );
         })}
       </div>
+
+      {totalStars(save) + earned > 0 && <ShareButton text={() => shareText(save, islands, `Les Aventures des Kawaii Wizards · ${BOOK.chapter}`)} />}
 
       {b && (
         <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && setOpen(null)}>

@@ -5,6 +5,132 @@
  "placeholder": true,
  "islands": [
   {
+   "id": "brume",
+   "name": "Les Parchemins d’Oriandre",
+   "progressLabel": "La brume se lève",
+   "puzzle": {
+    "id": "brume",
+    "width": 9,
+    "height": 10,
+    "placements": [
+     {
+      "id": "brume-3",
+      "answer": "NC4nOS1oITwg",
+      "row": 1,
+      "col": 5,
+      "dir": "down"
+     },
+     {
+      "id": "brume-1",
+      "answer": "IiYmKTB/KQ==",
+      "row": 3,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "brume-2",
+      "answer": "Ny4zKCRj",
+      "row": 3,
+      "col": 2,
+      "dir": "down"
+     },
+     {
+      "id": "brume-6",
+      "answer": "Jj0gNyA=",
+      "row": 6,
+      "col": 1,
+      "dir": "across"
+     },
+     {
+      "id": "brume-7",
+      "answer": "Kz80NiA=",
+      "row": 1,
+      "col": 4,
+      "dir": "across"
+     },
+     {
+      "id": "brume-4",
+      "answer": "Mio7Lg==",
+      "row": 9,
+      "col": 3,
+      "dir": "across"
+     },
+     {
+      "id": "brume-8",
+      "answer": "Kzo8",
+      "row": 1,
+      "col": 1,
+      "dir": "down"
+     },
+     {
+      "id": "brume-5",
+      "answer": "KCojOyxj",
+      "row": 0,
+      "col": 8,
+      "dir": "down"
+     }
+    ],
+    "words": [
+     {
+      "id": "brume-1",
+      "display": "IgYGCRBfCQ==",
+      "clue": "Elle s’allonge quand on soigne tout le monde, sauf soi",
+      "fragment": "IAoAAkVeAwcNDBYWHFULEERMBgEMFAoOHB8LWUwBARAHRAMQWghCAhELh/PCTwYbEEtMEBsdXgms3xcAXkJVKxFTCAoACBYNDwcHFgcFGg1aFkhMFgEQBRYOHB8LWUwRC0UVDQEQCUVBBRIAAABK",
+      "enumeration": "(7)"
+     },
+     {
+      "id": "brume-2",
+      "display": "Nw4TCARD",
+      "clue": "La couleur de son souffle, et de son promontoire",
+      "fragment": "JRwdG6aGAFUYDAUFBgFaFlgeVRsLUxQdGhcKQxgaBxcWRBwUHBdMAllOCrDdTxkfFg0BFAcWHAocVQ4MSAIbCwsHRAobWqaEHQAHCRoGHRBaBFhMFwEXF0QLEAlFSw0ZDwwAARxb",
+      "enumeration": "(6)"
+     },
+     {
+      "id": "brume-3",
+      "display": "NA4HGQ1IARwA",
+      "clue": "Sans destinataire, il a fini sur une joue",
+      "fragment": "LgAHCABDTLbHBgENGRwORVwZEAIUBgEcVRYMSgIQHUlTBh220hNIH1lOFQEBHAQPAA0YHAMMFwEcWVoAWUwZCxZTBQwWCApOBBROBAZEAgAIRUkJBk41EhYMHR8IRAIGTjYSChxVPgBeGBwABAcFBgcfSw==",
+      "enumeration": "(9)"
+     },
+     {
+      "id": "brume-4",
+      "display": "MgobDg==",
+      "clue": "Celui d’Oriandre a joué les facteurs",
+      "fragment": "MQFVCQpYChMCAFMACgYZAEMIHBpFFwEcVRIEWBgQGxcASE8UCBdMDx0PRR8BTwUbF04EEAMMHUQLAFoIWB5VCxFTCApVCgpeDVUdEAFEAxRaD0IZEE4BkeT2NAkNTK/eAklTBwAYFwANGRtOFRIUBhkWCkNMtscVBg0cttNL",
+      "enumeration": "(4)"
+     },
+     {
+      "id": "brume-5",
+      "display": "KAoDGwxD",
+      "clue": "Il chantait, dans l’auberge du premier soir",
+      "fragment": "JRpVNgBbDRwARQIRBlU5DUwCAQtJUw0DBloVTB4BDwKwzB0QFBENGRtOFRINAVUJBEMfVR4EARAOEh8XDRkbThcWAw4HHks=",
+      "enumeration": "(6)"
+     },
+     {
+      "id": "brume-6",
+      "display": "Jh0AFwA=",
+      "clue": "Une année entière, elle a mangé les messages",
+      "fragment": "JwoBDgANDRsAptoBQhm5xQFMGQ9FERYaGB9FTBoUAgQaEE8ZHxYNHBQcBhsBAhwUFg2v1U4VFg0BEFoWTgkZAqbaF0E=",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "brume-7",
+      "display": "Kx8UFgA=",
+      "clue": "Pierre laiteuse qui a donné son nom à l’année où rien n’arriva",
+      "fragment": "KAoGWghMCxAdRRIUHxAWBEQJGxpFsMMOVQ8LSEwUAAuwzQpVHoet9RoeBB8BT09aCUgfVQwXBgkKBloITB4cAAAARByX+vxMGAEPFxcFBhAUEQ0cGRsWUxUaEFoBSEwHDwwACwFb",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "brume-8",
+      "display": "Kxoc",
+      "clue": "Hésitant, mais tout de même",
+      "fragment": "LQNVFAANHhAdERING1ULEM/s7BsLFkQfGhMCQ6/cC0UXAU8YFRFeQlU7C1MLGhxaDe7FBgcREgobW1owQ0waGwxTEAAADkVJCVUDptkJCls=",
+      "enumeration": "(3)"
+     }
+    ]
+   }
+  },
+  {
    "id": "tapis",
    "name": "Le Tapis des Six Charbons",
    "progressLabel": "La bosse grandit",
@@ -14,102 +140,102 @@
     "height": 10,
     "placements": [
      {
-      "id": "tapis-1",
-      "answer": "NC4nOS1oITwg",
+      "id": "tapis-5",
+      "answer": "NyA8IiRjODA=",
       "row": 0,
-      "col": 4,
+      "col": 5,
       "dir": "down"
      },
      {
-      "id": "tapis-5",
+      "id": "tapis-2",
       "answer": "JyYyOylo",
       "row": 7,
-      "col": 3,
-      "dir": "across"
-     },
-     {
-      "id": "tapis-8",
-      "answer": "MC4lMzY=",
-      "row": 1,
-      "col": 3,
+      "col": 0,
       "dir": "across"
      },
      {
       "id": "tapis-4",
-      "answer": "KC4hLiA=",
-      "row": 3,
-      "col": 8,
-      "dir": "down"
-     },
-     {
-      "id": "tapis-6",
-      "answer": "ICYxPjw=",
-      "row": 0,
-      "col": 6,
+      "answer": "JyM6OS1o",
+      "row": 4,
+      "col": 0,
       "dir": "down"
      },
      {
       "id": "tapis-7",
       "answer": "JiAmKSA=",
-      "row": 5,
-      "col": 0,
+      "row": 0,
+      "col": 2,
+      "dir": "across"
+     },
+     {
+      "id": "tapis-6",
+      "answer": "ICYxPjw=",
+      "row": 2,
+      "col": 4,
       "dir": "across"
      },
      {
       "id": "tapis-3",
-      "answer": "Jj0gNyA=",
-      "row": 5,
-      "col": 0,
+      "answer": "KC4hLiA=",
+      "row": 4,
+      "col": 4,
+      "dir": "across"
+     },
+     {
+      "id": "tapis-8",
+      "answer": "MC4lMzY=",
+      "row": 4,
+      "col": 7,
       "dir": "down"
      },
      {
-      "id": "tapis-2",
-      "answer": "NC48NA==",
+      "id": "tapis-1",
+      "answer": "Jy4zPw==",
       "row": 6,
-      "col": 6,
+      "col": 3,
       "dir": "down"
      }
     ],
     "words": [
      {
       "id": "tapis-1",
-      "display": "NA4HGQ1IARwA",
-      "clue": "Sans destinataire, il a fini sur une joue",
-      "fragment": "KApVDABDGFUKh/P9IAcTBEMIBwtFH4bv7BsXXw0WBgRTABpVFxBfTBAaRR8BTwUVFkxMBhsXUwgOVRAKWAlVCofz/S4GEgTuxxlCRRALAhgfRVgCVR4EAw0DGRULDa/cHhAaF6zcVA==",
-      "enumeration": "(9)"
-     },
-     {
-      "id": "tapis-2",
-      "display": "NA4cFA==",
-      "clue": "Partagé le premier soir, sans un seul regard",
-      "fragment": "JRpVNgBbDRwARQIRBlU5DUwCAQtJUw0DBloVTB4BDwKwzB0QFBENGRtOFRINAVUJBEMfVR4EARAOEh8XDRkbThcWAw4HHks=",
+      "display": "Jw4Tucw=",
+      "clue": "Noir, face à un latté, le vingt-sixième jour du sixième mois",
+      "fragment": "MQFVFgRZGLbHSVMRAVUZBEuv3E4LHA0dW1opSEwBCwgDF08GH0VJBRkPERJKTzwWRV6O9fcEARYAGx4MWUI=",
       "enumeration": "(4)"
      },
      {
-      "id": "tapis-3",
-      "display": "Jh0AFwA=",
-      "clue": "Une année entière, elle a mangé les messages",
-      "fragment": "KI314wRDArbHAFMAjfXjCl0NGQtFEhIOGRsMWUwZCxZTFA4HGQ1IARwAFlOnz1UKAEQCEE4WEAEDGbnMXkJVPhAaF08AFEVCGRxODbDNHBwOBEMYVR4EABcOW1owQ0waGwxTEAAADkVJCVUDptkJCls=",
-      "enumeration": "(5)"
-     },
-     {
-      "id": "tapis-4",
-      "display": "KA4BDqaE",
-      "clue": "Doré, il brillait de leur propre mana",
-      "fragment": "KApVDAxDCwFDFhocBrbSCEhMHwEQAUQLAFoWRBQcrc0eAU8YFQxeQFUbC1MIDgEOpoRMEBpFBgpPFhsD7sVVAAoaFkFVNgANGBADFQBEHBBaAUQAFBoEXUQmGVoWz+zsDxcBCwERExED",
-      "enumeration": "(5)"
-     },
-     {
-      "id": "tapis-5",
+      "id": "tapis-2",
       "display": "JwYSGwlI",
       "clue": "Elle chante l’été et fait trembler une mage",
       "fragment": "JRpVHABeGBwYBB9ECxAJRUENGxoAAQoKBlZFZwMHHAAdRBwQWhVBDbbJBFMRAVUeAEAFWB4EAEQLEAwEQxhVCwkfAUFVMBBeGBBOBAAXCg9aFV8DFgYAXQ==",
       "enumeration": "(6)"
      },
      {
+      "id": "tapis-3",
+      "display": "KA4BDqaE",
+      "clue": "Doré, il brillait de leur propre mana",
+      "fragment": "JwcUCxBITBkPEQenxlUeAFsFGxpFBgoKVQoEXwkbGg2wzBwQWgFCGRYLRUlEAxBaF0QYAAsJUwAKBloJTBgBrcwARAsaCKaEH1s=",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "tapis-4",
+      "display": "JwMaGQ1I",
+      "clue": "Trop aiguë, elle sonnait autrement quand ils entraient",
+      "fragment": "p+9VHApfDxBOARZEHRAMAEMFB0JFH4bv7BsQTwkHCQBTCAoGWhdIDxoACwYQT09aCUxMBgEXEA2s3QgADR8UCBcSCk8QDkVBCVUDBBQBTxEPRVkJFAJL",
+      "enumeration": "(6)"
+     },
+     {
+      "id": "tapis-5",
+      "display": "NwAcAgRDGBA=",
+      "clue": "Autant de jours de sortilèges muets",
+      "fragment": "NAobHgRDGFUNAABEHBoTHUwCAQtFGQsaBwlJDQAQGxdTFgYBDwBBTBsLRRAMDhsdAExMBRwAABUaEFoVTB9bTjEcERtVGQANHQAHRQABTwETFl4NHBpFEhEbGg8XDQiX7vwWERdZWhZEQg==",
+      "enumeration": "(8)"
+     },
+     {
       "id": "tapis-6",
       "display": "IAYRHhw=",
-      "clue": "Ni renard ni oiseau, il éternue des étincelles",
+      "clue": "Il plonge le museau dans la mousse et éternue des étincelles",
       "fragment": "LQNVCglCAhILBFMIClUXEF4JFBtFFwUBBloJTEwYARAAFwpVHgANJhocFxYKTxAORe7FAQsXHREOVR4AXky2xxEaCgwQFglIH1UKCgGnxhAJSw==",
       "enumeration": "(5)"
      },
@@ -378,6 +504,258 @@
       "clue": "Couverture brune, pages vierges, aucune fin",
       "fragment": "LQNVFAANHwAHExING1UbEE4ZG04KAQAdEFoJQgscHxAWSk88FkVDjvX3BAUFBgFaFUwfVQoAUwIGG1Q=",
       "enumeration": "(8)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "chardons",
+   "name": "La Citadelle des Chardons",
+   "progressLabel": "Le dé roule",
+   "puzzle": {
+    "id": "chardons",
+    "width": 9,
+    "height": 11,
+    "placements": [
+     {
+      "id": "chardons-7",
+      "answer": "KCY3KCRkPjwr",
+      "row": 8,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "chardons-4",
+      "answer": "JyAnNCBgOSYr",
+      "row": 0,
+      "col": 8,
+      "dir": "down"
+     },
+     {
+      "id": "chardons-1",
+      "answer": "JyYhOyFoIDkr",
+      "row": 4,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "chardons-2",
+      "answer": "Jyc0KCFiIg==",
+      "row": 0,
+      "col": 4,
+      "dir": "down"
+     },
+     {
+      "id": "chardons-3",
+      "answer": "KCY2NTdjKQ==",
+      "row": 4,
+      "col": 6,
+      "dir": "down"
+     },
+     {
+      "id": "chardons-5",
+      "answer": "Ji4nPiB+",
+      "row": 10,
+      "col": 2,
+      "dir": "across"
+     },
+     {
+      "id": "chardons-8",
+      "answer": "IT88OSB+",
+      "row": 1,
+      "col": 0,
+      "dir": "down"
+     },
+     {
+      "id": "chardons-6",
+      "answer": "MiY7PTE=",
+      "row": 0,
+      "col": 2,
+      "dir": "down"
+     }
+    ],
+    "words": [
+     {
+      "id": "chardons-1",
+      "display": "JwYBGwFIABkL",
+      "clue": "Elle veille sur un volcan endormi",
+      "fragment": "NxoHWhBDTAMBCRAFAVUfC0kDBwMMX0QaGx9FTgUBDwEWCAMQWhNIBRkCBBoQTxkbRVsFGQIAUwAKBQ8MXkwYBwkfAU8UFBYD",
+      "enumeration": "(9)"
+     },
+     {
+      "id": "chardons-2",
+      "display": "JwcUCAFCAg==",
+      "clue": "Piquant, il fleurit violet sur les blasons du royaume",
+      "fragment": "JRpVKApUDQADAFMACgZaJkUNBwoKHRdDVRemhwEQTgkWF08TFgBYHgZOCh0QTxEfFg2v3B4MHQEcVR8RDRkbTga29xoHWhNEAxkLEV0=",
+      "enumeration": "(7)"
+     },
+     {
+      "id": "chardons-3",
+      "display": "KAYWFRdDCQ==",
+      "clue": "L’animal du royaume : elle n’existe pas, et pourtant elle est partout",
+      "fragment": "NxoHWglIH1UICh0QDhwUAF5AVQIAAEQNGRsWQgIGQkUfARxVHwteCRwJCxYXT09aAUgfVQIMEAsdGx8WA0wxBwEXHU8QFEVeDRkbBFMRARBaAUhMBQcAARYKWw==",
+      "enumeration": "(7)"
+     },
+     {
+      "id": "chardons-4",
+      "display": "JwAHFABAGQYL",
+      "clue": "Au coin des ruelles, elle pleure et rit à la fois",
+      "fragment": "IA4bCUVBCQZOFwYBAxkfFg0dAAdFFBYGGAoAQxhVGAABF08ZG0VOBQEPARYIAxBWRVgCEE4GHBYBEBcQXglVHgkWER0UExENCQFOFxoFBgFapo1MGQ9FFQsGBlQ=",
+      "enumeration": "(9)"
+     },
+     {
+      "id": "chardons-5",
+      "display": "Jg4HHgBe",
+      "clue": "Ils inventent des mondes avec des dés et des voix",
+      "fragment": "IAoGWgdMHhELFlMVGpf6/EQABk6m2gcAAA4ERAkbGkUXAR8AExYNCBAdRR8RARAJSQ0AEE4WHA0dWVqmjUwBHAQFAR0GWglIGQcdRRAWBgYOBFgUW04mFkQcGhMXAUwQAEUFFg4cVA==",
+      "enumeration": "(6)"
+     },
+     {
+      "id": "chardons-6",
+      "display": "MgYbHRE=",
+      "clue": "Le nombre que tout aventurier espère voir sur son dé",
+      "fragment": "KApVHqaETAcBEB8FTxkVC0oYEAMVAEQcAAhFQQ1VGgQRCApVHgBeTBcPFxcBHFtaM0QCEhpLUyAKBloIRAAZBwABF08RH0VbAxwWRRAWBrbSF0gCAU4AHUQCttAISEwBCwgDF0E=",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "chardons-7",
+      "display": "KAYXCAREHhwL",
+      "clue": "Militante, ses rayonnages chuchotaient des révolutions",
+      "fragment": "IA4bCUVYAhBOFRYQBgEfRUEFFxwEGhYGEFoIRAAcGgQdEApZWglIH1UCDAUWCgZaBFsNHAsLB0QLEAlFQhwcAAwcChxbWiReBBStzh9EAxAJRe7FFgEQBwVPARUQWQkGQA==",
+      "enumeration": "(9)"
+     },
+     {
+      "id": "chardons-8",
+      "display": "p+YFEwZIHw==",
+      "clue": "Venues d’un port lointain, elles réchauffent un soir de pluie",
+      "fragment": "MQEQWghMBQYBC1MAjfXjpoQcHA0AAEQfGR8MQwlVDQoeCQpVDwsNBhobF1MAClUcpocYEE5fUw0DBlocDQEUAAKwzB0QFBENBgAdFAaG7+y5xQ0CEE4VHxEcVQoKWBoaBxdTBgAAHQBfQg==",
+      "enumeration": "(6)"
+     }
+    ]
+   }
+  },
+  {
+   "id": "enfers",
+   "name": "Les Sept Enfers",
+   "progressLabel": "La lune se lève",
+   "puzzle": {
+    "id": "enfers",
+    "width": 9,
+    "height": 11,
+    "placements": [
+     {
+      "id": "enfers-4",
+      "answer": "Jz06OSppJTkr",
+      "row": 2,
+      "col": 6,
+      "dir": "down"
+     },
+     {
+      "id": "enfers-1",
+      "answer": "Mi4lPzB/",
+      "row": 10,
+      "col": 3,
+      "dir": "across"
+     },
+     {
+      "id": "enfers-5",
+      "answer": "IyosKSB/",
+      "row": 5,
+      "col": 8,
+      "dir": "down"
+     },
+     {
+      "id": "enfers-6",
+      "answer": "PTo+OzFs",
+      "row": 5,
+      "col": 4,
+      "dir": "down"
+     },
+     {
+      "id": "enfers-2",
+      "answer": "ISEzPzd+",
+      "row": 3,
+      "col": 2,
+      "dir": "across"
+     },
+     {
+      "id": "enfers-8",
+      "answer": "KDo7Pw==",
+      "row": 0,
+      "col": 2,
+      "dir": "down"
+     },
+     {
+      "id": "enfers-3",
+      "answer": "KyogPA==",
+      "row": 0,
+      "col": 4,
+      "dir": "down"
+     },
+     {
+      "id": "enfers-7",
+      "answer": "Ji45OSpj",
+      "row": 0,
+      "col": 0,
+      "dir": "across"
+     }
+    ],
+    "words": [
+     {
+      "id": "enfers-1",
+      "display": "Mg4FHxBf",
+      "clue": "Elle monte de mille fissures, et la ville respire",
+      "fragment": "NA4HDgpYGFlOCRJEGRQKAFgeVQMKHRAOHA5FSQkGThEcDRsGVkVJCQZOBhIKBgMfBFgUWU4BFhdPHxsXSQUbHUlTBwAYFwANHxxOCRJEGRwWCUhMEAARGqfHBx9FXwkGHgwBBQYBVA==",
+      "enumeration": "(6)"
+     },
+     {
+      "id": "enfers-2",
+      "display": "IQETHxde",
+      "clue": "Ils sont sept, et pourtant on y va en vacances",
+      "fragment": "NwoFDkVIAhMLFwBEHgATRUOO9fcAHUSs3A4ERAkbGkUDBRxVQEVPABAbRRALAhgfRUENVQMAAUhPBxUQSglVDQoeCQpVFgBeTBccBBoXCgZWRU8AFAAGUwcAGBcADQAQTgkSDRtb",
+      "enumeration": "(6)"
+     },
+     {
+      "id": "enfers-3",
+      "display": "of0AHA==",
+      "clue": "Cuit dans la vapeur de la terre, il sent un peu le soufre",
+      "fragment": "IAoGWqC+GRMdRRARBgEJRUkNGx1FHwVPAxsVSBkHTgEWRAMUWhFIHgcLS1MgBhEeHA0JG04XsM0MGRsITEwAAElTFBocCUVYAlUKAAYcBrbSCEhC",
+      "enumeration": "(4)"
+     },
+     {
+      "id": "enfers-4",
+      "display": "Jx0aGQpJBRkL",
+      "clue": "Il somnole au chaud au bord d’un des enfers",
+      "fragment": "JRpVGApfCFUKh/P9GhtaAEMKEBxJUwAKBloGXwMWAQEaCAoGWhZCARsBCRINChsORUwZVQ0NEhELW1ohRAgRF0UXp8YWEwFMTBELRR0BTwUbFg0AEBsXUwAGBx9FTwMbBAoGFkE=",
+      "enumeration": "(9)"
+     },
+     {
+      "id": "enfers-5",
+      "display": "IwoMCQBf",
+      "clue": "Il jaillit à l’heure dite, comme un dragon ponctuel",
+      "fragment": "KApVHQBUHxAcRRkFBhkWDFlMts5FH4bv7BIAWB4QTgEaEApZWgZCARgLRQYKTxEIBEoDG04RAafHBloVQgIWGhAWCEE=",
+      "enumeration": "(6)"
+     },
+     {
+      "id": "enfers-6",
+      "display": "PRoeGxFM",
+      "clue": "Léger, il se porte après le bain, ceinture nouée",
+      "fragment": "IQFVAxBGDQEPSVMICgZaBkUJAwsQC0QKGxkKXwlVBhAeDQsQCUkNBRkdRQEBCBQIAUwFEAARUwgOVQwMQQAQTgMGCQoHWhZCGQZOCRYRHQZaFUQJER1L",
+      "enumeration": "(6)"
+     },
+     {
+      "id": "enfers-7",
+      "display": "Jg4ZGQpD",
+      "clue": "Le leur cachait un bain de pierre face à la baie",
+      "fragment": "NxoHWglITBcPCRALAVUeAA0AEBsXUwcHFBcHXwlZThAdRA0UEwsNCBBOFRoBHQcfRUsZGA8MB0QJFBkADa/VTgkSRA0UEwAD",
+      "enumeration": "(6)"
+     },
+     {
+      "id": "enfers-8",
+      "display": "KBobHw==",
+      "clue": "Pleine, elle se lève sur la baie le soir de Noël",
+      "fragment": "KApVCQpEHlUKAFMqALbRCQFMGQ9FHxEBEFoWSEwZCxMSRB8ZHwxDCVUdEAFEAxRaB0wFEEBFPwEaBwlFTh4cHRESERdVGBdEABkPDBYKG1UZCkABEE4EBkQfBx8IRAkHTg8cER1b",
+      "enumeration": "(4)"
      }
     ]
    }

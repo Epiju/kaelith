@@ -6,8 +6,16 @@
 import type { ComponentChildren } from 'preact';
 import { StitchG, StitchRows } from '../art/Stitched.tsx';
 import type { SpriteName } from '../art/sprites.ts';
+import { BEPPU } from '../scenes/beppu.ts';
+import { BRUME } from '../scenes/brume.ts';
+import { CHARDONS } from '../scenes/chardons.ts';
+import { GRIMOIRE } from '../scenes/grimoire.ts';
+import { LivingView } from '../scenes/LivingView.tsx';
+import { PERLES } from '../scenes/perles.ts';
+import { TAPIS } from '../scenes/tapis.ts';
 
-export type SceneId =
+/** Scenes drawn as little SVG embroideries; the far lands are living canvas scenes (src/scenes). */
+type SvgSceneId =
   | 'vent'
   | 'archipel'
   | 'parchemin'
@@ -22,6 +30,10 @@ export type SceneId =
   | 'hiver'
   | 'grimoire'
   | 'noel';
+
+/** The six places of the book, alive: Oriandre in the mist, the Six Coals, the port of Pearls, the promontory, the citadel, the hills of the hells. */
+const LIVING = { oriandre: BRUME, charbons: TAPIS, port: PERLES, promontoire: GRIMOIRE, chardons: CHARDONS, enfers: BEPPU } as const;
+export type SceneId = SvgSceneId | keyof typeof LIVING;
 
 type Fx = 'appear' | 'vanish' | 'bob' | 'spin' | 'pulse' | 'shiver' | 'sway' | 'twinkle';
 type XY = [number, number];
@@ -191,7 +203,7 @@ function Rider() {
 
 /* ---------- the scenes ---------- */
 
-const SCENES: Record<SceneId, () => preact.JSX.Element> = {
+const SCENES: Record<SvgSceneId, () => preact.JSX.Element> = {
   vent: () => (
     <>
       <path class="gust" d="M-30 70 C 70 36, 170 104, 390 54" />
@@ -457,7 +469,7 @@ const SCENES: Record<SceneId, () => preact.JSX.Element> = {
 };
 
 /** Ground colour of each scene, as the cloth the scene is stitched on. */
-const GROUND: Record<SceneId, string> = {
+const GROUND: Record<SvgSceneId, string> = {
   vent: '#EDE3CC',
   archipel: '#D7DDD6',
   parchemin: '#F2B21B',
@@ -474,8 +486,16 @@ const GROUND: Record<SceneId, string> = {
   noel: '#14204A',
 };
 
-export function Scene({ id, label }: { id: SceneId; label?: string }) {
-  const Body = SCENES[id];
+/** progress only matters to the living scenes: 0 at a chapter's start, 1 at its end. */
+export function Scene({ id, label, progress = 1, start = 4 }: { id: SceneId; label?: string; progress?: number; start?: number }) {
+  if (id in LIVING) {
+    return (
+      <div class={`scene scene-living scene-${id}`}>
+        <LivingView scene={LIVING[id as keyof typeof LIVING]} progress={progress} start={start} />
+      </div>
+    );
+  }
+  const Body = SCENES[id as SvgSceneId];
   return (
     <svg class={`scene scene-${id}`} viewBox="0 0 360 240" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <defs>
@@ -484,7 +504,7 @@ export function Scene({ id, label }: { id: SceneId; label?: string }) {
           <rect width="1.3" height="1.3" fill="rgb(0 0 0 / 0.09)" />
         </pattern>
       </defs>
-      <rect width="360" height="240" fill={GROUND[id]} />
+      <rect width="360" height="240" fill={GROUND[id as SvgSceneId]} />
       <Body />
       <rect width="360" height="240" fill={`url(#aida-${id})`} pointer-events="none" />
     </svg>

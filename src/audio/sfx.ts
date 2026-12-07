@@ -2,16 +2,37 @@
 import { blip, hiss, kick, noise, pluck, sfxOut, tine, tok } from './engine.ts';
 
 const SPARKLE = [84, 86, 88, 91, 93, 96, 98];
+const PENTA = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96];
 
 export const sfx = {
-  /** a key of the keyboard: a needle through the cloth */
-  key() {
+  /**
+   * a key of the keyboard: a needle through the cloth, and a soft note that climbs the scale
+   * with each letter of the word (the title theme is in C, so the notes are its pentatonic)
+   */
+  key(step = -1) {
     const a = sfxOut();
     if (!a) return;
     const t = a.c.currentTime;
     const p = 1 + (Math.random() - 0.5) * 0.12;
     blip(a.c, a.out, t, 1500 * p, 950 * p, 0.045, 0.05);
     hiss(a.c, a.out, t, 0.03, 5200, 4200, 0.025, 2);
+    if (step >= 0) pluck(a.c, a.out, PENTA[Math.min(step, PENTA.length - 1)]!, t, 0.05, 0.3);
+  },
+  /** sleigh bells and a little run: the Christmas tree on the title screen */
+  jingle() {
+    const a = sfxOut();
+    if (!a) return;
+    const t = a.c.currentTime;
+    for (let k = 0; k < 6; k++) hiss(a.c, a.out, t + k * 0.09, 0.07, 7000, 9000, 0.05, 6);
+    [79, 84, 88, 91, 96].forEach((m, k) => tine(a.c, a.out, m, t + 0.05 + k * 0.08, 0.06, 1.2));
+  },
+  /** a shooting star: a falling glissando of bells */
+  shoot() {
+    const a = sfxOut();
+    if (!a) return;
+    const t = a.c.currentTime;
+    hiss(a.c, a.out, t, 0.7, 6000, 1500, 0.05, 2);
+    [100, 96, 93, 91, 88, 84].forEach((m, k) => tine(a.c, a.out, m, t + k * 0.07, 0.045, 1));
   },
   back() {
     const a = sfxOut();
@@ -52,19 +73,49 @@ export const sfx = {
     blip(a.c, a.out, t + 0.32, 220, 90, 0.12, 0.12, 'sine');
     for (let k = 0; k < 4; k++) tine(a.c, a.out, SPARKLE[k + 2]!, t + 0.5 + k * 0.06, 0.06, 1);
   },
-  /** the hint of each island: Diddy sneezes, a pearl pops, a quill scratches */
+  /** the hint of each island: a gust, Diddy sneezes, a pearl pops, a quill scratches, a die rolls, a bubble of the hells */
   hint(island: string) {
     const a = sfxOut();
     if (!a) return;
     const t = a.c.currentTime;
     if (island === 'tapis') sfx.sneeze();
-    else if (island === 'perles') {
+    else if (island === 'brume') {
+      hiss(a.c, a.out, t, 0.7, 500, 2600, 0.12, 0.7);
+      tine(a.c, a.out, 84, t + 0.45, 0.06, 1.2);
+    } else if (island === 'chardons') {
+      // the die clatters on the table, slower and slower, and lands
+      [0, 0.09, 0.17, 0.24, 0.32, 0.43].forEach((d, k) => blip(a.c, a.out, t + d, 900 + (k % 2) * 380, 600, 0.03, 0.05, 'square'));
+      tine(a.c, a.out, 88, t + 0.55, 0.08, 1.2);
+    } else if (island === 'enfers') {
+      blip(a.c, a.out, t, 180, 520, 0.09, 0.16, 'sine');
+      blip(a.c, a.out, t + 0.13, 240, 700, 0.07, 0.12, 'sine');
+      tine(a.c, a.out, 86, t + 0.3, 0.07, 1);
+    } else if (island === 'perles') {
       blip(a.c, a.out, t, 420, 1300, 0.08, 0.14, 'sine');
       tine(a.c, a.out, 88, t + 0.08, 0.08, 1);
     } else {
       for (let k = 0; k < 5; k++) hiss(a.c, a.out, t + k * 0.07 + Math.random() * 0.02, 0.06, 3800, 5200, 0.07, 4);
       tine(a.c, a.out, 81, t + 0.4, 0.07, 1.2);
     }
+  },
+  /** a little secret of a scene is touched: each one has its own sound */
+  secret(id: string) {
+    const a = sfxOut();
+    if (!a) return;
+    const t = a.c.currentTime;
+    if (id === 'diddy') sfx.bark();
+    else if (id === 'die') sfx.hint('chardons');
+    else if (id === 'gun') {
+      // a distant cannon: a thump and a rumble
+      kick(a.c, a.out, t, 0.3);
+      hiss(a.c, a.out, t, 1.2, 300, 120, 0.12, 0.6);
+    } else if (id === 'piper') [67, 71, 74, 72, 71, 67].forEach((m, k) => tine(a.c, a.out, m, t + k * 0.16, 0.06, 0.5));
+    else if (id === 'unicorn' || id === 'lantern' || id === 'moon') sfx.wand();
+    else if (id === 'books') sfx.page();
+    else if (id === 'glasses' || id === 'eggs') sfx.pop(1.4);
+    else if (id === 'cloud' || id === 'tub') sfx.puff();
+    else if (id === 'flag') sfx.whoosh();
+    else sfx.boing(0.8);
   },
   /** a page turns, a card opens */
   page() {

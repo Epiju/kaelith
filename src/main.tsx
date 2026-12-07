@@ -14,9 +14,12 @@ import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/900.css';
 import './styles/app.css';
 import './styles/game.css';
+import './styles/dusk.css';
 import { App } from './app.tsx';
 import { installUnlock } from './audio/sound.ts';
 
 installUnlock();
+// iOS only shows :active styles (the keys sinking) when a touch listener exists
+document.addEventListener('touchstart', () => {}, { passive: true });
 
 render(<App />, document.getElementById('app')!);

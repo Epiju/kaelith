@@ -15,7 +15,7 @@ export function ChapterCard({ island, onClose }: { island: Island; onClose: () =
         <p class="kicker">{card.kicker}</p>
         <h2 id="chapter-title">{island.name}</h2>
         <div class="story-scene">
-          <Scene id={card.scene} />
+          <Scene id={card.scene} progress={0} />
         </div>
         {card.lines.map((line, i) => (
           <p key={i} class="narr" style={{ animationDelay: `${0.5 + i * 0.9}s` }}>
@@ -36,7 +36,21 @@ export function ChapterCard({ island, onClose }: { island: Island; onClose: () =
 const STAR_WORDS = ['', 'Une étoile… et quelques éternuements.', 'Deux étoiles : joli voyage !', 'Trois étoiles, sans aucune aide !'];
 const STARS_AT = 0.5;
 
-export function IslandOutro({ island, stars, nextLabel, onNext, onReview }: { island: Island; stars: number; nextLabel: string; onNext: () => void; onReview: () => void }) {
+export function IslandOutro({
+  island,
+  stars,
+  nextLabel,
+  onNext,
+  onReview,
+  code,
+}: {
+  island: Island;
+  stars: number;
+  nextLabel: string;
+  onNext: () => void;
+  onReview: () => void;
+  code?: string | null;
+}) {
   const outro = OUTROS[island.id];
   const last = outro.beats[outro.beats.length - 1]!.at;
   const [ready, setReady] = useState(false);
@@ -72,6 +86,13 @@ export function IslandOutro({ island, stars, nextLabel, onNext, onReview }: { is
             {b.text}
           </p>
         ))}
+        {code && (
+          <p class="travel-code" style={{ visibility: ready ? 'visible' : 'hidden' }}>
+            <span>Code de voyage</span>
+            <strong>{code}</strong>
+            <small>À noter : il reprend le voyage ici, sur un autre téléphone ou un ordinateur (Options).</small>
+          </p>
+        )}
         <div class="story-actions" style={{ visibility: ready ? 'visible' : 'hidden' }}>
           <button type="button" class="btn big" onClick={onNext}>
             {nextLabel}

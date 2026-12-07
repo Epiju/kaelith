@@ -5,29 +5,61 @@
   "placeholder": true,
   "islands": [
     {
-      "id": "tapis",
-      "name": "Le Tapis des Six Charbons",
-      "progressLabel": "La bosse grandit",
+      "id": "brume",
+      "name": "Les Parchemins d’Oriandre",
+      "progressLabel": "La brume se lève",
       "words": [
+        {
+          "answer": "Fissure",
+          "clue": "Elle s’allonge quand on soigne tout le monde, sauf soi",
+          "fragment": "Deux sorciers qui soignaient tout le monde… sauf eux-mêmes. Et leurs cristaux se couvraient de fines lignes."
+        },
+        {
+          "answer": "Safran",
+          "clue": "La couleur de son souffle, et de son promontoire",
+          "fragment": "Ashaël vivait sur un promontoire safran, où les maisons tiennent en équilibre au bord des falaises."
+        },
         {
           "answer": "Parchemin",
           "clue": "Sans destinataire, il a fini sur une joue",
-          "fragment": "Le vent d’Oriandre l’arracha du mur et le posa sur la joue d’Ashaël, comme un papillon épuisé."
+          "fragment": "Jorren écrivit quelques lignes, brèves, presque timides, et les accrocha au mur des Parchemins Sans Destinataire."
         },
         {
-          "answer": "Pain",
-          "clue": "Partagé le premier soir, sans un seul regard",
+          "answer": "Vent",
+          "clue": "Celui d’Oriandre a joué les facteurs",
+          "fragment": "Un souffle descendit des hauteurs, arracha le parchemin du mur et le posa sur la joue d’Ashaël, comme un papillon épuisé."
+        },
+        {
+          "answer": "Levain",
+          "clue": "Il chantait, dans l’auberge du premier soir",
           "fragment": "Au Levain qui Chante, ils partagèrent un pain sans partager un regard."
         },
         {
           "answer": "Brume",
           "clue": "Une année entière, elle a mangé les messages",
-          "fragment": "L’année d’opale avalait les parchemins à peine scellés. Puis un oui hésitant passa. Un oui tout de même."
+          "fragment": "Cette année-là, la brume avalait les parchemins à peine scellés."
         },
         {
-          "answer": "Latté",
-          "clue": "Doré, il brillait de leur propre mana",
-          "fragment": "Le vingt-sixième jour du sixième mois, un latté et un café noir. Le temps se dilata. Il s’arrondit."
+          "answer": "Opale",
+          "clue": "Pierre laiteuse qui a donné son nom à l’année où rien n’arriva",
+          "fragment": "Les mages appelaient ça une année d’opale : les brumes marines s’attardaient plus que de raison."
+        },
+        {
+          "answer": "Oui",
+          "clue": "Hésitant, mais tout de même",
+          "fragment": "Il ne restait qu’une poignée de mots. Un oui hésitant. Un oui tout de même."
+        }
+      ]
+    },
+    {
+      "id": "tapis",
+      "name": "Le Tapis des Six Charbons",
+      "progressLabel": "La bosse grandit",
+      "words": [
+        {
+          "answer": "Café",
+          "clue": "Noir, face à un latté, le vingt-sixième jour du sixième mois",
+          "fragment": "Un latté, un café noir. Le temps se dilata. Il s’arrondit."
         },
         {
           "answer": "Cigale",
@@ -35,8 +67,23 @@
           "fragment": "Au festival des lanternes, Jorren se plaça un demi-pas devant elle. Juste assez proche."
         },
         {
+          "answer": "Latté",
+          "clue": "Doré, il brillait de leur propre mana",
+          "fragment": "Chaque latté devint une parenthèse douce : le rituel des lattés dorés."
+        },
+        {
+          "answer": "Cloche",
+          "clue": "Trop aiguë, elle sonnait autrement quand ils entraient",
+          "fragment": "À force de revenir, l’auberge les reconnut : la sorcière safran et le mage du teal."
+        },
+        {
+          "answer": "Soixante",
+          "clue": "Autant de jours de sortilèges muets",
+          "fragment": "Pendant ces soixante jours, leur rituel ne changea presque pas. Tout ce qui se tissait autour d’eux, si."
+        },
+        {
           "answer": "Diddy",
-          "clue": "Ni renard ni oiseau, il éternue des étincelles",
+          "clue": "Il plonge le museau dans la mousse et éternue des étincelles",
           "fragment": "Il plongea le museau dans la mousse de Jorren et éternua des étincelles dorées."
         },
         {
@@ -142,6 +189,100 @@
           "answer": "Grimoire",
           "clue": "Couverture brune, pages vierges, aucune fin",
           "fragment": "Il ne suivait aucun ordre logique. Il n’avait pas de fin."
+        }
+      ]
+    },
+    {
+      "id": "chardons",
+      "name": "La Citadelle des Chardons",
+      "progressLabel": "Le dé roule",
+      "words": [
+        {
+          "answer": "Citadelle",
+          "clue": "Elle veille sur un volcan endormi",
+          "fragment": "Sur un volcan endormi, une citadelle veillait la ville depuis mille ans."
+        },
+        {
+          "answer": "Chardon",
+          "clue": "Piquant, il fleurit violet sur les blasons du royaume",
+          "fragment": "Au Royaume des Chardons, même les fleurs ont des épines et un cœur violet."
+        },
+        {
+          "answer": "Licorne",
+          "clue": "L’animal du royaume : elle n’existe pas, et pourtant elle est partout",
+          "fragment": "Sur les fontaines, les blasons, les enseignes : des licornes. Diddy en salua une de pierre."
+        },
+        {
+          "answer": "Cornemuse",
+          "clue": "Au coin des ruelles, elle pleure et rit à la fois",
+          "fragment": "Dans les ruelles qui grimpent vers la citadelle, une cornemuse pleurait et riait à la fois."
+        },
+        {
+          "answer": "Bardes",
+          "clue": "Ils inventent des mondes avec des dés et des voix",
+          "fragment": "Des bardes qu’ils écoutaient depuis des lunes, le soir, à travers leurs cristaux. Ce soir, en vrai."
+        },
+        {
+          "answer": "Vingt",
+          "clue": "Le nombre que tout aventurier espère voir sur son dé",
+          "fragment": "Le dé roula longtemps sur la table des bardes. Vingt. Des milliers de voix crièrent en même temps."
+        },
+        {
+          "answer": "Librairie",
+          "clue": "Militante, ses rayonnages chuchotaient des révolutions",
+          "fragment": "Dans une petite librairie militante, les livres avaient des opinions. Ashaël les écouta toutes."
+        },
+        {
+          "answer": "Épices",
+          "clue": "Venues d’un port lointain, elles réchauffent un soir de pluie",
+          "fragment": "Une maison d’épices pleine comme un jour de fête : ils y mangèrent jusqu’à ne plus pouvoir bouger."
+        }
+      ]
+    },
+    {
+      "id": "enfers",
+      "name": "Les Sept Enfers",
+      "progressLabel": "La lune se lève",
+      "words": [
+        {
+          "answer": "Vapeur",
+          "clue": "Elle monte de mille fissures, et la ville respire",
+          "fragment": "Partout, la vapeur montait des toits, des caniveaux, des jardins, comme si la ville entière respirait."
+        },
+        {
+          "answer": "Enfers",
+          "clue": "Ils sont sept, et pourtant on y va en vacances",
+          "fragment": "Sept enfers qui n’en étaient pas : bleu comme la mer, rouge comme les braises, blanc comme le lait."
+        },
+        {
+          "answer": "Œuf",
+          "clue": "Cuit dans la vapeur de la terre, il sent un peu le soufre",
+          "fragment": "Des œufs cuits dans la vapeur de la terre. Diddy en réclama un, puis un deuxième."
+        },
+        {
+          "answer": "Crocodile",
+          "clue": "Il somnole au chaud au bord d’un des enfers",
+          "fragment": "Au bord d’un enfer, des crocodiles somnolaient au chaud. Diddy décida de ne pas leur dire bonjour."
+        },
+        {
+          "answer": "Geyser",
+          "clue": "Il jaillit à l’heure dite, comme un dragon ponctuel",
+          "fragment": "Le geyser jaillit à l’heure dite, comme un dragon très ponctuel."
+        },
+        {
+          "answer": "Yukata",
+          "clue": "Léger, il se porte après le bain, ceinture nouée",
+          "fragment": "En yukata, les cheveux encore humides, ils regardaient la ville fumer sous leurs pieds."
+        },
+        {
+          "answer": "Balcon",
+          "clue": "Le leur cachait un bain de pierre face à la baie",
+          "fragment": "Sur le balcon de leur chambre, un bain de pierre fumait face à la baie."
+        },
+        {
+          "answer": "Lune",
+          "clue": "Pleine, elle se lève sur la baie le soir de Noël",
+          "fragment": "Le soir de Noël, la lune se leva pleine sur la baie. Leurs cristaux brillaient comme au premier jour."
         }
       ]
     }

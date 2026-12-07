@@ -1514,8 +1514,15 @@ Keyframes here start with k- so they never meet the scenes' own.
   0% {
     transform: none;
   }
-  40% {
-    transform: translateY(-22%) scale(1.12);
+  /* a small crouch before the jump */
+  14% {
+    transform: translateY(5%) scale(1.06, 0.9);
+  }
+  44% {
+    transform: translateY(-24%) scale(0.96, 1.14);
+  }
+  72% {
+    transform: translateY(3%) scale(1.04, 0.96);
   }
   100% {
     transform: none;
@@ -1635,4 +1642,373 @@ Keyframes here start with k- so they never meet the scenes' own.
 .star-chip,
 .demo-stamp text {
   font-variant-ligatures: no-common-ligatures;
+}
+
+/* ---------- test round: the keyboard, the clue bar, small kindnesses ---------- */
+.title,
+.howto,
+.souvenirs {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.puzzle {
+  -webkit-touch-callout: none;
+}
+/* keys are labels around a hidden switch (a haptic tick on iPhone) */
+.key {
+  position: relative;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.06s ease-out;
+}
+.key:focus-visible {
+  outline: 3px solid #e07b12;
+  outline-offset: 2px;
+}
+.key:active {
+  transform: translateY(2px) scale(1.04, 0.92);
+}
+.haptic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.clue {
+  position: relative;
+}
+.clue-text {
+  touch-action: none;
+  overflow: hidden;
+}
+.clue-in {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: k-clue-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes k-clue-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 18px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.nudge {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  width: max-content;
+  max-width: calc(100% - 28px);
+  margin-inline: auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fff8e8;
+  color: #1b1f3b;
+  font: 500 14.5px/1.25 'Rubik', system-ui, sans-serif;
+  text-align: center;
+  box-shadow:
+    0 0 0 2px #1b1f3b,
+    0 4px 0 2px #1b1f3b;
+  pointer-events: none;
+  animation: k-nudge-bubble 2.9s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.nudge::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: #fff8e8;
+  border-right: 2px solid #1b1f3b;
+  border-bottom: 2px solid #1b1f3b;
+  rotate: 45deg;
+}
+@keyframes k-nudge-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.7);
+  }
+  10% {
+    opacity: 1;
+    transform: none;
+  }
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+/* the heroes jump for joy when a word is found */
+.pic-hero {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.moment .pic-hero {
+  animation: k-hero-hop 0.62s cubic-bezier(0.3, 0.8, 0.4, 1) calc(0.45s + var(--d, 0s)) 2 both;
+}
+@keyframes k-hero-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.08, 0.88);
+  }
+  50% {
+    transform: translateY(-14%) scale(0.95, 1.08);
+  }
+  80% {
+    transform: scale(1.04, 0.95);
+  }
+}
+
+/* title props: the moon, the fir tree and the gifts answer a touch */
+.prop {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.prop:focus-visible {
+  outline: 2px dashed #ffe38a;
+}
+.moon-wink {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: k-moon-wink 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes k-moon-wink {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: scale(1.18) rotate(-12deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.shoot-once {
+  animation: k-shoot-once 1.2s cubic-bezier(0.4, 0, 0.8, 0.6) both;
+}
+.shoot-trail {
+  fill: none;
+  stroke: #ffe38a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+@keyframes k-shoot-once {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-230px, 90px);
+  }
+}
+.fir {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.fir.party {
+  animation: k-fir-wiggle 0.9s ease-in-out;
+}
+.fir.party .lights {
+  animation-duration: 0.24s;
+  animation-iteration-count: 10;
+}
+@keyframes k-fir-wiggle {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(-3deg) scale(1.02, 0.98);
+  }
+  45% {
+    transform: rotate(2.5deg);
+  }
+  70% {
+    transform: rotate(-1.2deg);
+  }
+}
+.gift-hop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: k-gift-hop 0.55s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes k-gift-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: scale(1.12, 0.84);
+  }
+  55% {
+    transform: translateY(-38%) scale(0.92, 1.1) rotate(6deg);
+  }
+}
+.heart-pop {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: k-heart-pop 1.2s ease-out both;
+}
+@keyframes k-heart-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px) scale(0.9);
+  }
+}
+
+/* share the stars: the album and the last page */
+.share-btn svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.souvenirs .share-btn {
+  width: 100%;
+  max-width: 520px;
+  margin-top: 6px;
+}
+.finale-share {
+  align-self: center;
+  min-width: 240px;
+}
+/* the letter is greeted by a shower of stitched hearts */
+.christmas-art {
+  position: relative;
+}
+.heart-rain {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0;
+  pointer-events: none;
+}
+.heart-rain span {
+  position: absolute;
+  bottom: 0;
+  opacity: 0;
+  animation: k-heart-rise 2.4s cubic-bezier(0.2, 0.7, 0.4, 1) var(--d, 0s) both;
+}
+@keyframes k-heart-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.3);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-30px) scale(1.1) rotate(var(--r));
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(var(--h)) scale(0.9) rotate(calc(var(--r) * -1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heart-rain {
+    display: none;
+  }
+}
+
+/* add the book to the home screen (iPhone, Safari, before the voyage starts) */
+.install-chip {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px 0 11px;
+  border: 2px solid rgb(248 241 225 / 0.45);
+  border-radius: 20px;
+  background: rgb(248 241 225 / 0.1);
+  color: #fff8e8;
+  font: 600 14px/1 'Rubik', system-ui, sans-serif;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: k-fade 0.4s 0.6s both;
+}
+.install-chip:active {
+  transform: scale(0.95);
+}
+.inline-ico {
+  vertical-align: -3px;
+}
+.inline-ico path,
+.inline-ico rect {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.install-steps {
+  margin: 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font: 400 16px/1.4 'Rubik', system-ui, sans-serif;
+}
+.install-steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 34px;
+}
+.install-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f2b21b;
+  color: #1b1f3b;
+  font: 600 14px/1 'Rubik', system-ui, sans-serif;
+}
+.install-sheet .quiet {
+  margin: 2px 0 4px;
+  font-size: 14px;
+  color: #5b5446;
+  text-align: center;
 }

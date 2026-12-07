@@ -1,0 +1,621 @@
+/*
+ * One thread kit for every chapter: lofi at dusk. The puzzle, its story cards and its moments share it;
+ * each island only changes its accent thread. The chapter's living scene sits at the top, behind the title.
+ */
+.puzzle.dusk {
+  --bg: #1b1f3b;
+  --ink: #f4ecdc;
+  --f-display: 'Pixelify Sans', monospace;
+  --w-display: 600;
+  --f-ui: 'Rubik', system-ui, sans-serif;
+  --f-grid: 'Pixelify Sans', monospace;
+  --w-grid: 600;
+  --f-clue: 'Newsreader', Georgia, serif;
+  --clue-style: normal;
+  --clue-size: 17px;
+  --f-key: 'Pixelify Sans', monospace;
+  --w-key: 500;
+  --bar-bg: transparent;
+  --bar-ink: #f4ecdc;
+  --bar-title: #fff8ea;
+  --bar-sub: #e6dccb;
+  --hint-bg: rgb(22 26 48 / 0.6);
+  --hint-ink: #f4ecdc;
+  --hint-border: 1.5px solid rgb(244 236 220 / 0.5);
+  --board-pad: 5px;
+  --board-radius: 7px;
+  --board-bg: repeating-linear-gradient(45deg, #2a2f57 0 2px, transparent 2px 7px), repeating-linear-gradient(-45deg, #2a2f57 0 2px, #1f2442 2px 7px);
+  --board-ring: 0 0 0 2px var(--accent), 0 0 0 5px #161a30, 0 12px 30px rgb(0 0 0 / 0.4);
+  --void-bg: transparent;
+  --cell-gap: 1.5px;
+  --cell-radius: 3px;
+  --cell-bg: #f4ecdc;
+  --cell-ink: #1b1f3b;
+  --cell-shadow: inset 0 -2px 0 #dccfb5;
+  --num: #76557a;
+  --active-bg: var(--accent-soft);
+  --solved-ink: var(--accent-ink);
+  --solved-bg: #f4ecdc;
+  --cursor-bg: var(--accent);
+  --cursor-ink: #1b1f3b;
+  --cursor-ring: inset 0 0 0 2px #1b1f3b;
+  --clue-bg: #262b4f;
+  --clue-ink: #f4ecdc;
+  --clue-label: var(--accent);
+  --clue-radius: 12px;
+  --clue-rule: 0;
+  --kb-bg: #161a30;
+  --key-bg: #2e3260;
+  --key-ink: #f4ecdc;
+  --key-shadow: #0d0f1c;
+  --key-special-bg: #4a3f6b;
+  --key-radius: 7px;
+  --frame: var(--accent);
+  --kicker: var(--accent);
+  --moment-bg: #f4ecdc;
+  --moment-ink: #1b1f3b;
+  --moment-ring: var(--accent);
+  --moment-word: var(--accent-ink);
+  /* the aida cloth shows faintly through the night */
+  background:
+    radial-gradient(rgb(255 255 255 / 0.035) 0.8px, transparent 1.2px) 0 0 / 5px 5px,
+    var(--bg);
+}
+.dusk.isl-brume {
+  --accent: #a7b9c9;
+  --accent-soft: #dbe4ea;
+  --accent-ink: #2f5f86;
+}
+.dusk.isl-tapis {
+  --accent: #f2b21b;
+  --accent-soft: #fbe3a6;
+  --accent-ink: #0e7c7b;
+}
+.dusk.isl-perles {
+  --accent: #7fe0da;
+  --accent-soft: #d3f3ef;
+  --accent-ink: #0e7c7b;
+}
+.dusk.isl-grimoire {
+  --accent: #e3b04b;
+  --accent-soft: #f6e2b0;
+  --accent-ink: #8c5b3a;
+}
+.dusk.isl-chardons {
+  --accent: #c49ae0;
+  --accent-soft: #eadcf3;
+  --accent-ink: #6b3f86;
+}
+.dusk.isl-enfers {
+  --accent: #f0a982;
+  --accent-soft: #f9dccd;
+  --accent-ink: #b4553e;
+}
+
+/* the chapter's scene, behind the title bar and the band above the grid */
+.top-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+/* a little shade at the top so the title reads, and a soft edge where the scene meets the night */
+.top-scene::before,
+.top-scene::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.top-scene::before {
+  top: 0;
+  height: calc(env(safe-area-inset-top) + 76px);
+  background: linear-gradient(rgb(13 15 28 / 0.62), rgb(13 15 28 / 0));
+}
+.top-scene::after {
+  bottom: 0;
+  height: 18px;
+  background: linear-gradient(rgb(27 31 59 / 0), var(--bg));
+}
+.dusk .bar,
+.dusk .stage,
+.dusk .clue,
+.dusk .keyboard {
+  position: relative;
+  z-index: 1;
+}
+/* the band only lets the scene show through; touches go to the scene below */
+.dusk .band {
+  width: 100%;
+  flex: none;
+  pointer-events: none;
+}
+.dusk .stage {
+  pointer-events: none;
+}
+.dusk .stage > * {
+  pointer-events: auto;
+}
+.dusk .stage > .band {
+  pointer-events: none;
+}
+.dusk .bar-title h1 {
+  font-size: clamp(17px, 4.9vw, 24px);
+  text-shadow: 0 1px 0 rgb(13 15 28 / 0.7), 0 0 12px rgb(13 15 28 / 0.6);
+}
+.dusk .bar-title p {
+  text-shadow: 0 1px 0 rgb(13 15 28 / 0.8);
+}
+.dusk .hint-btn {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.dusk .icon-btn {
+  color: #f4ecdc;
+}
+.dusk .key.wide {
+  color: var(--accent);
+}
+.dusk .clue {
+  box-shadow: inset 0 0 0 1px rgb(244 236 220 / 0.08);
+}
+.dusk .cell.solved .letter {
+  text-shadow: none;
+}
+
+/* story cards inside the puzzle wear the same night */
+.dusk .story-card {
+  background:
+    radial-gradient(rgb(255 255 255 / 0.035) 0.8px, transparent 1.2px) 0 0 / 5px 5px,
+    var(--bg);
+}
+.dusk .story-card h2 {
+  color: #fff8ea;
+}
+.dusk .story-card .btn {
+  background: var(--accent);
+  color: #1b1f3b;
+  box-shadow: 0 4px 0 #0d0f1c;
+}
+.dusk .story-card .btn.ghost {
+  background: transparent;
+  color: #f4ecdc;
+  box-shadow: inset 0 0 0 2px rgb(244 236 220 / 0.6);
+}
+.dusk .story-scene {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 5px #161a30,
+    0 16px 36px rgb(0 0 0 / 0.45);
+}
+
+/* ---------- on a computer: the scene on its side of the window, the puzzle in a panel beside it ---------- */
+.clue-list {
+  position: relative;
+  z-index: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 18px;
+  margin: 12px 16px 0;
+  padding: 2px 4px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: #4a3f6b transparent;
+}
+.clue-list h3 {
+  margin: 6px 0 6px;
+  font: 600 13px/1 var(--f-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.clue-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clue-list li button {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #e6dccb;
+  font: 400 15px/1.3 var(--f-clue);
+  text-align: left;
+  cursor: pointer;
+}
+.clue-list li button:hover {
+  background: rgb(244 236 220 / 0.06);
+}
+.clue-list li.on button {
+  background: #2e3260;
+  color: #fff8ea;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.clue-list li.solved button {
+  color: #8a8fa8;
+}
+.cl-num {
+  flex: none;
+  min-width: 1.4em;
+  font: 600 13px/1.5 var(--f-ui);
+  color: var(--accent);
+}
+.cl-answer {
+  display: block;
+  margin-top: 1px;
+  font: 600 12px/1.2 var(--f-grid);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.cl-help {
+  grid-column: 1 / -1;
+  margin: 10px 0 0;
+  font: 400 13px/1.4 var(--f-ui);
+  color: #8a8fa8;
+}
+.cl-help kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #2e3260;
+  color: #e6dccb;
+  font: 500 12px var(--f-ui);
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .puzzle.dusk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(540px, 46vw);
+    grid-template-rows: auto minmax(0, 1fr) auto minmax(0, auto);
+  }
+  /* the chapter's place, framed like an embroidery on the wall beside the puzzle */
+  .puzzle.dusk > .top-scene {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: center;
+    justify-self: center;
+    width: min(calc(100% - 64px), calc((100dvh - 80px) * 16 / 9));
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+    box-shadow:
+      0 0 0 3px var(--accent),
+      0 0 0 8px #161a30,
+      0 0 0 9px rgb(244 236 220 / 0.18),
+      0 30px 70px rgb(0 0 0 / 0.55);
+  }
+  .puzzle.dusk > .top-scene::before,
+  .puzzle.dusk > .top-scene::after {
+    display: none;
+  }
+  .puzzle.dusk > .bar,
+  .puzzle.dusk > .stage,
+  .puzzle.dusk > .clue,
+  .puzzle.dusk > .keyboard,
+  .puzzle.dusk > .clue-list {
+    grid-column: 2;
+  }
+  .puzzle.dusk > .bar {
+    padding: 16px 18px 6px 10px;
+  }
+  .puzzle.dusk > .stage {
+    padding: 8px 18px;
+  }
+  .puzzle.dusk > .clue {
+    margin: 4px 18px 0;
+  }
+  .puzzle.dusk > .clue-list {
+    max-height: 34vh;
+  }
+  .puzzle.dusk > .keyboard {
+    padding-bottom: 14px;
+  }
+}
+
+.dusk .bar-title p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.bar-prog {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- the hub at night: map, letters, rules, album, chapter 11 ---------- */
+/* the same night as the puzzles; what is held (letters, cards, pages) stays cream linen */
+body {
+  background: #1b1f3b;
+}
+.map,
+.prologue,
+.finale,
+.howto,
+.souvenirs {
+  background:
+    radial-gradient(rgb(255 255 255 / 0.035) 0.8px, transparent 1.2px) 0 0 / 5px 5px,
+    radial-gradient(ellipse at 50% -10%, rgb(118 85 122 / 0.35), transparent 60%),
+    #1b1f3b;
+  color: #f4ecdc;
+}
+.btn {
+  background: #f4ecdc;
+  color: #1b1f3b;
+  box-shadow: 0 4px 0 #0d0f1c;
+}
+.btn:active {
+  box-shadow: 0 1px 0 #0d0f1c;
+}
+.btn.ghost {
+  background: transparent;
+  color: #f4ecdc;
+  box-shadow: inset 0 0 0 2px rgb(244 236 220 / 0.6);
+}
+.link {
+  color: #f2c28a;
+}
+.quiet {
+  color: #a7a3b8;
+}
+.chip {
+  border-color: rgb(244 236 220 / 0.55);
+  background: rgb(22 26 48 / 0.55);
+  color: #f4ecdc;
+}
+.page-head .icon-btn {
+  border-color: rgb(244 236 220 / 0.55);
+  background: rgb(22 26 48 / 0.55);
+  color: #f4ecdc;
+}
+.demo-wrap {
+  color: #c9c2b6;
+}
+/* the map: the route in apricot thread, the islands' names on cream cards */
+.route {
+  stroke: #f2c28a;
+  opacity: 0.8;
+}
+.far-line path {
+  stroke: #f4ecdc;
+}
+.far-line text {
+  fill: #f4ecdc;
+}
+.island-btn {
+  border-color: #0d0f1c;
+  box-shadow: 0 3px 0 #0d0f1c;
+  color: #1b1f3b;
+}
+.island-btn.locked {
+  background: rgb(244 236 220 / 0.12);
+  border-color: rgb(244 236 220 / 0.4);
+  color: #f4ecdc;
+}
+.island-btn.locked .island-status {
+  color: #c9c2b6;
+}
+/* the album */
+.star-row,
+.badge-cell.earned {
+  color: #1b1f3b;
+}
+.badge-cell {
+  background: rgb(244 236 220 / 0.1);
+  box-shadow: inset 0 0 0 1.5px rgb(244 236 220 / 0.18);
+  color: #c9c2b6;
+}
+.badge-cell.earned {
+  background: #fffaf0;
+}
+.howto-card p {
+  color: #e6dccb;
+}
+.howto-dots .dot::after {
+  background: rgb(244 236 220 / 0.25);
+}
+.howto-dots .dot.on::after {
+  background: #f2c28a;
+}
+.page-head p {
+  color: #c9c2b6;
+}
+.dots .dot {
+  background: #f4ecdc;
+  opacity: 0.25;
+}
+.dots .dot.on {
+  background: #f2c28a;
+  opacity: 1;
+}
+.finale-head p {
+  color: #f2c28a;
+}
+.sound-btn.off {
+  color: #a7a3b8;
+  border-color: #a7a3b8;
+}
+/* sheets that slide up (install help) keep their cream paper */
+.sheet .quiet,
+.install-sheet .quiet {
+  color: #5b5446;
+}
+/* on cream paper (sheets, letters), the buttons and links go back to ink */
+.sheet .btn,
+.missive .btn {
+  background: #1b1f3b;
+  color: #fff8e8;
+  box-shadow: 0 4px 0 #0e7c7b;
+}
+.sheet .btn.ghost,
+.missive .btn.ghost {
+  background: transparent;
+  color: #1b1f3b;
+  box-shadow: inset 0 0 0 2px #1b1f3b;
+}
+.sheet .link,
+.missive .link {
+  color: #8e2c3a;
+}
+.sheet .quiet {
+  color: #5b5446;
+}
+
+/* ---------- the title: the film, then the tavern behind the menu ---------- */
+.title.tavern {
+  background: #1b1f3b;
+}
+.title.tavern .title-stage {
+  max-width: none;
+  width: calc(100% + 32px);
+  margin: 6px -16px;
+}
+.title.tavern .title-stage > .film,
+.title.tavern .title-stage > .living {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.05;
+  max-height: 100%;
+  /* the tavern's edges melt into the night */
+  -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+  animation: k-fade 0.6s both;
+}
+.film canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.title.tavern .title-bottom {
+  min-height: 150px;
+}
+.title.tavern .caption {
+  margin-bottom: 30px;
+  font-size: 21px;
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  /* on a computer: the title and the menu in a column on the left, the whole tavern framed on the right */
+  .title.tavern.wide {
+    align-items: flex-start;
+    padding-left: max(48px, 4vw);
+  }
+  .title.tavern.wide .title-stage {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    right: max(40px, 3.5vw);
+    translate: 0 -50%;
+    width: min(calc(100vw - 560px), calc((100dvh - 120px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 3px #f2c28a,
+      0 0 0 8px #161a30,
+      0 0 0 9px rgb(242 194 138 / 0.3),
+      0 30px 70px rgb(0 0 0 / 0.55);
+  }
+  .title.tavern.wide .title-stage > .film,
+  .title.tavern.wide .title-stage > .living {
+    height: 100%;
+    aspect-ratio: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .title.tavern.wide .title-top,
+  .title.tavern.wide .title-bottom {
+    width: 400px;
+    max-width: 400px;
+  }
+  .title.tavern.wide .title-top {
+    margin-top: 6vh;
+  }
+  .title.tavern.wide .title-bottom {
+    margin-top: auto;
+    margin-bottom: 6vh;
+  }
+  .title.tavern.wide .caption {
+    margin: 0 0 4vh;
+    text-align: left;
+    font-size: 25px;
+  }
+}
+
+/* ---------- travel codes ---------- */
+.travel-code {
+  margin: 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 14px 12px;
+  border-radius: 12px;
+  border: 1.5px dashed rgb(244 236 220 / 0.35);
+  text-align: center;
+  animation: rise 0.6s ease-out both;
+}
+.travel-code span {
+  font: 600 12px/1.2 var(--f-ui, 'Rubik'), sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent, #f2c28a);
+}
+.travel-code strong {
+  font: 600 22px/1.25 'Pixelify Sans', monospace;
+  letter-spacing: 0.06em;
+  color: #fff8ea;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.travel-code small {
+  font: 400 13px/1.35 'Rubik', system-ui, sans-serif;
+  color: #c9c2b6;
+}
+.code-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 2px;
+}
+.code-form label {
+  font: 500 14px/1.3 'Rubik', system-ui, sans-serif;
+  color: #3d3a30;
+}
+.code-row {
+  display: flex;
+  gap: 8px;
+}
+.code-row input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid #1b1f3b;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #1b1f3b;
+  font: 600 17px/1 'Pixelify Sans', monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.code-msg {
+  margin: 0;
+  font: 500 14px/1.35 'Rubik', system-ui, sans-serif;
+  color: #9e1f1a;
+}
+.code-msg.ok {
+  color: #0e7c7b;
+}

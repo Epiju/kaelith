@@ -9,6 +9,7 @@ import {
   selectCell,
   revealLetter,
   gotoWord,
+  selectWord,
   currentWord,
   isComplete,
 } from '../src/engine/puzzle.ts';
@@ -194,6 +195,50 @@ describe('play', () => {
       for (const i of w.cells) st = revealLetter(pz, { ...st, cursor: i });
     }
     expect(isComplete(pz, st)).toBe(true);
+  });
+
+  it('a hint on a right letter reveals the next wrong one, and only counts when it does', () => {
+    let st = initialState(pz);
+    st = typeLetter(pz, st, 'C'); // C is right, cursor moves to R
+    st = selectCell(pz, st, 0); // back on the right C
+    const hinted = revealLetter(pz, st);
+    expect(hinted.revealed).toEqual([1]);
+    expect(hinted.entries[1]).toBe('R');
+    expect(hinted.cursor).toBe(2); // ready for the next letter
+    let done = st;
+    for (const ch of 'CRISTAL') done = typeLetter(pz, { ...done }, ch);
+    done = selectCell(pz, { ...done, cursor: 0, dir: 'across' }, 0);
+    expect(revealLetter(pz, { ...done, dir: 'across' })).toEqual({ ...done, dir: 'across' });
+  });
+
+  it('a letter typed on a locked square goes in the next free one', () => {
+    let st = initialState(pz);
+    for (const ch of 'CRISTAL') st = typeLetter(pz, st, ch);
+    st = selectCell(pz, st, 3); // the S of SAFRAN, locked by CRISTAL (still going down, as in CAFE)
+    expect(currentWord(pz, st).id).toBe('safran');
+    st = typeLetter(pz, st, 'A');
+    expect(st.entries[3]).toBe('S');
+    expect(st.entries[10]).toBe('A');
+  });
+
+  it('backspace steps over locked letters', () => {
+    let st = initialState(pz);
+    for (const ch of 'CRISTAL') st = typeLetter(pz, st, ch);
+    st = { ...st, cursor: 10, dir: 'down' };
+    st = typeLetter(pz, st, 'A');
+    st = backspace(pz, st); // cursor on the empty F: erases the A
+    expect(st.entries[10]).toBe('');
+    st = backspace(pz, st); // nothing left to erase above: stays
+    expect(st.entries[3]).toBe('S');
+  });
+
+  it('a clue picked from the list goes to its first empty square', () => {
+    let st = initialState(pz);
+    for (const ch of 'CRISTAL') st = typeLetter(pz, st, ch);
+    st = selectWord(pz, st, 'safran');
+    expect(st.dir).toBe('down');
+    expect(st.cursor).toBe(10); // the S is already there, from CRISTAL
+    expect(selectWord(pz, st, 'nope')).toBe(st);
   });
 
   it('restores a saved game', () => {

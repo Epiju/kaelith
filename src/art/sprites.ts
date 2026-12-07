@@ -48,6 +48,7 @@ export const THREADS: Record<string, string> = {
   e: '#CBBFA6', // unlit: a star not earned, a badge still to win
   I: '#B8C3CF', // needle steel
   M: '#6F7C8C', // steel shade
+  '@': '#8E5BA8', // thistle purple, and the die of the bards
 };
 
 export type SpriteName =
@@ -88,7 +89,10 @@ export type SpriteName =
   | 'giftb'
   | 'snow'
   | 'cloud'
-  | 'makihead';
+  | 'makihead'
+  | 'die'
+  | 'thistle'
+  | 'onsen';
 
 export const SPRITES: Record<SpriteName, string[]> = {
   ashael: [
@@ -493,6 +497,37 @@ export const SPRITES: Record<SpriteName, string[]> = {
     '.iwwwwwwwwii..',
     'iwwwwwwwwwwwi.',
     '.iiiiiiiiiii..',
+  ],
+  // a die of twenty faces, the bards' kind
+  die: [
+    '...KKKK...',
+    '.KK@ww@KK.',
+    'K@@w@@w@@K',
+    'K@w@@@@w@K',
+    'Kw@@@@@@wK',
+    'KwwwwwwwwK',
+    '.KK@@@@KK.',
+    '...KKKK...',
+  ],
+  thistle: [
+    '.@.@.@.',
+    '@@@@@@@',
+    '.@@@@@.',
+    '.fFfFf.',
+    '..fFf..',
+    'f..f..f',
+    '.f.f.f.',
+    '...f...',
+  ],
+  // a hot-spring bath, steaming
+  onsen: [
+    '.i..i..i.',
+    '..i..i..i',
+    '.i..i..i.',
+    'IIIIIIIII',
+    'IsssssssI',
+    'IsXsssXsI',
+    'IIIIIIIII',
   ],
   makihead: [
     '....R..........R....',

@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Island } from '../data.ts';
 import {
@@ -8,6 +9,7 @@ import {
   isComplete,
   revealLetter,
   selectCell,
+  selectWord,
   toggleDir,
   typeLetter,
   type PlayState,
@@ -19,16 +21,47 @@ import { ChapterCard, IslandOutro } from './StoryCards.tsx';
 import { sfx } from '../audio/sound.ts';
 import { StitchG } from '../art/Stitched.tsx';
 import { starsFor } from '../game/badges.ts';
+import { CHAPTER_SCENES } from '../scenes/index.ts';
+import { LivingView } from '../scenes/LivingView.tsx';
+import { DESK, useMedia, WIDE } from './useMedia.ts';
 
 const ROWS = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'];
 
 const HINT: Record<Island['id'], { label: string; title: string }> = {
+  brume: { label: 'Un souffle', title: 'Le vent d’Oriandre souffle une lettre' },
   tapis: { label: 'Atchoum', title: 'Diddy éternue une lettre' },
   perles: { label: 'Une perle', title: 'Une perle contre une lettre' },
   grimoire: { label: 'Une note', title: 'Une note d’Ashaël dans la marge' },
+  chardons: { label: 'Un dé', title: 'Lancer le dé des bardes pour une lettre' },
+  enfers: { label: 'Un œuf', title: 'Un œuf cuit à la vapeur contre une lettre' },
 };
 
 export type PlayEvent = { type: 'word'; combo: number } | { type: 'wrong' } | { type: 'hint' };
+
+const NUDGES = ['Presque ! Une lettre fait la timide.', 'Hmm… le fil s’est emmêlé.', 'Pas tout à fait. Diddy penche la tête.', 'Une maille a sauté quelque part.'];
+
+/** A key of the on-screen keyboard. It is a label around a hidden switch: on iPhone, tapping a switch
+ * gives a small haptic tick, the only one a web page can get. The letter is typed on pointerdown, at once. */
+function Key({ wide, label, onPress, children }: { wide?: boolean; label?: string; onPress: () => void; children: ComponentChildren }) {
+  return (
+    <label
+      class={wide ? 'key wide' : 'key'}
+      {...({ role: 'button' } as object)}
+      tabIndex={0}
+      aria-label={label}
+      onPointerDown={(e) => e.button === 0 && onPress()}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        e.stopPropagation();
+        onPress();
+      }}
+    >
+      <input type="checkbox" class="haptic" {...{ switch: true }} tabIndex={-1} aria-hidden="true" />
+      {children}
+    </label>
+  );
+}
 
 const PRAISE = ['Bravo !', 'Brodé !', 'Joli point !', 'Magique !', 'Pile poil !', 'Bien vu !', 'Ça brille !', 'Wouf !'];
 
@@ -42,11 +75,30 @@ interface Props {
   nextLabel: string;
   /** the chapter card has been shown before */
   seenIntro: boolean;
+  /** the travel code for the voyage so far, shown when the island is finished */
+  code?: string | null;
   onIntroSeen: () => void;
 }
 
 /** A found word: its line of the story, and the island's picture taking one step forward. */
-function Moment({ island, wordId, solved, leaving, combo, onClose }: { island: Island; wordId: string; solved: number; leaving: boolean; combo: number; onClose: () => void }) {
+function Moment({
+  island,
+  wordId,
+  solved,
+  leaving,
+  combo,
+  onClose,
+  picture,
+}: {
+  island: Island;
+  wordId: string;
+  solved: number;
+  leaving: boolean;
+  combo: number;
+  onClose: () => void;
+  /** islands with a living scene show the progress there instead */
+  picture: boolean;
+}) {
   const w = island.puzzle.wordById.get(wordId)!;
   const [praise] = useState(() => PRAISE[Math.floor(Math.random() * PRAISE.length)]!);
   const [n, setN] = useState(solved - 1);
@@ -60,10 +112,50 @@ function Moment({ island, wordId, solved, leaving, combo, onClose }: { island: I
         {praise}
         {combo >= 2 && <span class="combo">Combo ×{combo}</span>}
       </span>
-      <ProgressPicture theme={island.id} solved={n} total={island.puzzle.words.length} />
+      {picture && <ProgressPicture theme={island.id} solved={n} total={island.puzzle.words.length} />}
       <span class="moment-word">{w.display}</span>
       {w.fragment && <span class="moment-text">{w.fragment}</span>}
     </button>
+  );
+}
+
+/** On a computer: every clue at once, across and down; a click goes to the word. The keyboard does the typing. */
+function ClueList({ pz, st, current, onPick }: { pz: Island['puzzle']; st: PlayState; current: string; onPick: (id: string) => void }) {
+  const list = useRef<HTMLDivElement>(null);
+  // keep the clue being played in view
+  useEffect(() => {
+    list.current?.querySelector('.on')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [current]);
+  return (
+    <div class="clue-list" ref={list} aria-label="Toutes les définitions">
+      {(['across', 'down'] as const).map((dir) => (
+        <section key={dir}>
+          <h3>{dir === 'across' ? 'Horizontal' : 'Vertical'}</h3>
+          <ol>
+            {pz.words
+              .filter((w) => w.dir === dir)
+              .sort((a, b) => a.number - b.number)
+              .map((w) => {
+                const solved = st.solved.includes(w.id);
+                return (
+                  <li key={w.id} class={`${w.id === current ? 'on' : ''} ${solved ? 'solved' : ''}`}>
+                    <button type="button" onClick={() => onPick(w.id)} aria-current={w.id === current ? 'true' : undefined}>
+                      <span class="cl-num">{w.number}</span>
+                      <span class="cl-text">
+                        {w.clue} <span class="enum">{w.enumeration}</span>
+                        {solved && <span class="cl-answer">{w.display}</span>}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+          </ol>
+        </section>
+      ))}
+      <p class="cl-help">
+        Tape les lettres au clavier · <kbd>Espace</kbd> change de sens · <kbd>Tab</kbd> passe à la définition suivante
+      </p>
+    </div>
   );
 }
 
@@ -87,7 +179,7 @@ function Confetti({ x, y }: { x: number; y: number }) {
   );
 }
 
-export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel, seenIntro, onIntroSeen, onEvent }: Props) {
+export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel, seenIntro, onIntroSeen, onEvent, code }: Props) {
   const pz = island.puzzle;
   const [st, setSt] = useState<PlayState>(() => initialState(pz, saved));
   const [popped, setPopped] = useState<string[]>([]);
@@ -102,10 +194,18 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   const [stamp, setStamp] = useState<{ i: number; n: number } | null>(null);
   const stars = starsFor(st.revealed.length);
   const [lostStar, setLostStar] = useState<number | null>(null);
+  const [nudge, setNudge] = useState<{ n: number; text: string } | null>(null);
+  const stRef = useRef(st);
+  stRef.current = st;
 
-  const closeMoment = () => {
-    setMoment((m) => (m ? { ...m, leaving: true } : m));
-    setTimeout(() => setMoment((m) => (m?.leaving ? null : m)), 380);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (s: number, f: () => void) => void timers.current.push(window.setTimeout(f, s * 1000));
+
+  /** Close the story moment (only that one, if an id is given: a newer word may have replaced it). */
+  const closeMoment = (id?: string) => {
+    setMoment((m) => (m && (!id || m.id === id) ? { ...m, leaving: true } : m));
+    later(0.38, () => setMoment((m) => (m?.leaving ? null : m)));
   };
 
   // save on every change; a newly solved word pops, sparkles, and brings its line of the story
@@ -121,15 +221,16 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     setBurst({ n: Date.now(), word: fresh[fresh.length - 1]! });
     if (done) sfx.island();
     else sfx.word(combo.current);
-    const timers = [setTimeout(() => setPopped([]), 800)];
+    // these timers must outlive the next key press: she keeps typing while the word celebrates
+    later(0.8, () => setPopped((p) => (p === fresh ? [] : p)));
     if (done) {
       setMoment(null);
-      timers.push(setTimeout(() => setShowDone(true), 1000));
+      later(1, () => setShowDone(true));
     } else {
-      setMoment({ id: fresh[fresh.length - 1]!, leaving: false, combo: combo.current });
-      timers.push(setTimeout(closeMoment, 5600));
+      const id = fresh[fresh.length - 1]!;
+      setMoment({ id, leaving: false, combo: combo.current });
+      later(5.6, () => closeMoment(id));
     }
-    return () => timers.forEach(clearTimeout);
   }, [st]);
 
   useEffect(() => {
@@ -137,7 +238,33 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     sfx.wrong();
     combo.current = 0;
     onEvent?.({ type: 'wrong' });
+    const n = Date.now();
+    setNudge((v) => ({ n, text: NUDGES.filter((t) => t !== v?.text)[Math.floor(Math.random() * (NUDGES.length - 1))]! }));
+    later(2.9, () => setNudge((v) => (v?.n === n ? null : v)));
   }, [st.wrong]);
+
+  // the screen stays awake while she thinks
+  useEffect(() => {
+    let lock: WakeLockSentinel | null = null;
+    let alive = true;
+    const ask = () => {
+      if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+      navigator.wakeLock
+        .request('screen')
+        .then((l) => {
+          if (alive) lock = l;
+          else void l.release();
+        })
+        .catch(() => {});
+    };
+    ask();
+    document.addEventListener('visibilitychange', ask);
+    return () => {
+      alive = false;
+      document.removeEventListener('visibilitychange', ask);
+      lock?.release().catch(() => {});
+    };
+  }, []);
 
   // the letter just typed is stamped into its cell
   const prevEntries = useRef(st.entries);
@@ -161,14 +288,31 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
 
   const hint = () => {
     if (done) return;
+    const next = revealLetter(pz, st);
+    if (next === st) return;
     sfx.hint(island.id);
     combo.current = 0;
     onEvent?.({ type: 'hint' });
-    act((s) => revealLetter(pz, s));
+    setSt(next);
   };
 
   const act = (f: (s: PlayState) => PlayState) => setSt((s) => f(s));
-  const type = (ch: string) => (sfx.key(), act((s) => typeLetter(pz, s, ch)));
+  // each letter of a word plays the next note of a little scale
+  const type = (ch: string) => {
+    const s = stRef.current;
+    sfx.key(Math.max(0, currentWord(pz, s).cells.indexOf(s.cursor)));
+    act((s) => typeLetter(pz, s, ch));
+  };
+  // previous / next clue, by the arrows or a swipe on the clue
+  const navDir = useRef(1);
+  const go = (d: 1 | -1) => {
+    navDir.current = d;
+    act((s) => gotoWord(pz, s, d));
+  };
+  useEffect(() => {
+    navDir.current = 1;
+  }, [word.id]);
+  const swipe = useRef<{ x: number; y: number; done: boolean } | null>(null);
   const erase = () => (sfx.back(), act((s) => backspace(pz, s)));
 
   // physical keyboard on a computer
@@ -209,7 +353,10 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
 
   // fit the grid (and the picture, when there is room) inside the stage
   const stage = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState({ cell: 36, pic: 0 });
+  const scene = CHAPTER_SCENES[island.id];
+  const wide = useMedia(WIDE);
+  const desk = useMedia(DESK);
+  const [fit, setFit] = useState({ cell: 36, pic: 0, top: 60 });
   useLayoutEffect(() => {
     const el = stage.current;
     if (!el) return;
@@ -218,16 +365,18 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       const W = el.clientWidth - 40;
       const H = el.clientHeight - 36;
       const gap = 10;
-      let pic = Math.min(132, (W * 116) / 360, H - pz.height * 34 - gap);
-      if (pic < 64) pic = 0;
-      const cell = Math.floor(Math.min(50, W / pz.width, (H - (pic ? pic + gap : 0)) / pz.height));
-      setFit({ cell: Math.max(cell, 22), pic: Math.floor(pic) });
+      // a living scene takes what the grid leaves, generously; the embroidered pictures stay small
+      // on a computer the scene has its own side of the window: the grid takes the whole panel
+      let pic = matchMedia(WIDE).matches ? 0 : Math.min(240, W * 0.62, H - pz.height * 32 - gap);
+      if (pic < 56) pic = 0;
+      const cell = Math.floor(Math.min(matchMedia(WIDE).matches ? 54 : 50, W / pz.width, (H - (pic ? pic + gap : 0)) / pz.height));
+      setFit({ cell: Math.max(cell, 22), pic: Math.floor(pic), top: el.offsetTop });
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [pz]);
+  }, [pz, wide, desk]);
 
   const activeCells = useMemo(() => new Set(word.cells), [word]);
   const solvedCells = useMemo(() => {
@@ -249,7 +398,12 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   const wrongCells = useMemo(() => new Set(st.wrong ? pz.wordById.get(st.wrong)!.cells : []), [st.wrong]);
 
   return (
-    <main class={`screen puzzle theme-${island.id}`}>
+    <main class={`screen puzzle theme-${island.id} dusk isl-${island.id}`}>
+      {scene && (
+        <div class="top-scene" style={{ height: `${fit.top + 4 + fit.pic + 8}px` }}>
+          <LivingView key={wide ? 'wide' : 'band'} scene={scene} fit={wide ? 'cover' : 'focus'} progress={st.solved.length / pz.words.length} onTouch={(id) => sfx.secret(id)} />
+        </div>
+      )}
       <header class="bar">
         <button type="button" class="icon-btn" aria-label="Retour à l’archipel" onClick={onBack}>
           <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
@@ -266,7 +420,9 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
                 </svg>
               ))}
             </span>
-            {island.progressLabel} : {st.solved.length} sur {pz.words.length}
+            <span class="bar-prog">
+              {island.progressLabel} · {st.solved.length}/{pz.words.length}
+            </span>
           </p>
         </button>
         <button type="button" class="hint-btn" title={HINT[island.id].title} onClick={hint} disabled={done}>
@@ -278,12 +434,26 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       </header>
 
       <div class="stage" ref={stage}>
-        {moment && <Moment key={moment.id} island={island} wordId={moment.id} solved={st.solved.length} leaving={moment.leaving} combo={moment.combo} onClose={closeMoment} />}
-        {fit.pic > 0 && (
-          <div class="pic-wrap" style={{ height: `${fit.pic}px` }}>
-            <ProgressPicture theme={island.id} solved={st.solved.length} total={pz.words.length} />
-          </div>
+        {moment && (
+          <Moment
+            key={moment.id}
+            island={island}
+            wordId={moment.id}
+            solved={st.solved.length}
+            leaving={moment.leaving}
+            combo={moment.combo}
+            onClose={() => closeMoment()}
+            picture={!scene}
+          />
         )}
+        {fit.pic > 0 &&
+          (scene ? (
+            <div class="band" style={{ height: `${fit.pic}px` }} />
+          ) : (
+            <div class="pic-wrap" style={{ height: `${fit.pic}px` }}>
+              <ProgressPicture theme={island.id} solved={st.solved.length} total={pz.words.length} />
+            </div>
+          ))}
         <div
           class="board"
           role="grid"
@@ -322,53 +492,84 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       </div>
 
       <div class="clue">
-        <button type="button" class="icon-btn" aria-label="Définition précédente" onClick={() => act((s) => gotoWord(pz, s, -1))}>
+        {nudge && (
+          <div class="nudge" key={nudge.n} role="status">
+            {nudge.text}
+          </div>
+        )}
+        <button type="button" class="icon-btn" aria-label="Définition précédente" onClick={() => go(-1)}>
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
             <path d="M13 4l-6 6 6 6" />
           </svg>
         </button>
-        <button type="button" class="clue-text" onClick={() => act((s) => toggleDir(pz, s))} aria-label="Changer de sens">
-          <span class="clue-label">
-            {word.number} {word.dir === 'across' ? 'horizontal' : 'vertical'}
-          </span>
-          <span class="clue-body">
-            {word.clue} <span class="enum">{word.enumeration}</span>
+        <button
+          type="button"
+          class="clue-text"
+          aria-label="Changer de sens"
+          onPointerDown={(e) => (swipe.current = { x: e.clientX, y: e.clientY, done: false })}
+          onPointerUp={(e) => {
+            const s = swipe.current;
+            if (!s) return;
+            const dx = e.clientX - s.x;
+            if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(e.clientY - s.y) * 1.5) {
+              s.done = true;
+              sfx.page();
+              go(dx < 0 ? 1 : -1);
+            }
+          }}
+          onClick={() => {
+            const swiped = swipe.current?.done;
+            swipe.current = null;
+            if (!swiped) act((s) => toggleDir(pz, s));
+          }}
+        >
+          <span class="clue-in" key={word.id} style={{ '--from': `${navDir.current * 18}px` }}>
+            <span class="clue-label">
+              {word.number} {word.dir === 'across' ? 'horizontal' : 'vertical'}
+            </span>
+            <span class="clue-body">
+              {word.clue} <span class="enum">{word.enumeration}</span>
+            </span>
           </span>
         </button>
-        <button type="button" class="icon-btn" aria-label="Définition suivante" onClick={() => act((s) => gotoWord(pz, s, 1))}>
+        <button type="button" class="icon-btn" aria-label="Définition suivante" onClick={() => go(1)}>
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
             <path d="M7 4l6 6-6 6" />
           </svg>
         </button>
       </div>
 
+      {desk ? (
+        <ClueList pz={pz} st={st} current={word.id} onPick={(id) => act((s) => selectWord(pz, s, id))} />
+      ) : (
       <div class="keyboard" role="group" aria-label="Clavier">
         {ROWS.map((row, r) => (
           <div class="krow" key={row}>
             {r === 2 && (
-              <button type="button" class="key wide" aria-label="Changer de sens" onClick={() => act((s) => toggleDir(pz, s))}>
+              <Key wide label="Changer de sens" onPress={() => act((s) => toggleDir(pz, s))}>
                 <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
                   {st.dir === 'across' ? <path d="M3 11h15M14 7l4 4-4 4" /> : <path d="M11 3v15M7 14l4 4 4-4" />}
                 </svg>
-              </button>
+              </Key>
             )}
             {[...row].map((k) => (
-              <button type="button" class="key" key={k} onClick={() => type(k)}>
+              <Key key={k} onPress={() => type(k)}>
                 {k}
-              </button>
+              </Key>
             ))}
             {r === 2 && (
-              <button type="button" class="key wide" aria-label="Effacer" onClick={erase}>
+              <Key wide label="Effacer" onPress={erase}>
                 <svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true">
                   <path d="M8 4h13v14H8l-6-7z M11 8l6 6 M17 8l-6 6" />
                 </svg>
-              </button>
+              </Key>
             )}
           </div>
         ))}
       </div>
+      )}
 
-      {showDone && <IslandOutro island={island} stars={stars} nextLabel={nextLabel} onNext={onNext} onReview={() => setShowDone(false)} />}
+      {showDone && <IslandOutro island={island} stars={stars} nextLabel={nextLabel} onNext={onNext} onReview={() => setShowDone(false)} code={code} />}
       {showCard && (
         <ChapterCard
           island={island}

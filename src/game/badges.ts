@@ -16,7 +16,7 @@ export interface Badge {
   test: (s: Save) => boolean;
 }
 
-const ISLAND_IDS = ['tapis', 'perles', 'grimoire'] as const;
+const ISLAND_IDS = ['brume', 'tapis', 'perles', 'grimoire', 'chardons', 'enfers'] as const;
 const done = (s: Save, id: string) => !!s.islands[id]?.doneAt;
 const st = (s: Save) => s.stats ?? { words: 0, wrong: 0, hints: 0, pets: 0, bestCombo: 0 };
 
@@ -44,13 +44,16 @@ export const BADGES: Badge[] = [
     test: (s) => ISLAND_IDS.some((id) => done(s, id) && s.islands[id]!.revealed.length === 0),
   },
   { id: 'sneezy', name: 'Diddy enrhumé', how: 'Demander cinq coups de pouce.', icon: 'makihead', test: (s) => st(s).hints >= 5 },
+  { id: 'brume', name: 'Un oui tout de même', how: 'Finir Les Parchemins d’Oriandre.', icon: 'parchment', test: (s) => done(s, 'brume') },
   { id: 'tapis', name: 'Le tapis a craqué', how: 'Finir Le Tapis des Six Charbons.', icon: 'carpet', test: (s) => done(s, 'tapis') },
   { id: 'perles', name: 'Mille lanternes', how: 'Finir La Ville des Perles.', icon: 'lantern', test: (s) => done(s, 'perles') },
   { id: 'grimoire', name: 'Page blanche', how: 'Finir Le Grimoire sans fin.', icon: 'book', test: (s) => done(s, 'grimoire') },
+  { id: 'chardons', name: 'Vingt naturel', how: 'Finir La Citadelle des Chardons.', icon: 'die', test: (s) => done(s, 'chardons') },
+  { id: 'enfers', name: 'Cristaux rechargés', how: 'Finir Les Sept Enfers.', icon: 'onsen', test: (s) => done(s, 'enfers') },
   { id: 'owl', name: 'Oiseau de nuit', how: 'Trouver un mot entre minuit et cinq heures.', icon: 'moon', secret: true, test: (s) => !!st(s).night },
   { id: 'pets', name: 'Gratouilles', how: 'Caresser Diddy dix fois sur l’écran titre.', icon: 'paw', secret: true, test: (s) => st(s).pets >= 10 },
   { id: 'stubborn', name: 'Têtu comme un mage', how: 'Remplir cinq mots de travers.', icon: 'hat', secret: true, test: (s) => st(s).wrong >= 5 },
-  { id: 'stars', name: 'Constellation', how: 'Gagner les neuf étoiles.', icon: 'star', test: (s) => totalStars(s) === MAX_STARS },
+  { id: 'stars', name: 'Constellation', how: 'Gagner toutes les étoiles de l’archipel.', icon: 'star', test: (s) => totalStars(s) === MAX_STARS },
   { id: 'finale', name: 'Chapitre 11', how: 'Lire le chapitre 11 jusqu’à la dernière page.', icon: 'letter', test: (s) => !!st(s).finale },
 ];
 

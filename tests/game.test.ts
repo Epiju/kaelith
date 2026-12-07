@@ -17,9 +17,9 @@ describe('stars', () => {
 });
 
 describe('badges', () => {
-  it('has twelve, with unique ids', () => {
-    expect(BADGES).toHaveLength(12);
-    expect(new Set(BADGES.map((b) => b.id)).size).toBe(12);
+  it('has fifteen, with unique ids', () => {
+    expect(BADGES).toHaveLength(15);
+    expect(new Set(BADGES.map((b) => b.id)).size).toBe(15);
   });
   it('awards from the save, and only once', () => {
     let s: Save = withStats({ islands: {} }, () => ({ words: 1, bestCombo: 3 }));
@@ -27,10 +27,12 @@ describe('badges', () => {
     s = { ...s, badges: { first: 'd', fairy: 'd' } };
     expect(freshBadges(s)).toEqual([]);
   });
-  it('gives the constellation for all nine stars', () => {
-    const s: Save = { islands: { tapis: isl(0), perles: isl(0), grimoire: isl(0) } };
+  it('gives the constellation for all eighteen stars of the six islands', () => {
+    const all = ['brume', 'tapis', 'perles', 'grimoire', 'chardons', 'enfers'];
+    const s: Save = { islands: Object.fromEntries(all.map((id) => [id, isl(0)])) };
+    expect(MAX_STARS).toBe(18);
     expect(totalStars(s)).toBe(MAX_STARS);
-    expect(freshBadges(s).map((b) => b.id)).toEqual(['nowand', 'tapis', 'perles', 'grimoire', 'stars']);
+    expect(freshBadges(s).map((b) => b.id)).toEqual(['nowand', ...all, 'stars']);
   });
   it('keeps the souvenirs when the voyage starts again', () => {
     const s: Save = { islands: { tapis: isl(0) }, seen: ['opening', 'prologue', 'tapis'], badges: { tapis: 'd' }, stats: withStats({ islands: {} }, () => ({ pets: 4 })).stats };
@@ -39,5 +41,62 @@ describe('badges', () => {
     expect(r.seen).toEqual(['opening']);
     expect(r.badges).toEqual({ tapis: 'd' });
     expect(r.stats?.pets).toBe(4);
+  });
+});
+
+describe('share', () => {
+  it('writes one line of stars per island, then the totals', async () => {
+    const { shareText } = await import('../src/game/share.ts');
+    const { ISLANDS } = await import('../src/data.ts');
+    const s: Save = withStats({ islands: { brume: isl(0), tapis: isl(3) }, badges: { first: 'd' } }, () => ({ bestCombo: 4 }));
+    const lines = shareText(s, ISLANDS, 'Titre').split('\n');
+    expect(lines[0]).toBe('Titre');
+    expect(lines[2]).toBe(`★★★  ${ISLANDS[0]!.name}`);
+    expect(lines[3]).toBe(`★☆☆  ${ISLANDS[1]!.name}`);
+    expect(lines[4]).toBe(`☆☆☆  ${ISLANDS[2]!.name} (en cours)`);
+    expect(lines[ISLANDS.length + 3]).toBe(`4/18 étoiles · 1/15 badges brodés · combo ×4`);
+  });
+});
+
+describe('travel codes', () => {
+  it('every voyage has its own two words, and they read back', async () => {
+    const { CODE_WORDS, travelCode, readCode } = await import('../src/game/passcode.ts');
+    const { ISLANDS } = await import('../src/data.ts');
+    expect(new Set(CODE_WORDS).size).toBe(CODE_WORDS.length);
+    const seen = new Set<string>();
+    // every number of islands done, every way of getting their stars
+    for (let k = 1; k <= ISLANDS.length; k++) {
+      for (let n = 0; n < 3 ** k; n++) {
+        const stars = Array.from({ length: k }, (_, i) => (Math.floor(n / 3 ** i) % 3) + 1);
+        const s: Save = { islands: Object.fromEntries(ISLANDS.slice(0, k).map((x, i) => [x.id, isl(stars[i] === 3 ? 0 : stars[i] === 2 ? 1 : 3)])) };
+        const code = travelCode(s, ISLANDS)!;
+        expect(seen.has(code)).toBe(false);
+        seen.add(code);
+        expect(readCode(code, ISLANDS.length)).toEqual(stars);
+      }
+    }
+    expect(seen.size).toBe(1092);
+  });
+  it('reads codes typed any old way, and refuses the wrong ones', async () => {
+    const { readCode } = await import('../src/game/passcode.ts');
+    expect(readCode('  miel -  neige ', 6)).toEqual([2]);
+    expect(readCode('Cerise · Fougère', 6)).not.toBeNull();
+    expect(readCode('miel', 6)).toBeNull();
+    expect(readCode('miel chat', 6)).toBeNull();
+    expect(readCode('orTIE ortie', 6)).toBeNull(); // past the last voyage
+  });
+  it('has no code before the first island, and brings a voyage back with its stars', async () => {
+    const { travelCode, readCode, applyCode } = await import('../src/game/passcode.ts');
+    const { ISLANDS } = await import('../src/data.ts');
+    expect(travelCode({ islands: {} }, ISLANDS)).toBeNull();
+    const from: Save = { islands: { brume: isl(0), tapis: isl(1), perles: isl(5) } };
+    const stars = readCode(travelCode(from, ISLANDS)!, ISLANDS.length)!;
+    expect(stars).toEqual([3, 2, 1]);
+    const back = applyCode({ islands: {}, badges: { first: 'd' } }, ISLANDS, stars);
+    expect(ISLANDS.map((x) => islandStars(back, x.id))).toEqual([3, 2, 1, 0, 0, 0]);
+    expect(back.badges).toEqual({ first: 'd' });
+    expect(back.seen).toContain('prologue');
+    const { isComplete, initialState } = await import('../src/engine/puzzle.ts');
+    expect(isComplete(ISLANDS[1]!.puzzle, initialState(ISLANDS[1]!.puzzle, back.islands.tapis))).toBe(true);
   });
 });

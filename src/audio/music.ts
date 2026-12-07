@@ -4,9 +4,9 @@
  * starts by itself at the first tap.
  */
 import { useEffect } from 'preact/hooks';
-import { bass, kick, musicOut, onSoundChange, onUnlock, pluck, shaker, tine, tok } from './engine.ts';
+import { bass, crackle, kick, lute, musicOut, onSoundChange, onUnlock, pad, pluck, shaker, tine, tok, whistle } from './engine.ts';
 
-type Inst = 'tine' | 'pluck' | 'bass' | 'tok' | 'shaker' | 'kick';
+type Inst = 'tine' | 'pluck' | 'bass' | 'tok' | 'shaker' | 'kick' | 'whistle' | 'lute' | 'pad' | 'crackle';
 
 interface Ev {
   /** in beats */
@@ -158,13 +158,106 @@ function lullaby(): Ev[] {
 
 const LULLABY: Track = { beat: 0.66, intro: [], introBeats: 0, loop: lullaby(), loopBeats: 48 };
 
+/* ---------- "La taverne du bout du monde": the opening film and the menu ----------
+ * A tavern ballad in three-four, tin whistle and lute over a harmonium, an old record crackling under it.
+ * Intro (4 bars): by the fire, the music box alone. A (8 bars): the tune, while her chapters pass by.
+ * B (8 bars): it lifts, and the three of them walk in. Then A and B again, for the menu.
+ */
+const TAV_CHORD: Record<string, [number, number[]]> = {
+  D: [50, [62, 66, 69]],
+  'A/C#': [49, [61, 64, 69]],
+  Bm: [47, [62, 66, 71]],
+  G: [43, [62, 67, 71]],
+  A: [45, [61, 64, 69]],
+  'D/F#': [42, [62, 66, 69]],
+  Em: [40, [64, 67, 71]],
+};
+const TAV_INTRO = ['Bm', 'G', 'D', 'A'];
+const TAV_A = ['D', 'A/C#', 'Bm', 'G', 'D', 'A', 'G', 'A'];
+const TAV_B = ['G', 'D/F#', 'Em', 'Bm', 'G', 'D', 'Em', 'A'];
+const TAV_MEL_A: Note[][] = [
+  [[78, 1.5], [76, 0.5], [74, 1]],
+  [[73, 1], [76, 1], [81, 1]],
+  [[78, 2], [74, 1]],
+  [[79, 1.5], [78, 0.5], [76, 1]],
+  [[78, 1.5], [81, 0.5], [83, 1]],
+  [[81, 2], [78, 1]],
+  [[79, 1], [78, 1], [76, 1]],
+  [[76, 2], [null, 1]],
+];
+const TAV_MEL_B: Note[][] = [
+  [[83, 1.5], [81, 0.5], [79, 1]],
+  [[78, 2], [74, 1]],
+  [[76, 1], [79, 1], [83, 1]],
+  [[81, 2], [78, 1]],
+  [[79, 1], [81, 1], [83, 1]],
+  [[86, 2], [85, 0.5], [83, 0.5]],
+  [[81, 1], [79, 1], [76, 1]],
+  [[78, 1.5], [76, 0.5], [73, 1]],
+];
+
+function tavern(): { intro: Ev[]; loop: Ev[] } {
+  const bar = (chords: string[], from: number, part: 'intro' | 'a' | 'b') => {
+    const evs: Ev[] = [];
+    chords.forEach((name, k) => {
+      const at = (from + k) * 3;
+      const [root, tri] = TAV_CHORD[name]!;
+      evs.push({ at, inst: 'crackle', midi: 0, vol: 0.02, len: 0 });
+      evs.push({ at: at + 1.5, inst: 'crackle', midi: 0, vol: 0.016, len: 0 });
+      for (const m of tri) evs.push({ at, inst: 'pad', midi: m - 12, vol: part === 'intro' ? 0.016 : 0.012, len: 3 * 0.714 });
+      if (part === 'intro') {
+        // the music box, alone by the fire
+        [tri[0]! + 12, tri[1]! + 12, tri[2]! + 12, tri[1]! + 12].forEach((m, i) => evs.push({ at: at + i * 0.75, inst: 'tine', midi: m, vol: 0.07, len: 1.8 }));
+        evs.push({ at, inst: 'bass', midi: root, vol: 0.07, len: 1.6 });
+        return;
+      }
+      evs.push({ at, inst: 'bass', midi: root, vol: 0.1, len: 0.9 });
+      evs.push({ at: at + 2, inst: 'bass', midi: root + 7, vol: 0.05, len: 0.6 });
+      // the lute: root, then the chord rolled on the beats
+      [tri[0]! - 12, tri[1]!, tri[2]!, tri[1]!, tri[0]!].forEach((m, i) => evs.push({ at: at + [0, 1, 1.5, 2, 2.5][i]!, inst: 'lute', midi: m, vol: i ? 0.032 : 0.045, len: 0.9 }));
+      // a frame drum, felt more than heard
+      evs.push({ at, inst: 'kick', midi: 0, vol: part === 'b' ? 0.06 : 0.04, len: 0 });
+      if (part === 'b') {
+        evs.push({ at: at + 2, inst: 'tok', midi: 0, vol: 0.025, len: 0 });
+        for (let e = 0; e < 6; e++) evs.push({ at: at + e / 2, inst: 'shaker', midi: 0, vol: e % 2 ? 0.014 : 0.008, len: 0 });
+      }
+    });
+    return evs;
+  };
+  const tune = (bars: Note[][], from: number, lift: boolean) => {
+    const evs: Ev[] = [];
+    bars.forEach((b, k) => {
+      let at = (from + k) * 3;
+      for (const [m, d] of b) {
+        if (m !== null) {
+          evs.push({ at, inst: 'whistle', midi: m, vol: lift ? 0.065 : 0.055, len: d * 0.714 * 0.92 });
+          // the music box doubles the tune an octave up, quietly, when it lifts
+          if (lift) evs.push({ at, inst: 'tine', midi: m + 12, vol: 0.03, len: 1.2 });
+        }
+        at += d;
+      }
+    });
+    return evs;
+  };
+  return {
+    intro: bar(TAV_INTRO, 0, 'intro').sort(byTime),
+    loop: [...bar(TAV_A, 0, 'a'), ...tune(TAV_MEL_A, 0, false), ...bar(TAV_B, 8, 'b'), ...tune(TAV_MEL_B, 8, true)].sort(byTime),
+  };
+}
+
+const TAVERN_PARTS = tavern();
+const TAVERN: Track = { beat: 60 / 84, intro: TAVERN_PARTS.intro, introBeats: 12, loop: TAVERN_PARTS.loop, loopBeats: 48 };
+/** The film is cut on the tavern ballad: its intro, then the tune (A), then the lift (B). */
+export const TAVERN_BAR_S = 3 * TAVERN.beat;
+export const TAVERN_INTRO_S = TAVERN.introBeats * TAVERN.beat;
+
 /** Seconds from the start of the title theme (with its intro) to the first beat of the bouncy part. */
 export const TITLE_INTRO_S = TITLE.introBeats * TITLE.beat;
 export const TITLE_BAR_S = 4 * TITLE.beat;
 
 /* ---------- playing ---------- */
 
-const TRACKS = { title: TITLE, lullaby: LULLABY };
+const TRACKS = { title: TITLE, lullaby: LULLABY, tavern: TAVERN };
 export type TrackId = keyof typeof TRACKS;
 
 function play(c: AudioContext, out: AudioNode, ev: Ev, t: number) {
@@ -181,6 +274,14 @@ function play(c: AudioContext, out: AudioNode, ev: Ev, t: number) {
       return shaker(c, out, t, ev.vol);
     case 'kick':
       return kick(c, out, t, ev.vol);
+    case 'whistle':
+      return whistle(c, out, ev.midi, t, ev.vol, ev.len);
+    case 'lute':
+      return lute(c, out, ev.midi, t, ev.vol, ev.len);
+    case 'pad':
+      return pad(c, out, ev.midi, t, ev.vol, ev.len);
+    case 'crackle':
+      return crackle(c, out, t, ev.vol);
   }
 }
 

@@ -23,9 +23,15 @@ function Tapis({ solved, total }: Props) {
         class="carpet-stripe"
       />
       {fringe}
-      <StitchG name="ashael" s={4} x={0} y={14} />
-      <StitchG name="jorren" s={4} x={288} y={14} />
-      <StitchG name="diddy" s={diddyS} x={cx - 30} y={top - 14 * diddyS + 2} class="diddy" />
+      <g class="pic-hero" style={{ '--d': '0s' }}>
+        <StitchG name="ashael" s={4} x={0} y={14} />
+      </g>
+      <g class="pic-hero" style={{ '--d': '0.12s' }}>
+        <StitchG name="jorren" s={4} x={288} y={14} />
+      </g>
+      <g class="pic-hero" style={{ '--d': '0.24s' }}>
+        <StitchG name="diddy" s={diddyS} x={cx - 30} y={top - 14 * diddyS + 2} class="diddy" />
+      </g>
     </svg>
   );
 }
@@ -55,10 +61,18 @@ function Perles({ solved, total }: Props) {
         </g>
       ))}
       <rect x="0" y="88" width="360" height="5" class="rail" />
-      <StitchG name="ashael" s={2.6} x={118} y={26} />
-      <StitchG name="latte" s={3} x={168} y={66} />
-      <StitchG name="jorren" s={2.6} x={196} y={26} />
-      <StitchG name="diddy" s={1.9} x={290} y={62} />
+      <g class="pic-hero" style={{ '--d': '0s' }}>
+        <StitchG name="ashael" s={2.6} x={118} y={26} />
+      </g>
+      <g class="pic-hero" style={{ '--d': '0.12s' }}>
+        <StitchG name="latte" s={3} x={168} y={66} />
+      </g>
+      <g class="pic-hero" style={{ '--d': '0.24s' }}>
+        <StitchG name="jorren" s={2.6} x={196} y={26} />
+      </g>
+      <g class="pic-hero" style={{ '--d': '0s' }}>
+        <StitchG name="diddy" s={1.9} x={290} y={62} />
+      </g>
     </svg>
   );
 }
@@ -84,8 +98,12 @@ function Grimoire({ solved, total }: Props) {
         <path key={i} d={`M${l.x0} ${l.y} q${l.w / 4} -3 ${l.w / 2} 0 t${l.w / 2} 0`} class={l.inked ? 'ink on' : 'ink'} />
       ))}
       <path d="M290 0 v40 l-6 -6 l-6 6 v-40z" class="ribbon" />
-      <StitchG name="ashael" s={2.2} x={4} y={40} />
-      <StitchG name="jorren" s={2.2} x={316} y={40} />
+      <g class="pic-hero" style={{ '--d': '0.12s' }}>
+        <StitchG name="ashael" s={2.2} x={4} y={40} />
+      </g>
+      <g class="pic-hero" style={{ '--d': '0.24s' }}>
+        <StitchG name="jorren" s={2.2} x={316} y={40} />
+      </g>
     </svg>
   );
 }

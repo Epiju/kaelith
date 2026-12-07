@@ -8,21 +8,28 @@ import type { Island } from '../data.ts';
 import type { Save } from '../engine/progress.ts';
 import { SoundToggle } from './SoundToggle.tsx';
 
-// labels sit beside their island, on the open-sea side
-const SPOTS = [
-  { x: 86, y: 92, r: 9, seed: 1, fill: 'Y', rim: 'O', icon: 'carpet' as const, side: 'right' as const },
-  { x: 272, y: 232, r: 9, seed: 4, fill: 'r', rim: 'q', icon: 'lantern' as const, side: 'left' as const },
-  { x: 90, y: 376, r: 9, seed: 7, fill: 'W', rim: 'n', icon: 'book' as const, side: 'right' as const },
+type Icon = 'parchment' | 'carpet' | 'lantern' | 'book' | 'thistle' | 'onsen';
+// her four islands, then, past the mist, the two far lands; labels sit beside their island, on the open-sea side
+const SPOTS: { x: number; y: number; r: number; seed: number; fill: string; rim: string; icon: Icon; side: 'left' | 'right' }[] = [
+  { x: 86, y: 80, r: 8, seed: 2, fill: 'e', rim: 'I', icon: 'parchment', side: 'right' },
+  { x: 272, y: 200, r: 9, seed: 1, fill: 'Y', rim: 'O', icon: 'carpet', side: 'left' },
+  { x: 88, y: 326, r: 9, seed: 4, fill: 'r', rim: 'q', icon: 'lantern', side: 'right' },
+  { x: 270, y: 452, r: 9, seed: 7, fill: 'W', rim: 'n', icon: 'book', side: 'left' },
+  { x: 90, y: 640, r: 9, seed: 5, fill: 'f', rim: 'F', icon: 'thistle', side: 'right' },
+  { x: 268, y: 770, r: 9, seed: 3, fill: 'c', rim: 'k', icon: 'onsen', side: 'left' },
 ];
+/** where the archipelago ends and the far lands begin */
+const FAR_Y = 548;
 const VW = 360;
-const VH = 470;
+const VH = 850;
 const S = 6;
+const ICON_DX: Record<Icon, number> = { parchment: 14, carpet: 22, lantern: 10, book: 18, thistle: 14, onsen: 18 };
 
 function waves() {
   const out: string[] = [];
   let s = 11;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 26; i++) out.push(`${Math.round(rnd() * 330)},${Math.round(rnd() * (VH - 10))}`);
+  for (let i = 0; i < 46; i++) out.push(`${Math.round(rnd() * 330)},${Math.round(rnd() * (VH - 10))}`);
   return out;
 }
 
@@ -33,12 +40,18 @@ interface Seg {
   c2: Pt;
   p3: Pt;
 }
-const [A0, B0, C0] = SPOTS as [(typeof SPOTS)[0], (typeof SPOTS)[0], (typeof SPOTS)[0]];
-// the dashed route between the islands, one curve per crossing
-const SEGS: Seg[] = [
-  { p0: [A0.x + 40, A0.y + 40], c1: [A0.x + 90, A0.y + 90], c2: [B0.x - 90, B0.y - 70], p3: [B0.x - 44, B0.y - 46] },
-  { p0: [B0.x - 40, B0.y + 46], c1: [B0.x - 70, B0.y + 90], c2: [C0.x + 110, C0.y - 70], p3: [C0.x + 44, C0.y - 44] },
-];
+// the dashed route between the islands, one curve per crossing, swinging from one side of the sea to the other
+const SEGS: Seg[] = SPOTS.slice(1).map((b, i) => {
+  const a = SPOTS[i]!;
+  const d = Math.sign(b.x - a.x);
+  const far = b.y - a.y > 160;
+  return {
+    p0: [a.x + d * 40, a.y + 42],
+    c1: [a.x + d * 90, a.y + (far ? 120 : 90)],
+    c2: [b.x - d * 100, b.y - (far ? 110 : 70)],
+    p3: [b.x - d * 44, b.y - 46],
+  };
+});
 const segPath = ({ p0, c1, c2, p3 }: Seg) => `M${p0} C ${c1} ${c2} ${p3}`;
 function at({ p0, c1, c2, p3 }: Seg, t: number): Pt {
   const u = 1 - t;
@@ -100,7 +113,7 @@ interface Props {
 }
 
 export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, onVoyageDone, onOpen, onFinale, onLetter, onMenu }: Props) {
-  useMusic('title', { volume: 0.45 });
+  useMusic('tavern', { volume: 0.45 });
   const travelling = voyage !== undefined && voyage + 1 < islands.length ? voyage : undefined;
   const [lift, setLift] = useState(false);
   useEffect(() => {
@@ -148,7 +161,7 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
       </nav>
       <header class="map-head">
         <h1>L’Archipel de Kaelith</h1>
-        <p>Trois îles, trois grilles. La suivante s’ouvre quand la précédente est terminée.</p>
+        <p>Six îles, six grilles. La suivante s’ouvre quand la précédente est terminée.</p>
       </header>
       <div class="map-wrap">
         <svg class="map-art" viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true">
@@ -161,15 +174,21 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
           </g>
           <path d={path} class="route" />
           {SPOTS.map((p, i) => (
-            <StitchG key={i} name={p.icon} s={4} x={p.x - (p.icon === 'carpet' ? 22 : p.icon === 'book' ? 18 : 10)} y={p.y - 14} />
+            <StitchG key={i} name={p.icon} s={4} x={p.x - ICON_DX[p.icon]} y={p.y - 14} />
           ))}
+          <g class="far-line">
+            <path d={`M20 ${FAR_Y} H340`} />
+            <text x="180" y={FAR_Y - 10} text-anchor="middle">
+              Au-delà de la brume
+            </text>
+          </g>
           {SPOTS.map((p, i) =>
             !unlocked(i) || i === (travelling ?? -9) + 1 ? <IslandMist key={i} x={p.x} y={p.y} lifting={unlocked(i) && lift} /> : null,
           )}
           {travelling !== undefined ? (
-            <Voyage seg={SEGS[travelling]!} flip={travelling === 1} />
+            <Voyage seg={SEGS[travelling]!} flip={SPOTS[travelling + 1]!.x < SPOTS[travelling]!.x} />
           ) : (
-            <StitchG name="diddy" s={2.4} x={SPOTS[rest]!.x - 34} y={SPOTS[rest]!.y + 44} flip={rest === 1} />
+            <StitchG name="diddy" s={2.4} x={SPOTS[rest]!.x - 34} y={SPOTS[rest]!.y + 44} flip={SPOTS[rest]!.side === 'left'} />
           )}
         </svg>
         {islands.map((isl, i) => {

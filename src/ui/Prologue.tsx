@@ -31,7 +31,7 @@ export function Prologue({ onDone }: { onDone: () => void }) {
             <p class="kicker">Oriandre, le vent se lève</p>
             <h1>Un parchemin pour toi</h1>
             <div class="story-scene">
-              <Scene id="vent" label="Le vent apporte un parchemin, Diddy accourt" />
+              <Scene id="oriandre" progress={0} start={15} label="Oriandre dans la brume : le vent arrache un parchemin du mur et l’apporte à Ashaël" />
             </div>
           </>
         )}
