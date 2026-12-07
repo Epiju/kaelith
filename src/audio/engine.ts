@@ -77,6 +77,7 @@ export function unlock() {
     const nav = navigator as Navigator & { audioSession?: { type: string } };
     if (nav.audioSession) nav.audioSession.type = 'playback';
     ctx = new AC();
+    ctx.addEventListener('statechange', () => listeners.forEach((f) => f(prefs)));
     master = ctx.createGain();
     master.gain.value = LOUDNESS;
     master.connect(ctx.destination);
@@ -98,7 +99,8 @@ export function unlock() {
 }
 
 export function installUnlock() {
-  for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { capture: true, passive: true });
+  // every kind of first touch: some browsers count only some of them as a gesture that may start sound
+  for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
     if (document.hidden) void ctx.suspend();
@@ -108,6 +110,9 @@ export function installUnlock() {
 
 /** True once a tap has started the audio. */
 export const audioReady = () => !!ctx;
+
+/** Sound is wanted, but the browser has not let it start yet (it waits for one more tap). */
+export const audioWaiting = () => soundOn() && !!ctx && ctx.state !== 'running' && !document.hidden;
 
 export function sfxOut() {
   return prefs.sfx && ctx && sfxBus ? { c: ctx, out: sfxBus as AudioNode } : null;

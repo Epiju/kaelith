@@ -424,6 +424,9 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
     if (phase(t, 3 + cr() * 4, k * 0.7) < 0.2) dots([[x, y - 1]], cr() < 0.5 ? 'w' : 'y', 0.9);
   }
 
+  // depth: the summer night between the terrace and the citadel (the bards' die stays bright: it is magic)
+  b.haze(0, 0, W, 64, '#2e3260', 0.4);
+
   // ---- the die over the esplanade: it bobs, its facets catch the light; each word turns it one face closer to twenty ----
   const roll = since('die');
   const rolling = roll < 1.3;
@@ -479,6 +482,8 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   }
 
   // ---- the terrace: the two of them at the ledge, Diddy sitting on it ----
+  b.vignette(84, 70, 32, 112, 0.4, W, H);
+  b.shadow(114, LEDGE, 14, 0.25);
   const L = phase(t, 22, 4);
   const facing = L > 0.55 && L < 0.75; // now and then they turn to each other
   const ashUp = phase(t, 6.3) < 0.1 ? 1 : 0;

@@ -194,6 +194,9 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   );
   glow(WIN.x + 22, WIN.y + 11, 7, '#ffcf7a', 0.25);
 
+  // depth: the back wall sinks into the warm dark, the table is where the light is
+  b.haze(0, 0, W, 54, '#2b1a12', 0.38);
+
   // ---- the stove: the coals breathe, and spit sparks when touched ----
   const flare = since('stove') < 2 ? 1 - since('stove') / 2 : 0;
   for (let k = 0; k < 6; k++) {
@@ -222,6 +225,7 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   if (ring < 0.8) dots([[18, 12], [26, 12], [17, 14], [27, 14]], 'y', 1 - ring / 0.8);
 
   // ---- the two of them on the bench; the table hides their legs ----
+  b.vignette(84, 66, 30, 100, 0.45, W, H);
   const ashW = since('ashael') < 2.2;
   const jorW = since('jorren') < 2.2;
   drawActor(ctx, 'ash', ashW ? 'wave' : 'idle', ashW ? since('ashael') : t, ASH.x, ASH.floor, s);
@@ -250,6 +254,7 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   const onTop = h >= 5;
   const dx = onTop ? CARPET.x + CARPET.w / 2 : CARPET.x + CARPET.w - 12;
   const dfloor = onTop ? H - crows.length + 2 : H - 2;
+  b.shadow(dx, dfloor, 14, 0.28);
   drawActor(ctx, 'did', sneeze < 2 || pet < 2 ? 'sneeze' : 'idle', sneeze < 2 ? sneeze + 0.5 : pet < 2 ? pet + 0.5 : t + 0.4, dx, dfloor, s);
   if (sneeze > 0.85 && sneeze < 1.6) {
     // sparks of gold out of his nose

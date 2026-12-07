@@ -9,6 +9,8 @@ import '@fontsource/newsreader/400.css';
 import '@fontsource/newsreader/600.css';
 import '@fontsource/newsreader/400-italic.css';
 import '@fontsource/shantell-sans/500.css';
+import '@fontsource/kalam/400.css';
+import '@fontsource/kalam/700.css';
 import '@fontsource/bagel-fat-one/400.css';
 import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/900.css';

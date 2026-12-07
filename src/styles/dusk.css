@@ -512,6 +512,9 @@ body {
     align-items: flex-start;
     padding-left: max(48px, 4vw);
   }
+  .title.tavern.wide.phase-tap .title-stage {
+    display: none;
+  }
   .title.tavern.wide .title-stage {
     position: absolute;
     z-index: 1;
@@ -618,4 +621,34 @@ body {
 }
 .code-msg.ok {
   color: #0e7c7b;
+}
+
+/* the sound button on the title, beside the options */
+.title-corner.left {
+  display: flex;
+  gap: 8px;
+}
+.title .sound-btn {
+  position: static;
+  width: 44px;
+  height: 44px;
+  border: 2px solid rgb(248 241 225 / 0.45);
+  background: rgb(248 241 225 / 0.1);
+  color: #fff8e8;
+}
+.title .sound-btn.off {
+  color: #a7a3b8;
+  border-color: rgb(167 163 184 / 0.6);
+}
+/* sound wanted but the browser has not let it start yet: one tap and it plays */
+.sound-btn.waiting {
+  animation: k-sound-wait 1.4s ease-in-out infinite;
+}
+.sound-btn.inline.waiting span {
+  color: #f2c28a;
+}
+@keyframes k-sound-wait {
+  50% {
+    box-shadow: 0 0 0 6px rgb(242 194 138 / 0.35);
+  }
 }

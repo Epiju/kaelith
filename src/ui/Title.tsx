@@ -7,8 +7,9 @@ import { BOOK } from '../data.ts';
 import { brushes, type Hit, type SceneState } from '../scenes/kit.ts';
 import { LivingView } from '../scenes/LivingView.tsx';
 import { heroes, SPOTS, TAVERNE } from '../scenes/taverne.ts';
-import { FILM_LOGO, IntroFilm, WALK_START, WAVE_AT } from './IntroFilm.tsx';
+import { FILM_LOGO, IntroFilm, SHOTS, WALK_START, WAVE_AT } from './IntroFilm.tsx';
 import { NightSky } from './NightSky.tsx';
+import { SoundToggle } from './SoundToggle.tsx';
 import { DESK, useMedia, WIDE } from './useMedia.ts';
 
 /**
@@ -20,6 +21,14 @@ import { DESK, useMedia, WIDE } from './useMedia.ts';
 type Phase = 'tap' | 'opening' | 'menu';
 
 const LOGO_SEW = 4.2;
+
+/** The film's sounds, on its clock: a door and steps, the title sewn stitch by stitch, Diddy's sneeze. */
+const FILM_CUES: { at: number; play: () => void }[] = [
+  { at: WALK_START + 0.3, play: () => sfx.secret('door') },
+  ...Array.from({ length: 12 }, (_, k) => ({ at: FILM_LOGO + 0.2 + k * (LOGO_SEW / 12), play: () => sfx.stitches(4, 0.07) })),
+  { at: FILM_LOGO + LOGO_SEW + 0.3, play: () => sfx.whoosh() },
+  { at: WALK_START + WAVE_AT + 1.25, play: () => sfx.sneeze() },
+];
 
 const LINES: Record<Who, string[]> = {
   ash: ['Abracadabroderie !', 'Un point, deux points… croix !', 'Safran-tastique !', 'Joyeux Noël !'],
@@ -268,6 +277,7 @@ export function Title(p: Props) {
   const timers = useRef<number[]>([]);
   const pets = useRef(0);
   const t0 = useRef(0);
+  const lastT = useRef(0);
   /** what each of them last said, and when (scene time) */
   const said = useRef<Partial<Record<Who, { text: string; at: number }>>>({});
   const sneezes = useRef<number[]>([]);
@@ -285,16 +295,24 @@ export function Title(p: Props) {
     setLogo(0);
     setCaption(undefined);
     setFilmKey((k) => k + 1);
-    music('tavern', { intro: true, restart: true });
+    seek(0);
+  };
+
+  /** Puts the film (and its music, so they stay together) at a time in seconds. */
+  const seek = (T: number) => {
+    music('tavern', { intro: true, restart: true, from: T });
     // the film runs on the music's clock (its notes start a little after the call)
-    t0.current = performance.now() + 120;
-    later(FILM_LOGO, () => setLogo(1));
-    for (let k = 0; k < 12; k++) later(FILM_LOGO + 0.2 + k * (LOGO_SEW / 12), () => sfx.stitches(4, 0.07));
-    later(FILM_LOGO + LOGO_SEW + 0.3, () => (sfx.whoosh(), setLogo(2)));
-    // Diddy sneezes as they wave
-    later(WALK_START + WAVE_AT + 1.25, () => sfx.sneeze());
-    // a door, and steps on the floorboards
-    later(WALK_START + 0.3, () => sfx.secret('door'));
+    t0.current = performance.now() + 120 - T * 1000;
+    lastT.current = T - 0.01;
+  };
+
+  /** The film's own little sounds and the title, on its clock: a jump ahead skips the sounds it passed. */
+  const onFilmTime = (T: number) => {
+    const from = lastT.current;
+    lastT.current = T;
+    for (const c of FILM_CUES) if (c.at > from && c.at <= T && T - c.at < 0.4) c.play();
+    const l = T >= FILM_LOGO + LOGO_SEW + 0.3 ? 2 : T >= FILM_LOGO ? 1 : 0;
+    setLogo((v) => (v === l ? v : l));
   };
 
   const toMenu = () => {
@@ -306,9 +324,13 @@ export function Title(p: Props) {
     p.onOpeningSeen();
   };
 
+  /** Passer: on to the next part of the film; from the last one, the menu. */
   const skip = () => {
     sfx.whoosh();
-    toMenu();
+    const T = (performance.now() - t0.current) / 1000;
+    const next = SHOTS.find((x) => x.from > T + 0.3);
+    if (!next) toMenu();
+    else seek(next.from);
   };
 
   const openBook = () => {
@@ -397,6 +419,7 @@ export function Title(p: Props) {
       )}
 
       <div class="title-corner left">
+        {phase !== 'tap' && <SoundToggle />}
         {menu && (
           <button type="button" class="round-btn" aria-label="Options" onClick={() => (sfx.tap(), setOptions(true))}>
             <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
@@ -434,7 +457,9 @@ export function Title(p: Props) {
       </header>
 
       <div class="title-stage">
-        {phase === 'opening' && <IntroFilm key={filmKey} clock={() => (performance.now() - t0.current) / 1000} onEnd={toMenu} onCaption={setCaption} />}
+        {phase === 'opening' && (
+          <IntroFilm key={filmKey} clock={() => (performance.now() - t0.current) / 1000} onEnd={toMenu} onCaption={setCaption} onTime={onFilmTime} />
+        )}
         {menu && <LivingView scene={TAVERNE} fit={wide ? 'cover' : 'focus'} overlay={menuHeroes} hits={HERO_HITS} onTouch={onTouch} start={30} />}
       </div>
 

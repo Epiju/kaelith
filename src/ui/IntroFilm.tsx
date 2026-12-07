@@ -88,7 +88,18 @@ function drawShot(ctx: CanvasRenderingContext2D, shot: Shot, T: number, cw: numb
 }
 
 /** The film itself: a canvas that fills its box. `clock` gives the film's time in seconds. */
-export function IntroFilm({ clock, onEnd, onCaption }: { clock: () => number; onEnd: () => void; onCaption: (line?: string) => void }) {
+export function IntroFilm({
+  clock,
+  onEnd,
+  onCaption,
+  onTime,
+}: {
+  clock: () => number;
+  onEnd: () => void;
+  onCaption: (line?: string) => void;
+  /** called on every frame with the film's time */
+  onTime?: (T: number) => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const cvs = useRef<HTMLCanvasElement>(null);
   const ended = useRef(false);
@@ -112,6 +123,7 @@ export function IntroFilm({ clock, onEnd, onCaption }: { clock: () => number; on
     const paint = (now: number) => {
       raf = requestAnimationFrame(paint);
       const T = clock();
+      onTime?.(T);
       if (T >= FILM_END && !ended.current) {
         ended.current = true;
         onEnd();

@@ -207,6 +207,9 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   sprite(SHIP_ROWS, 'ship', SHIP.x, SHIP.y + bob);
   glow(SHIP.x + 4, SHIP.y + 2, since('ship') < 2 ? 10 : 6, '#fff3c8', since('ship') < 2 ? 0.55 : 0.2 + (phase(t, 2.7) < 0.5 ? 0.05 : 0));
 
+  // depth: the warm haze of the sunset over the sea and the far headland
+  b.haze(14, 0, W - 14, 74, '#e39a7b', 0.28, 26);
+
   // ---- petals drift from the tree; touched, a shower ----
   const shower = since('tree') < 4;
   for (let k = 0; k < (shower ? 22 : 7); k++) {
@@ -218,6 +221,7 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   }
 
   // ---- the two of them on the edge; she leans her head on his shoulder now and then ----
+  b.vignette(86, 74, 34, 112, 0.36, W, H);
   const L = phase(t, 24, 3);
   const leaning = (L > 0.5 && L < 0.8) || since('ashael') < 5 || since('jorren') < 5;
   const breath = phase(t, 5.1) < 0.1 ? 1 : 0;
@@ -240,6 +244,7 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
 
   // ---- Diddy, in the flowers, looking at us as always ----
   const pet = since('diddy');
+  b.shadow(108, 88, 14, 0.28);
   drawActor(ctx, 'did', pet < 2 ? 'sneeze' : 'idle', pet < 2 ? pet + 0.5 : t, 108, 88, s);
 }
 

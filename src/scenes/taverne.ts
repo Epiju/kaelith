@@ -25,10 +25,11 @@ const BADGER = { x: 136, y: 46 };
 const HAT = { x: 108, y: 18 };
 const MIC = { x: 124, y: 49 };
 /** where the three of them stand in front of the fire */
+// on the rug: Jorren half a step back by the fire, Ashaël beside him, Diddy in front
 export const SPOTS: Record<Who, { x: number; floor: number }> = {
   ash: { x: 62, floor: 87 },
-  jor: { x: 81, floor: 87 },
-  did: { x: 99, floor: 88 },
+  jor: { x: 81, floor: 85 },
+  did: { x: 99, floor: 89 },
 };
 
 const BADGER_ROWS = ['..KK..KK..', '.KxKKKKxK.', 'KxxKxxKxxK', 'KKKxxxxKKK', '.ZZZZZZZZZ', 'ZZZZZZZZZZ'];
@@ -259,6 +260,9 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps }: Sce
     }
   }
 
+  // depth: the room's corners sink into the dark, the light gathers by the fire
+  b.vignette(80, 70, 34, 112, 0.42, W, H);
+
   // a warm lantern hanging from the beam
   dots(Array.from({ length: 6 }, (_, i) => [120 + 10, i] as Pt), 'K');
   sprite(['.KKK.', 'lllll', 'lyyyl', 'lllll', '.KKK.'], 'lamp', 128, 6);
@@ -288,5 +292,11 @@ export const TAVERNE: LivingScene = {
 
 /** The heroes in the tavern: where each stands and what each is doing (the film and the menu decide). */
 export function heroes(ctx: CanvasRenderingContext2D, s: number, cast: { who: Who; x: number; anim: AnimName; t: number; left?: boolean }[]) {
-  for (const c of cast) drawActor(ctx, c.who, c.anim, c.t, c.x, SPOTS[c.who].floor, s, c.left);
+  const b = brushes(ctx, s, 0, []);
+  // the one furthest back is drawn first, so the nearer ones stand in front
+  const order = [...cast].sort((a, z) => SPOTS[a.who].floor - SPOTS[z.who].floor);
+  for (const c of order) {
+    b.shadow(Math.round(c.x), SPOTS[c.who].floor, c.who === 'did' ? 14 : 16, 0.34);
+    drawActor(ctx, c.who, c.anim, c.t, c.x, SPOTS[c.who].floor, s, c.left);
+  }
 }

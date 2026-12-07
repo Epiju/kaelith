@@ -314,6 +314,10 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
     }
   });
 
+  // depth: the evening air over the town and the bay, beyond the glass
+  b.haze(WIN.x0, WIN.y0, WIN.x1 - WIN.x0 + 1, 64, '#2e3260', 0.38);
+  b.vignette(76, 72, 30, 104, 0.38, W, H);
+
   // ---- the two of them, from behind; now and then she leans her head on his shoulder ----
   const L = phase(t, 26, 6);
   const leaning = L > 0.35 && L < 0.8;

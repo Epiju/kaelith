@@ -957,13 +957,15 @@ button:focus-visible {
 }
 .missive p {
   margin: 0 0 10px;
-  font: 500 17px/1.5 'Shantell Sans', 'Comic Sans MS', cursive;
+  /* Kalam: a pen held by hand, slanted, and still easy to read on a phone */
+  font: 400 18.5px/1.5 'Kalam', 'Shantell Sans', 'Comic Sans MS', cursive;
   animation: rise 0.9s ease-out both;
 }
 .missive .missive-sign {
   margin: 14px 0 0;
   text-align: right;
-  font-size: 20px;
+  font-size: 22px;
+  font-weight: 700;
   color: #0b5d63;
 }
 .prologue,

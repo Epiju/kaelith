@@ -285,13 +285,14 @@ function play(c: AudioContext, out: AudioNode, ev: Ev, t: number) {
   }
 }
 
-/** Plays a track: its intro once (if asked), then its loop forever. Notes are scheduled a little ahead. */
-function start(c: AudioContext, out: AudioNode, tr: Track, withIntro: boolean, volume: number) {
+/** Plays a track: its intro once (if asked), then its loop forever. Notes are scheduled a little ahead.
+ * `from` starts it that many seconds in (the notes before are skipped), to follow a film that jumps ahead. */
+function start(c: AudioContext, out: AudioNode, tr: Track, withIntro: boolean, volume: number, from = 0) {
   const bus = c.createGain();
   bus.gain.setValueAtTime(0.0001, c.currentTime);
   bus.gain.linearRampToValueAtTime(volume, c.currentTime + 0.25);
   bus.connect(out);
-  const t0 = c.currentTime + 0.12;
+  const t0 = c.currentTime + 0.12 - from;
   let inIntro = withIntro && tr.intro.length > 0;
   const loopFrom = inIntro ? tr.introBeats : 0;
   let i = 0;
@@ -325,7 +326,7 @@ function start(c: AudioContext, out: AudioNode, tr: Track, withIntro: boolean, v
   };
 }
 
-let want: { id: TrackId | null; volume: number; intro: boolean; restart?: boolean } = { id: null, volume: 1, intro: false };
+let want: { id: TrackId | null; volume: number; intro: boolean; restart?: boolean; from?: number } = { id: null, volume: 1, intro: false };
 let current: { id: TrackId; bus: GainNode; stop: () => void } | null = null;
 
 function apply() {
@@ -341,8 +342,8 @@ function apply() {
   }
   current?.stop();
   const tr = TRACKS[want.id];
-  current = { id: want.id, ...start(a.c, a.out, tr, want.intro, want.volume) };
-  want = { ...want, intro: false, restart: false };
+  current = { id: want.id, ...start(a.c, a.out, tr, want.intro, want.volume, want.from) };
+  want = { ...want, intro: false, restart: false, from: 0 };
 }
 
 onUnlock(apply);
@@ -352,8 +353,8 @@ onSoundChange(apply);
  * Ask for a piece (or silence). The same piece keeps playing across screens, only its volume changes,
  * unless `restart` asks for it from the top (the opening is timed on it).
  */
-export function music(id: TrackId | null, opts: { volume?: number; intro?: boolean; restart?: boolean } = {}) {
-  want = { id, volume: opts.volume ?? 1, intro: opts.intro ?? false, restart: opts.restart };
+export function music(id: TrackId | null, opts: { volume?: number; intro?: boolean; restart?: boolean; from?: number } = {}) {
+  want = { id, volume: opts.volume ?? 1, intro: opts.intro ?? false, restart: opts.restart, from: opts.from };
   apply();
 }
 

@@ -18,8 +18,9 @@ const SHORE = 58; // where the city meets the water
 const RAIL = 76; // the terrace railing
 const TOWER = 122;
 const N_LANTERNS = 8;
+// she stands nearer to us, he half a step back, by the railing
 const ASH = { x: 34, floor: 89 };
-const JOR = { x: 57, floor: 89 };
+const JOR = { x: 57, floor: 86 };
 const DID = { x: 96, floor: RAIL + 1 };
 const CAT = { x: 140, y: RAIL - 4 };
 
@@ -185,6 +186,9 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
     dots([[x + 3, SHORE + 15 + rock], [x + 7, SHORE + 16 + rock]], 'l', 0.35);
   }
 
+  // depth: the night air over the city and the mountains; the terrace and its lanterns stay close and sharp
+  b.haze(0, 0, W, SHORE + 12, '#2e3260', 0.4);
+
   // ---- the lanterns over the terrace: one lit for each word found, its reflection in the water ----
   const string: Pt[] = [];
   for (let x = 0; x < W; x += 2) {
@@ -210,6 +214,9 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   if (sky < 9) glow(71 + Math.sin(sky * 0.8) * 3 + sky * 2, 31 - sky * 4, 5, '#ffcf7a', 0.4);
 
   // ---- the two of them at the railing, their pearl teas ----
+  b.vignette(60, 70, 30, 110, 0.4, W, H);
+  b.shadow(JOR.x, JOR.floor, 14);
+  b.shadow(ASH.x, ASH.floor, 16);
   const ashW = since('ashael') < 2.2;
   const jorW = since('jorren') < 2.2;
   drawActor(ctx, 'ash', ashW ? 'wave' : 'idle', ashW ? since('ashael') : t, ASH.x, ASH.floor, s);

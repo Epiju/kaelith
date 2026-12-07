@@ -47,19 +47,20 @@ export type Pt = [number, number];
 /** The brushes a scene paints its moving stitches with. */
 export function brushes(ctx: CanvasRenderingContext2D, s: number, t: number, taps: Tap[]) {
   const T = ALL_THREADS;
+  /** single stitches, copied from a cached image of one stitch per thread: far cheaper than drawing threads */
+  const dots = (pts: Pt[], c: string, alpha = 1) => {
+    if (!pts.length) return;
+    const img = stitched([c], s, T, `dot:${c}`);
+    ctx.globalAlpha = alpha;
+    for (const [x, y] of pts) ctx.drawImage(img, Math.round(x) * s, Math.round(y) * s, s, s);
+    ctx.globalAlpha = 1;
+  };
   return {
     /** the static chart */
     chart(rows: Rows, key: string) {
       ctx.drawImage(stitched(rows, s, T, key), 0, 0, rows[0]!.length * s, rows.length * s);
     },
-    /** single stitches, copied from a cached image of one stitch per thread: far cheaper than drawing threads */
-    dots(pts: Pt[], c: string, alpha = 1) {
-      if (!pts.length) return;
-      const img = stitched([c], s, T, `dot:${c}`);
-      ctx.globalAlpha = alpha;
-      for (const [x, y] of pts) ctx.drawImage(img, Math.round(x) * s, Math.round(y) * s, s, s);
-      ctx.globalAlpha = 1;
-    },
+    dots,
     /** a sprite, top-left at (x, y) in stitches */
     sprite(rows: Rows, key: string, x: number, y: number, alpha = 1) {
       const img = stitched(rows, s, T, key);
@@ -84,6 +85,41 @@ export function brushes(ctx: CanvasRenderingContext2D, s: number, t: number, tap
       ctx.fillRect((x - rad) * s, (y - rad) * s, rad * 2 * s, rad * 2 * s);
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
+    },
+    /**
+     * Depth: the air between us and the far things. A veil of the scene's ambient colour over a region,
+     * strongest at its top (the far distance) and gone at its bottom (where the heroes stand).
+     */
+    haze(x: number, y: number, w: number, h: number, colour: string, alpha: number, feather = 0) {
+      const gr = ctx.createLinearGradient(0, y * s, 0, (y + h) * s);
+      gr.addColorStop(0, colour);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gr;
+      // the left edge fades in over `feather` stitches, so the veil has no seam
+      for (let i = 0; i < feather; i++) {
+        ctx.globalAlpha = (alpha * (i + 0.5)) / feather;
+        ctx.fillRect((x + i) * s, y * s, s, h * s);
+      }
+      ctx.globalAlpha = alpha;
+      ctx.fillRect((x + feather) * s, y * s, (w - feather) * s, h * s);
+      ctx.globalAlpha = 1;
+    },
+    /** The light gathers where the heroes are; the edges of the scene sink into shadow. */
+    vignette(cx: number, cy: number, r0: number, r1: number, alpha: number, W: number, H: number) {
+      const gr = ctx.createRadialGradient(cx * s, cy * s, r0 * s, cx * s, cy * s, r1 * s);
+      gr.addColorStop(0, 'rgba(13,15,28,0)');
+      gr.addColorStop(1, `rgba(13,15,28,${alpha})`);
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, W * s, H * s);
+    },
+    /** A little shadow stitched under someone's feet, so they stand on the ground and not in front of it. */
+    shadow(x: number, floor: number, w: number, alpha = 0.32) {
+      const pts: Pt[] = [];
+      const half = Math.round(w / 2);
+      for (let i = -half + 2; i <= half - 2; i++) pts.push([x + i, floor - 1]);
+      for (let i = -half; i <= half; i++) pts.push([x + i, floor]);
+      for (let i = -half + 3; i <= half - 3; i++) pts.push([x + i, floor + 1]);
+      dots(pts, '0', alpha);
     },
     /** a veil of colour over a band of the scene (mist, dusk), as a plain fill */
     veil(x: number, y: number, w: number, h: number, colour: string, alpha: number) {

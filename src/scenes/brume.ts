@@ -18,9 +18,10 @@ export const H = 90;
 const HORIZON = 46;
 const STREET = 74; // where the street meets the houses
 const WALL = { x: 50, y: 33, w: 22, h: 26 };
-const JOR = { x: 80, floor: 81 };
-const ASH = { x: 120, floor: 84 };
-const DID = { x: 141, floor: 85 };
+// Jorren by the wall, a little further off; Ashaël and Diddy across the street, nearer to us
+const JOR = { x: 80, floor: 80 };
+const ASH = { x: 120, floor: 86 };
+const DID = { x: 141, floor: 88 };
 const LANTERNS = [94, 154];
 
 /** a parchment pinned on the wall, or flying */
@@ -199,6 +200,9 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
     sprite(up ? KITE_UP : KITE_DOWN, up ? 'kite-u' : 'kite-d', kx, ky);
   }
 
+  // depth: the air of the opal year between us and the far shore
+  b.haze(62, 0, W - 62, 70, '#4a3f6b', 0.42, 16);
+
   // the weathercock turns with the wind
   const vane = since('vane') < 2 ? Math.floor(t * 8) % 4 : Math.floor(t / 4) % 2;
   dots(vane % 2 ? [[28, 1], [29, 1], [30, 1], [31, 1], [32, 1]] : [[30, 0], [30, 1], [31, 1], [29, 1]], 'K');
@@ -234,6 +238,10 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   }
 
   // ---- the two of them, not yet together ----
+  b.vignette(104, 66, 34, 112, 0.42, W, H);
+  b.shadow(JOR.x, JOR.floor, 14);
+  b.shadow(ASH.x, ASH.floor, 16);
+  b.shadow(DID.x, DID.floor, 14);
   const jorWave = since('jorren') < 2.2;
   drawActor(ctx, 'jor', jorWave ? 'wave' : 'idle', jorWave ? since('jorren') : t, JOR.x, JOR.floor, s);
   const ashWave = since('ashael') < 2.2;
