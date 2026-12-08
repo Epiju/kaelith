@@ -197,6 +197,8 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   // the scene reacts: the heroes cheer at each word; Diddy dozes off when nobody has played for a while
   const [pulse, setPulse] = useState<{ id: string; n: number }>();
   const [nap, setNap] = useState(false);
+  // two minutes without a touch: the phone has been put down, the screen may go to sleep as usual
+  const [drowsy, setDrowsy] = useState(false);
   // on screens too short to keep the scene above the grid, it comes up as a postcard for each word found
   const [postcard, setPostcard] = useState(0);
   useEffect(() => {
@@ -204,8 +206,13 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     const poke = () => {
       last = Date.now();
       setNap(false);
+      setDrowsy(false);
     };
-    const id = window.setInterval(() => Date.now() - last > 40000 && setNap(true), 4000);
+    const id = window.setInterval(() => {
+      const idle = Date.now() - last;
+      if (idle > 40000) setNap(true);
+      if (idle > 120000) setDrowsy(true);
+    }, 4000);
     window.addEventListener('pointerdown', poke);
     window.addEventListener('keydown', poke);
     return () => {
@@ -319,8 +326,9 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     later(2.9, () => setNudge((v) => (v?.n === n ? null : v)));
   }, [st.wrong]);
 
-  // the screen stays awake while she thinks
+  // the screen stays awake while she thinks (not once the phone has been put down: the battery matters on a trip)
   useEffect(() => {
+    if (drowsy) return;
     let lock: WakeLockSentinel | null = null;
     let alive = true;
     const ask = () => {
@@ -340,7 +348,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       document.removeEventListener('visibilitychange', ask);
       lock?.release().catch(() => {});
     };
-  }, []);
+  }, [drowsy]);
 
   // the letter just typed is stamped into its cell
   const prevEntries = useRef(st.entries);

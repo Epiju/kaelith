@@ -239,10 +239,11 @@ export function App() {
         />
       );
     }
-    const started = Object.values(save.islands).some((x) => x.entries.some(Boolean));
+    const started = Object.values(save.islands).some((x) => !!x.doneAt || x.entries.some(Boolean));
     return (
       <Title
         started={started}
+        code={travelCode(save, ISLANDS)}
         openingSeen={seen('opening')}
         badges={Object.keys(save.badges ?? {}).length}
         badgeTotal={BADGES.length}

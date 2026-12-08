@@ -106,11 +106,13 @@ The three heroes in the tavern can be tapped (they wave and talk in their own ba
 
 ## Playing on her iPhone
 
-- **Home screen.** On an iPhone in Safari, before the voyage starts, a chip on the menu explains how to put the book on the home screen (it then opens full screen). The same help is in Options. Do it before playing: Safari and the home-screen icon do not share their progress.
+- **Home screen.** On an iPhone, Safari and a home-screen icon keep separate progress. So on the very first open in Safari, before the film, the book asks to be put on the home screen (it then opens full screen), with « Lire ici, dans Safari » to skip. Once a voyage has begun in Safari, the same help (in Options) warns that the icon starts from zero and shows the travel code to carry over; an icon opened empty offers « Commencé dans Safari ? » to type it.
+- **The link.** Sent in a message, the address shows a card: the stitched title and the tavern (`public/og-card.jpg`, tags added at build time). If the book moves to another address, build with `SITE_URL` set to it.
+- **Battery.** The screen stays awake while a grid is open, until two minutes pass without a touch: then the phone may go to sleep as usual.
 - **Keyboard.** Keys type on touch-down, sink when pressed, and each letter of a word plays the next note of a little scale. Every key wraps a hidden switch: on recent iPhones, tapping a switch gives a small haptic tick, the only one a web page can get. This depends on the iOS version and may do nothing.
 - **Clues.** Swipe the clue bar left or right to go to the next or previous clue; a tap still changes direction. Typing skips letters already found, and arrows skip finished words.
 - **Gentle mistakes.** A wrong word shakes and Diddy says so kindly, with no penalty. Only hints cost stars.
-- **Screen.** The screen stays awake while a grid is open. Held sideways, the grid takes the left and the keyboard the right.
+- **Screen.** Held sideways, the grid takes the left and the keyboard the right.
 - **Comfort** (Options): *Grand texte* for bigger clues, *Mode tout doux* to fray a wrong letter as soon as it is typed, and *Vibrations* for the haptic ticks.
 - **Offline and updates.** After the first visit the whole book is kept on the phone. A new version, once published, is put in place quietly the next time the map opens.
 - **Sharing.** The album and the last page have a "Partager mes étoiles" button: a short text with the stars of each island and the badges, sent with the phone's share sheet (or copied).

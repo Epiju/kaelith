@@ -84,12 +84,9 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
 
 /** On an iPhone, in Safari: the book can live on the home screen, full screen like an app. */
 const A2HS_KEY = 'kaelith:a2hs';
-const canInstall = () => {
-  if (typeof navigator === 'undefined') return false;
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone || matchMedia('(display-mode: standalone)').matches;
-  return ios && !standalone;
-};
+const isIOS = () => typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+const isStandalone = () => typeof navigator !== 'undefined' && (!!(navigator as Navigator & { standalone?: boolean }).standalone || matchMedia('(display-mode: standalone)').matches);
+const canInstall = () => isIOS() && !isStandalone();
 const installDismissed = () => {
   try {
     return localStorage.getItem(A2HS_KEY) === '1';
@@ -110,11 +107,17 @@ const AddIcon = () => (
   </svg>
 );
 
-function InstallSheet({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+/**
+ * How to put the book on the home screen. On an iPhone the icon keeps its own progress, apart from Safari's:
+ * so it is asked first, before the film, and once a voyage has begun in Safari, its travel code goes along.
+ * `first`: the very first open, with the choice to read in Safari anyway (`onHere`).
+ */
+function InstallSheet({ onClose, onDone, first, started, code, onHere }: { onClose: () => void; onDone: () => void; first?: boolean; started?: boolean; code?: string | null; onHere?: () => void }) {
   return (
     <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div class="sheet install-sheet" role="dialog" aria-modal="true" aria-labelledby="install-title">
-        <h2 id="install-title">Le livre sur ton écran d’accueil</h2>
+        <h2 id="install-title">{first ? 'D’abord, le livre sur ton écran d’accueil' : 'Le livre sur ton écran d’accueil'}</h2>
+        {first && <p class="install-lead">Il s’ouvrira en plein écran, comme une vraie appli, et ton voyage y sera bien gardé.</p>}
         <ol class="install-steps">
           <li>
             Dans Safari, touche <b>Partager</b> <ShareIcon /> (parfois rangé sous <b>•••</b>).
@@ -124,18 +127,36 @@ function InstallSheet({ onClose, onDone }: { onClose: () => void; onDone: () => 
           </li>
           <li>Ouvre le livre depuis sa nouvelle icône : plein écran, comme une vraie appli.</li>
         </ol>
-        <p class="quiet">À faire avant de commencer : l’icône et Safari ne partagent pas la progression.</p>
+        {started ? (
+          <p class="install-warn">
+            Attention : l’icône repart de zéro, elle ne voit pas ce que tu as fait dans Safari.
+            {code ? (
+              <>
+                {' '}Note ton code de voyage, <b>{code}</b>, et entre-le dans les options de l’icône.
+              </>
+            ) : (
+              ' L’île en cours y serait à refaire.'
+            )}
+          </p>
+        ) : (
+          <p class="quiet">L’icône et Safari ne partagent pas la progression : mieux vaut le faire avant de commencer.</p>
+        )}
         <button type="button" class="btn" onClick={onDone}>
           Compris
         </button>
+        {first && onHere && (
+          <button type="button" class="btn ghost" onClick={onHere}>
+            Lire ici, dans Safari
+          </button>
+        )}
       </div>
     </div>
   );
 }
 
 /** Typing a travel code from another phone or computer: the voyage comes back where it was. */
-function CodeForm({ onCode }: { onCode: (text: string) => number | null }) {
-  const [open, setOpen] = useState(false);
+function CodeForm({ onCode, startOpen = false }: { onCode: (text: string) => number | null; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   const [text, setText] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   if (!open)
@@ -178,6 +199,7 @@ function Options({
   onReset,
   onInstall,
   onCode,
+  codeOpen = false,
 }: {
   onClose: () => void;
   onReplay: () => void;
@@ -185,6 +207,8 @@ function Options({
   onReset: () => void;
   onInstall?: () => void;
   onCode: (text: string) => number | null;
+  /** opened to type a travel code straight away */
+  codeOpen?: boolean;
 }) {
   const [prefs, setP] = useState<Prefs>(getPrefs());
   const [confirm, setConfirm] = useState(false);
@@ -212,7 +236,7 @@ function Options({
             Mettre le livre sur l’écran d’accueil
           </button>
         )}
-        <CodeForm onCode={onCode} />
+        <CodeForm onCode={onCode} startOpen={codeOpen} />
         {confirm ? (
           <div class="sheet-confirm">
             <p>Les îles et l’histoire repartent de zéro. Tes souvenirs restent.</p>
@@ -240,6 +264,8 @@ function Options({
 
 interface Props {
   started: boolean;
+  /** the travel code of the voyage so far (null before the first island is finished) */
+  code?: string | null;
   openingSeen: boolean;
   badges: number;
   badgeTotal: number;
@@ -272,6 +298,12 @@ export function Title(p: Props) {
   const [install, setInstall] = useState(false);
   const [installable] = useState(canInstall);
   const [chip, setChip] = useState(() => installable && !installDismissed());
+  // the first open in Safari: the home screen is offered before the film (once per visit)
+  const [firstAsk, setFirstAsk] = useState(false);
+  const asked = useRef(false);
+  // the book opened from its icon with nothing in it: perhaps the voyage began in Safari
+  const [fromSafari] = useState(() => isIOS() && isStandalone() && !p.started);
+  const [codeOpen, setCodeOpen] = useState(false);
   const wide = useMedia(WIDE);
   const desk = useMedia(DESK);
   const closeInstall = (forever: boolean) => {
@@ -344,6 +376,12 @@ export function Title(p: Props) {
   };
 
   const openBook = () => {
+    if (installable && !p.started && !p.openingSeen && !installDismissed() && !asked.current) {
+      asked.current = true;
+      setFirstAsk(true);
+      setInstall(true);
+      return;
+    }
     if (p.openingSeen || reducedMotion()) {
       setPhase('menu');
       setLogo(2);
@@ -442,6 +480,11 @@ export function Title(p: Props) {
         )}
       </div>
       <div class="title-corner right">
+        {menu && fromSafari && !p.started && (
+          <button type="button" class="install-chip" onClick={() => (sfx.tap(), setCodeOpen(true), setOptions(true))}>
+            Commencé dans Safari ?
+          </button>
+        )}
         {menu && chip && !p.started && !desk && (
           <button type="button" class="install-chip" onClick={() => (sfx.tap(), setInstall(true))}>
             <AddIcon />
@@ -521,7 +564,8 @@ export function Title(p: Props) {
 
       {options && (
         <Options
-          onClose={() => setOptions(false)}
+          onClose={() => (setOptions(false), setCodeOpen(false))}
+          codeOpen={codeOpen}
           onReplay={() => (setOptions(false), playOpening())}
           onLetter={() => (setOptions(false), p.onLetter())}
           onReset={p.onReset}
@@ -529,7 +573,22 @@ export function Title(p: Props) {
           onCode={p.onCode}
         />
       )}
-      {install && <InstallSheet onClose={() => closeInstall(false)} onDone={() => (sfx.tap(), closeInstall(true))} />}
+      {install && (
+        <InstallSheet
+          first={firstAsk}
+          started={p.started}
+          code={p.code}
+          onClose={() => closeInstall(false)}
+          // (on the first open, "Compris" leaves the book closed: she goes and adds it, and opens it from its icon)
+          onDone={() => (sfx.tap(), firstAsk ? (setInstall(false), setFirstAsk(false)) : closeInstall(true))}
+          onHere={() => {
+            sfx.tap();
+            setFirstAsk(false);
+            closeInstall(true);
+            openBook();
+          }}
+        />
+      )}
     </main>
   );
 }
