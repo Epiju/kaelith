@@ -11,9 +11,27 @@ import { ShareButton } from './ShareButton.tsx';
 import { EmbroideryBack } from './EmbroideryBack.tsx';
 
 /**
- * Chapter 11: her story told again, page by page, in cross-stitch. The last page is new:
- * the twenty-fifth day of the twelve moons, and a letter from Julien to Alice.
+ * Chapter 11: the page Jorren writes, one short page at a time under its scene, turned by a tap (never on its own),
+ * the words she found stitched in gold. Then a letter from Julien to Alice.
  */
+
+/** A page's text, its [[found words]] in gold thread. */
+function Written({ text }: { text: string }) {
+  const parts = text.split(/\[\[(.+?)\]\]/);
+  return (
+    <>
+      {parts.map((p, k) =>
+        k % 2 ? (
+          <b key={k} class="found-word">
+            {p}
+          </b>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  );
+}
 /** A one-off shower of stitched hearts when the letter appears. */
 function HeartRain() {
   const hearts = useMemo(
@@ -71,13 +89,14 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
     else sfx.page();
   }, [i]);
 
-  useEffect(() => {
-    if (atLetter) return;
-    const t = setTimeout(() => setI((n) => n + 1), (page.hold ?? 7) * 1000);
-    return () => clearTimeout(t);
-  }, [i]);
-
-  const next = () => setI((n) => Math.min(n + 1, FINALE.length));
+  // a page turns only when she asks; a double tap does not skip one
+  const turned = useRef(0);
+  const turn = (d: 1 | -1) => {
+    if (Date.now() - turned.current < 400) return;
+    turned.current = Date.now();
+    setI((n) => Math.max(0, Math.min(n + d, FINALE.length)));
+  };
+  const next = () => turn(1);
 
   return (
     <main class="screen finale story-page">
@@ -117,11 +136,20 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
         ) : (
           <button type="button" class="page" key={i} onClick={next} aria-label="Page suivante">
             <Scene id={page.scene} progress={page.progress} />
-            <p class="page-text">{page.text}</p>
+            <p class="page-text">
+              <Written text={page.text} />
+            </p>
           </button>
         )}
 
         <nav class="finale-nav" aria-label="Lecture">
+          {i > 0 && !atLetter && (
+            <button type="button" class="icon-btn page-back" aria-label="Page précédente" onClick={() => turn(-1)}>
+              <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+                <path d="M14 4l-7 7 7 7" />
+              </svg>
+            </button>
+          )}
           <span class="leave-wrap">
             <button type="button" class={`btn ghost leave dodge-${dodge}`} onClick={leave}>
               Archipel

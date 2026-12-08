@@ -39,7 +39,7 @@ export function fitSaves(save: Save, islands: { id: string; puzzle: Puzzle }[]):
     if (saved.doneAt) {
       // finished: shown complete on the new grid; as many letters marked as revealed, so the stars stay
       const lettered = pz.cells.flatMap((c, k) => (c ? [k] : []));
-      fitted[id] = { entries: pz.cells.map((c) => c?.solution ?? ''), revealed: lettered.slice(0, saved.revealed.length), doneAt: saved.doneAt, grid: gridSig(pz) };
+      fitted[id] = { entries: pz.cells.map((c) => c?.solution ?? ''), revealed: lettered.slice(0, saved.revealed.length), doneAt: saved.doneAt, grid: gridSig(pz), ...(saved.best ? { best: saved.best } : {}) };
     } else {
       fitted[id] = { entries: [], revealed: [], grid: gridSig(pz) };
     }

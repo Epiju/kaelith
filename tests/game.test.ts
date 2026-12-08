@@ -165,3 +165,39 @@ describe('saves made on an older version of a grid', () => {
     for (const s of sigs) expect(s.length).toBeLessThan(10);
   });
 });
+
+describe('chapter 11', () => {
+  it('stitches in gold only words she found in the grids', async () => {
+    const { FINALE } = await import('../src/story/text.ts');
+    const data = (await import('../src/data/puzzles.json')).default as { islands: { puzzle: { words: { display: string }[] } }[] };
+    const { decode } = await import('../src/engine/codec.ts');
+    const { normalizeAnswer } = await import('../src/engine/normalize.ts');
+    const answers = new Set(data.islands.flatMap((i) => i.puzzle.words.map((w) => normalizeAnswer(decode(w.display)))));
+    const marked = FINALE.flatMap((p) => [...p.text.matchAll(/\[\[(.+?)\]\]/g)].map((m) => normalizeAnswer(m[1]!)));
+    expect(marked.length).toBeGreaterThan(20);
+    for (const w of marked) expect(answers.has(w) || answers.has(w.replace(/[SX]$/, ''))).toBe(true);
+  });
+});
+
+describe('a grid started over', () => {
+  it('leaves the island finished, with its best stars', async () => {
+    const { withIsland } = await import('../src/engine/progress.ts');
+    const st = (revealed: number[], entries: string[] = ['A']) => ({ entries, revealed, cursor: 0, dir: 'across' as const, solved: [], wrong: null });
+    let save: Save = { islands: {} };
+    save = withIsland(save, 'brume', st([1]), true); // finished with one letter given: two stars
+    expect(islandStars(save, 'brume')).toBe(2);
+    save = withIsland(save, 'brume', st([], ['']), false); // started over: empty, not finished this round
+    expect(save.islands.brume!.doneAt).toBeTruthy();
+    expect(islandStars(save, 'brume')).toBe(2);
+    save = withIsland(save, 'brume', st([]), true); // finished again, no help: three
+    expect(islandStars(save, 'brume')).toBe(3);
+    save = withIsland(save, 'brume', st([1, 2, 3]), true); // a worse round never takes stars away
+    expect(islandStars(save, 'brume')).toBe(3);
+  });
+  it('keeps the stars of an island finished before stars were remembered', async () => {
+    const { withIsland } = await import('../src/engine/progress.ts');
+    let save: Save = { islands: { tapis: { entries: ['A'], revealed: [1, 2, 3], doneAt: 'x' } } };
+    save = withIsland(save, 'tapis', { entries: [''], revealed: [], cursor: 0, dir: 'across', solved: [], wrong: null }, false);
+    expect(islandStars(save, 'tapis')).toBe(1);
+  });
+});

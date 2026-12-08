@@ -8,7 +8,7 @@ import { Scene } from '../story/scenes.tsx';
 import { CHAPTER_CARDS, OUTROS, SPELLS } from '../story/text.ts';
 
 /** Where we are in her story, shown when an island is opened. */
-export function ChapterCard({ island, onClose }: { island: Island; onClose: () => void }) {
+export function ChapterCard({ island, onClose, onRestart }: { island: Island; onClose: () => void; onRestart?: () => void }) {
   const card = CHAPTER_CARDS[island.id];
   useEffect(() => sfx.page(), []);
   return (
@@ -28,6 +28,11 @@ export function ChapterCard({ island, onClose }: { island: Island; onClose: () =
           <button type="button" class="btn big" onClick={onClose}>
             {card.action}
           </button>
+          {onRestart && (
+            <button type="button" class="btn ghost small-btn" onClick={onRestart}>
+              Recommencer la grille
+            </button>
+          )}
         </div>
       </div>
     </div>

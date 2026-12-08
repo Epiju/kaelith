@@ -7,95 +7,95 @@
   {
    "id": "brume",
    "name": "Les Parchemins d’Oriandre",
-   "progressLabel": "La brume se lève",
+   "progressLabel": "Le ciel s’éclaircit",
    "puzzle": {
     "id": "brume",
-    "width": 9,
-    "height": 11,
+    "width": 11,
+    "height": 9,
     "placements": [
      {
       "id": "brume-1",
       "answer": "NC4nOS1oITwg",
-      "row": 4,
-      "col": 0,
-      "dir": "across"
+      "row": 0,
+      "col": 4,
+      "dir": "down"
      },
      {
       "id": "brume-8",
       "answer": "Jz08KTFsIA==",
-      "row": 4,
-      "col": 3,
-      "dir": "down"
+      "row": 3,
+      "col": 4,
+      "dir": "across"
      },
      {
       "id": "brume-12",
       "answer": "NioyOzdp",
       "row": 1,
       "col": 1,
-      "dir": "down"
-     },
-     {
-      "id": "brume-7",
-      "answer": "Ny4zKCRj",
-      "row": 7,
-      "col": 3,
       "dir": "across"
      },
      {
       "id": "brume-4",
       "answer": "KCojOyxj",
-      "row": 2,
-      "col": 0,
-      "dir": "across"
+      "row": 0,
+      "col": 2,
+      "dir": "down"
+     },
+     {
+      "id": "brume-7",
+      "answer": "Ny4zKCRj",
+      "row": 3,
+      "col": 7,
+      "dir": "down"
      },
      {
       "id": "brume-11",
       "answer": "NCMgNyA=",
-      "row": 10,
-      "col": 2,
-      "dir": "across"
+      "row": 2,
+      "col": 10,
+      "dir": "down"
      },
      {
       "id": "brume-2",
       "answer": "Jj0gNyA=",
       "row": 6,
       "col": 6,
-      "dir": "down"
+      "dir": "across"
      },
      {
       "id": "brume-5",
       "answer": "Mio7Lg==",
-      "row": 8,
-      "col": 0,
-      "dir": "across"
+      "row": 0,
+      "col": 8,
+      "dir": "down"
      },
      {
       "id": "brume-9",
       "answer": "NC48NA==",
-      "row": 2,
-      "col": 7,
+      "row": 7,
+      "col": 2,
+      "dir": "across"
+     },
+     {
+      "id": "brume-10",
+      "answer": "KSon",
+      "row": 6,
+      "col": 9,
       "dir": "down"
      },
      {
       "id": "brume-6",
       "answer": "Kzo8",
-      "row": 0,
-      "col": 4,
-      "dir": "down"
-     },
-     {
-      "id": "brume-10",
-      "answer": "KSon",
-      "row": 9,
-      "col": 6,
+      "row": 4,
+      "col": 0,
       "dir": "across"
      },
      {
       "id": "brume-3",
       "answer": "Kz80NiA=",
-      "row": 0,
-      "col": 4,
-      "dir": "across"
+      "row": 4,
+      "col": 0,
+      "dir": "down"
      }
     ],
     "words": [
@@ -204,92 +204,92 @@
    "progressLabel": "Ça gonfle sous les pieds",
    "puzzle": {
     "id": "tapis",
-    "width": 9,
-    "height": 11,
+    "width": 11,
+    "height": 9,
     "placements": [
-     {
-      "id": "tapis-7",
-      "answer": "NyA8IiRjODA=",
-      "row": 0,
-      "col": 3,
-      "dir": "down"
-     },
      {
       "id": "tapis-8",
       "answer": "KSA8OzB+Pzw=",
-      "row": 2,
-      "col": 1,
+      "row": 1,
+      "col": 2,
+      "dir": "down"
+     },
+     {
+      "id": "tapis-7",
+      "answer": "NyA8IiRjODA=",
+      "row": 3,
+      "col": 0,
       "dir": "across"
      },
      {
       "id": "tapis-2",
       "answer": "JyYyOylo",
-      "row": 4,
-      "col": 0,
-      "dir": "across"
+      "row": 0,
+      "col": 4,
+      "dir": "down"
      },
      {
       "id": "tapis-4",
       "answer": "JyM6OS1o",
-      "row": 4,
+      "row": 0,
+      "col": 4,
+      "dir": "across"
+     },
+     {
+      "id": "tapis-10",
+      "answer": "MC4mKSA=",
+      "row": 0,
       "col": 0,
       "dir": "down"
      },
      {
       "id": "tapis-5",
       "answer": "MC4lMzY=",
-      "row": 6,
-      "col": 3,
-      "dir": "across"
-     },
-     {
-      "id": "tapis-6",
-      "answer": "JiAmKSA=",
-      "row": 4,
-      "col": 7,
+      "row": 3,
+      "col": 6,
       "dir": "down"
-     },
-     {
-      "id": "tapis-10",
-      "answer": "MC4mKSA=",
-      "row": 0,
-      "col": 1,
-      "dir": "across"
      },
      {
       "id": "tapis-9",
       "answer": "NCAnLiA=",
-      "row": 6,
-      "col": 5,
-      "dir": "down"
+      "row": 5,
+      "col": 6,
+      "dir": "across"
      },
      {
       "id": "tapis-3",
       "answer": "KC4hLiA=",
-      "row": 10,
-      "col": 1,
+      "row": 1,
+      "col": 10,
+      "dir": "down"
+     },
+     {
+      "id": "tapis-6",
+      "answer": "JiAmKSA=",
+      "row": 7,
+      "col": 4,
       "dir": "across"
      },
      {
       "id": "tapis-11",
       "answer": "KC48Lg==",
-      "row": 0,
-      "col": 8,
-      "dir": "down"
-     },
-     {
-      "id": "tapis-1",
-      "answer": "Jy4zPw==",
-      "row": 7,
+      "row": 8,
       "col": 0,
       "dir": "across"
      },
      {
+      "id": "tapis-1",
+      "answer": "Jy4zPw==",
+      "row": 0,
+      "col": 7,
+      "dir": "down"
+     },
+     {
       "id": "tapis-12",
       "answer": "Njow",
-      "row": 8,
-      "col": 5,
-      "dir": "across"
+      "row": 5,
+      "col": 8,
+      "dir": "down"
      }
     ],
     "words": [
@@ -398,91 +398,91 @@
    "progressLabel": "Les lumières s’allument",
    "puzzle": {
     "id": "perles",
-    "width": 9,
-    "height": 11,
+    "width": 11,
+    "height": 9,
     "placements": [
      {
       "id": "perles-6",
       "answer": "KC47LiB/IjA=",
-      "row": 0,
-      "col": 6,
-      "dir": "down"
-     },
-     {
-      "id": "perles-8",
-      "answer": "MC4jPzdjKQ==",
-      "row": 4,
+      "row": 6,
       "col": 0,
       "dir": "across"
      },
      {
       "id": "perles-4",
       "answer": "Ki42PylhKQ==",
-      "row": 1,
-      "col": 3,
-      "dir": "down"
-     },
-     {
-      "id": "perles-3",
-      "answer": "Jy4xPyR4",
       "row": 0,
-      "col": 1,
+      "col": 4,
       "dir": "down"
      },
      {
-      "id": "perles-5",
-      "answer": "ID00PSpj",
-      "row": 2,
+      "id": "perles-8",
+      "answer": "MC4jPzdjKQ==",
+      "row": 3,
       "col": 1,
       "dir": "across"
      },
      {
       "id": "perles-7",
       "answer": "NConNiB+",
-      "row": 7,
+      "row": 2,
+      "col": 7,
+      "dir": "down"
+     },
+     {
+      "id": "perles-5",
+      "answer": "ID00PSpj",
+      "row": 1,
       "col": 2,
+      "dir": "down"
+     },
+     {
+      "id": "perles-3",
+      "answer": "Jy4xPyR4",
+      "row": 1,
+      "col": 0,
       "dir": "across"
      },
      {
       "id": "perles-10",
       "answer": "NiYnPw==",
-      "row": 7,
-      "col": 4,
-      "dir": "down"
+      "row": 4,
+      "col": 7,
+      "dir": "across"
      },
      {
       "id": "perles-12",
       "answer": "KyI3KCA=",
-      "row": 10,
-      "col": 0,
-      "dir": "across"
+      "row": 0,
+      "col": 10,
+      "dir": "down"
      },
      {
       "id": "perles-1",
       "answer": "NiojPw==",
-      "row": 9,
-      "col": 4,
+      "row": 4,
+      "col": 9,
+      "dir": "down"
+     },
+     {
+      "id": "perles-2",
+      "answer": "MCcw",
+      "row": 6,
+      "col": 3,
+      "dir": "down"
+     },
+     {
+      "id": "perles-9",
+      "answer": "KSYwNg==",
+      "row": 8,
+      "col": 1,
       "dir": "across"
      },
      {
       "id": "perles-11",
       "answer": "JiA5",
-      "row": 0,
-      "col": 4,
-      "dir": "across"
-     },
-     {
-      "id": "perles-2",
-      "answer": "MCcw",
-      "row": 3,
-      "col": 6,
-      "dir": "across"
-     },
-     {
-      "id": "perles-9",
-      "answer": "KSYwNg==",
-      "row": 1,
-      "col": 8,
+      "row": 4,
+      "col": 0,
       "dir": "down"
      }
     ],
@@ -592,92 +592,92 @@
    "progressLabel": "Le récit s’écrit",
    "puzzle": {
     "id": "grimoire",
-    "width": 9,
-    "height": 11,
+    "width": 11,
+    "height": 9,
     "placements": [
      {
       "id": "grimoire-2",
       "answer": "ND08NDFoISU9",
-      "row": 3,
-      "col": 0,
-      "dir": "across"
+      "row": 0,
+      "col": 3,
+      "dir": "down"
      },
      {
       "id": "grimoire-5",
       "answer": "ISEmPyhvIDA=",
-      "row": 1,
-      "col": 8,
-      "dir": "down"
-     },
-     {
-      "id": "grimoire-1",
-      "answer": "Iz08NypkPjA=",
       "row": 8,
       "col": 1,
       "dir": "across"
      },
      {
-      "id": "grimoire-4",
-      "answer": "Ki4jMzdo",
-      "row": 5,
-      "col": 6,
+      "id": "grimoire-1",
+      "answer": "Iz08NypkPjA=",
+      "row": 1,
+      "col": 8,
       "dir": "down"
      },
      {
-      "id": "grimoire-11",
-      "answer": "IiMwLzc=",
-      "row": 10,
-      "col": 4,
+      "id": "grimoire-4",
+      "answer": "Ki4jMzdo",
+      "row": 6,
+      "col": 5,
+      "dir": "across"
+     },
+     {
+      "id": "grimoire-10",
+      "answer": "Ij06MyE=",
+      "row": 3,
+      "col": 5,
       "dir": "across"
      },
      {
       "id": "grimoire-3",
       "answer": "LCYjPzc=",
-      "row": 0,
-      "col": 5,
-      "dir": "down"
+      "row": 5,
+      "col": 0,
+      "dir": "across"
      },
      {
-      "id": "grimoire-10",
-      "answer": "Ij06MyE=",
-      "row": 5,
-      "col": 3,
+      "id": "grimoire-11",
+      "answer": "IiMwLzc=",
+      "row": 4,
+      "col": 10,
       "dir": "down"
      },
      {
       "id": "grimoire-9",
       "answer": "NyA8KA==",
-      "row": 0,
-      "col": 1,
-      "dir": "down"
-     },
-     {
-      "id": "grimoire-8",
-      "answer": "NCAnLg==",
-      "row": 6,
-      "col": 1,
-      "dir": "across"
-     },
-     {
-      "id": "grimoire-6",
-      "answer": "NC4yPw==",
-      "row": 6,
-      "col": 1,
-      "dir": "down"
-     },
-     {
-      "id": "grimoire-12",
-      "answer": "KSAh",
       "row": 1,
       "col": 0,
       "dir": "across"
      },
      {
+      "id": "grimoire-8",
+      "answer": "NCAnLg==",
+      "row": 1,
+      "col": 6,
+      "dir": "down"
+     },
+     {
+      "id": "grimoire-6",
+      "answer": "NC4yPw==",
+      "row": 1,
+      "col": 6,
+      "dir": "across"
+     },
+     {
+      "id": "grimoire-12",
+      "answer": "KSAh",
+      "row": 0,
+      "col": 1,
+      "dir": "down"
+     },
+     {
       "id": "grimoire-7",
       "answer": "IiY7",
-      "row": 1,
-      "col": 4,
-      "dir": "across"
+      "row": 4,
+      "col": 1,
+      "dir": "down"
      }
     ],
     "words": [
@@ -786,56 +786,56 @@
    "progressLabel": "Le dé roule",
    "puzzle": {
     "id": "chardons",
-    "width": 9,
-    "height": 11,
+    "width": 11,
+    "height": 9,
     "placements": [
      {
       "id": "chardons-3",
       "answer": "JyYhOyFoIDkr",
-      "row": 4,
-      "col": 0,
-      "dir": "across"
-     },
-     {
-      "id": "chardons-2",
-      "answer": "KCY2NTdjKQ==",
-      "row": 4,
-      "col": 6,
+      "row": 0,
+      "col": 4,
       "dir": "down"
      },
      {
       "id": "chardons-1",
       "answer": "Jyc0KCFiIg==",
-      "row": 4,
-      "col": 0,
-      "dir": "down"
+      "row": 0,
+      "col": 4,
+      "dir": "across"
+     },
+     {
+      "id": "chardons-2",
+      "answer": "KCY2NTdjKQ==",
+      "row": 6,
+      "col": 4,
+      "dir": "across"
      },
      {
       "id": "chardons-5",
       "answer": "IT88OSB+",
-      "row": 10,
-      "col": 2,
-      "dir": "across"
+      "row": 2,
+      "col": 10,
+      "dir": "down"
      },
      {
       "id": "chardons-6",
       "answer": "Ji4nPiB+",
-      "row": 0,
-      "col": 8,
-      "dir": "down"
+      "row": 8,
+      "col": 0,
+      "dir": "across"
      },
      {
       "id": "chardons-8",
       "answer": "MiY7PTE=",
-      "row": 0,
-      "col": 2,
-      "dir": "down"
-     },
-     {
-      "id": "chardons-12",
-      "answer": "JyA7LiA=",
       "row": 2,
       "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "chardons-11",
+      "answer": "NCMgMyA=",
+      "row": 2,
+      "col": 6,
       "dir": "across"
      },
      {
@@ -843,26 +843,33 @@
       "answer": "KCYjKCA=",
       "row": 0,
       "col": 0,
-      "dir": "across"
+      "dir": "down"
      },
      {
-      "id": "chardons-11",
-      "answer": "NCMgMyA=",
-      "row": 6,
+      "id": "chardons-12",
+      "answer": "JyA7LiA=",
+      "row": 0,
       "col": 2,
       "dir": "down"
      },
      {
       "id": "chardons-10",
       "answer": "KiAnPg==",
-      "row": 7,
-      "col": 5,
-      "dir": "across"
+      "row": 4,
+      "col": 8,
+      "dir": "down"
      },
      {
       "id": "chardons-7",
       "answer": "NiA5Pw==",
-      "row": 7,
+      "row": 0,
+      "col": 7,
+      "dir": "down"
+     },
+     {
+      "id": "chardons-9",
+      "answer": "ITsw",
+      "row": 4,
       "col": 0,
       "dir": "across"
      },
@@ -871,14 +878,7 @@
       "answer": "KC42",
       "row": 0,
       "col": 0,
-      "dir": "down"
-     },
-     {
-      "id": "chardons-9",
-      "answer": "ITsw",
-      "row": 0,
-      "col": 4,
-      "dir": "down"
+      "dir": "across"
      }
     ],
     "words": [
@@ -995,21 +995,14 @@
    "progressLabel": "L’astre se lève",
    "puzzle": {
     "id": "enfers",
-    "width": 9,
-    "height": 11,
+    "width": 11,
+    "height": 9,
     "placements": [
      {
       "id": "enfers-11",
       "answer": "NyonLCxoOCEr",
-      "row": 5,
-      "col": 0,
-      "dir": "across"
-     },
-     {
-      "id": "enfers-12",
-      "answer": "IT80Lylo",
-      "row": 5,
-      "col": 1,
+      "row": 0,
+      "col": 5,
       "dir": "down"
      },
      {
@@ -1017,69 +1010,76 @@
       "answer": "LyY4NSti",
       "row": 4,
       "col": 4,
-      "dir": "down"
+      "dir": "across"
      },
      {
       "id": "enfers-5",
       "answer": "Ji45OSpj",
-      "row": 7,
-      "col": 0,
-      "dir": "across"
-     },
-     {
-      "id": "enfers-1",
-      "answer": "Mi4lPzB/",
       "row": 0,
-      "col": 2,
+      "col": 7,
       "dir": "down"
      },
      {
       "id": "enfers-2",
       "answer": "ISEzPzd+",
-      "row": 2,
-      "col": 8,
-      "dir": "down"
+      "row": 8,
+      "col": 2,
+      "dir": "across"
      },
      {
-      "id": "enfers-9",
-      "answer": "JiAgPw==",
-      "row": 9,
-      "col": 3,
+      "id": "enfers-12",
+      "answer": "IT80Lylo",
+      "row": 1,
+      "col": 5,
       "dir": "across"
+     },
+     {
+      "id": "enfers-1",
+      "answer": "Mi4lPzB/",
+      "row": 2,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "enfers-7",
+      "answer": "MCA7PQ==",
+      "row": 3,
+      "col": 9,
+      "dir": "down"
      },
      {
       "id": "enfers-6",
       "answer": "KiAwNg==",
-      "row": 3,
+      "row": 0,
+      "col": 3,
+      "dir": "down"
+     },
+     {
+      "id": "enfers-8",
+      "answer": "KDo7Pw==",
+      "row": 5,
+      "col": 2,
+      "dir": "down"
+     },
+     {
+      "id": "enfers-3",
+      "answer": "KyogPA==",
+      "row": 6,
       "col": 0,
       "dir": "across"
+     },
+     {
+      "id": "enfers-9",
+      "answer": "JiAgPw==",
+      "row": 5,
+      "col": 0,
+      "dir": "down"
      },
      {
       "id": "enfers-10",
       "answer": "Ji48NA==",
       "row": 0,
       "col": 0,
-      "dir": "down"
-     },
-     {
-      "id": "enfers-8",
-      "answer": "KDo7Pw==",
-      "row": 2,
-      "col": 5,
-      "dir": "across"
-     },
-     {
-      "id": "enfers-3",
-      "answer": "KyogPA==",
-      "row": 0,
-      "col": 6,
-      "dir": "down"
-     },
-     {
-      "id": "enfers-7",
-      "answer": "MCA7PQ==",
-      "row": 0,
-      "col": 5,
       "dir": "across"
      }
     ],

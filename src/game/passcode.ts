@@ -9,7 +9,7 @@ import type { Island } from '../data.ts';
 import type { Save } from '../engine/progress.ts';
 import { initialState, type Puzzle } from '../engine/puzzle.ts';
 import { gridSig } from '../engine/regrid.ts';
-import { islandStars, starsFor } from './badges.ts';
+import { islandStars } from './badges.ts';
 
 export const CODE_WORDS = [
   'MIEL', 'NEIGE', 'SAPIN', 'NUAGE', 'FLAMME', 'HIBOU', 'RENARD', 'BISCUIT', 'BOUGIE', 'CANNELLE', 'CERISE', 'CITRON',
@@ -80,9 +80,9 @@ export function applyCode(save: Save, islands: { id: string; puzzle: Puzzle }[],
     const revealed = lettered.slice(0, st === 3 ? 0 : st === 2 ? 1 : 3);
     // already finished here with as many stars or more: keep this device's own (the code only ever adds)
     const mine = save.islands[isl.id];
-    if (mine?.doneAt && starsFor(mine.revealed.length) >= st) return;
+    if (mine?.doneAt && islandStars(save, isl.id) >= st) return;
     const state = initialState(pz, { entries, revealed });
-    next.islands[isl.id] = { entries: state.entries, revealed, doneAt: mine?.doneAt ?? when, grid: gridSig(pz) };
+    next.islands[isl.id] = { entries: state.entries, revealed, doneAt: mine?.doneAt ?? when, grid: gridSig(pz), best: st };
   });
   return next;
 }

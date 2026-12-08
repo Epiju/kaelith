@@ -1,7 +1,7 @@
 # Chapitre 11
 
 Crosswords for Christmas, from the world of *Les Aventures des Kawaii Wizards*.
-There are six islands, each with its own grid. The first four follow her novel (chapters 1 to 3, 4 to 8, 9, then 10 and the epilogue); the last two are new pages, the far lands of chapter 11: the Citadel of Thistles (a summer night at the castle, with the bards and their die) and the Seven Hells (the steaming city, Christmas Eve, the stone bath on the balcony). After the last one comes a short animation that tells the whole story again.
+There are six islands, each with its own grid. The first four follow her novel (chapters 1 to 3, 4 to 8, 9, then 10 and the epilogue); the last two are new pages, the far lands of chapter 11: the Citadel of Thistles (a summer night at the castle, with the bards and their die) and the Seven Hells (the steaming city, Christmas Eve, the stone bath on the balcony). After the last one comes chapter 11 itself: the page Jorren writes (the summer up north, Christmas in the land of steam), fourteen short pages turned by a tap, the words found in the grids stitched in gold, then the letter.
 
 Everything is in French. The app is built for phones and also plays on a computer. Once opened, it works offline (a service worker keeps the whole book), and progress is kept in the browser, with a second copy in IndexedDB in case Safari clears the first.
 
@@ -42,7 +42,7 @@ The words and clues all live in `content/islands.json`:
 - `hint` is Diddy's second clue, easier and sillier: the first, free rung of the hint button (see below). It is also shown in the Carnet once the word is found.
 - `answer` is written naturally. Accents are ignored in the grid, `Œ` becomes `OE`, and spaces and hyphens are dropped.
   The clue shows the length, such as `(5)` or `(5, 4)` for two words.
-- Aim for 12 words per island, of at most 9 letters: about 8 words of the story and 4 everyday words from the chapter's world. Grids are at most 9 columns by 11 rows so they fit a phone, and today's generator places about 12 words in that space (some lists of 12 fail: shorter words help, and `npm run layout` says so).
+- Aim for 12 words per island, of at most 9 letters: about 8 words of the story and 4 everyday words from the chapter's world. Grids are at most 11 columns by 9 rows: wider than tall, so on a phone held upright the scene keeps the room above the grid. The generator places about 12 words in that space (some lists of 12 fail: shorter words help, and `npm run layout` says so).
 - **Clues** (from the research on French crosswords): the main clue is a plain, everyday definition with the grammar of the answer (a masculine answer gets a masculine clue, a plural one a plural clue), with no trivia, abbreviations or hidden puns. The story references and the jokes go in Diddy's `hint`, which should come at the word from another angle, not reword the clue. No clue or hint should contain another answer of the same grid.
 - **Changing a grid that has been played.** Each saved island remembers a fingerprint of its grid (`src/engine/regrid.ts`). After a change, a finished island stays finished (shown complete, with its stars), and an unfinished one starts that grid over.
 - **The gold thread.** Each grid has one cell stitched in gold, and the six gold letters, in the islands' order, spell a secret word (`GOLD_WORD` in `src/game/gold.ts`, now `ETOILE`). The i-th letter must appear somewhere in the i-th island's grid; `npm test` checks it. The word signs the P.S. of the Christmas letter (`GOLD_PS` in `src/story/text.ts`).
@@ -81,7 +81,7 @@ Everything else that is told lives in `src/story/text.ts`:
 - Diddy's letters, one after each island, delivered to the mailbox on the map (`DIDDY_LETTERS`): he has lost his favourite sock;
 - the chapter card shown when each island opens;
 - the captions of each island's ending;
-- the fourteen pages of chapter 11 (each on a living scene, its progress telling the time passing).
+- the fourteen pages of chapter 11 (`FINALE`, each on a living scene; `[[mot]]` stitches a found word in gold, and a test checks each one is an answer).
 
 The opening film's lines are in `src/ui/IntroFilm.tsx`.
 
@@ -100,9 +100,13 @@ From the menu:
 
 The three heroes in the tavern can be tapped (they wave and talk in their own babble; pet Diddy five times), and so can the logo, the fire, the window (a shooting star), the fir, the gifts, the badger, the hat, the microphone and the mugs. Each island gives up to three stars: three without help, two with one or two letters revealed, one with more. The eighteen badges (three of them secret) are listed in `src/game/badges.ts`; each one is a test on the save, so they are worked out again on every change and can never be lost.
 
-**Help** has two buttons, by the title of each grid. *Indice* (Diddy's face) is free: Diddy says the word's easier clue (`hint`) in a speech bubble from his mouth in the scene (or under the button when the scene is out of sight), and the line stays under the clue. *Lettre* reveals one letter of the word, picked at random among those not right yet; that one counts against the stars. A wrong word that is one letter off says « Presque ! »; a second miss on the same word frays the wrong letters (as does every wrong letter in *Mode tout doux*). Words found in a row with no help and no mistake build a combo: « Combo ×2 », « ×3 »… each with a short in-joke of the story (`src/game/combos.ts`), never the same line twice in a row. Any help, even Diddy's free clue, or a wrong word, ends the combo.
+**Help** has two small buttons at the top right of the clue card, under the grid. *Indice* (Diddy's face) is free: Diddy says the word's easier clue (`hint`) in a speech bubble from his mouth in the scene (above the button when the scene is out of sight); a second tap says it again (on a computer the line also stays under the clue). *Lettre* reveals one letter of the word, picked at random among those not right yet; that one counts against the stars. A wrong word that is one letter off says « Presque ! »; a second miss on the same word frays the wrong letters (as does every wrong letter in *Mode tout doux*). Words found in a row with no help and no mistake build a combo: « Combo ×2 », « ×3 »… each with a short in-joke of the story (`src/game/combos.ts`), never the same line twice in a row. Any help, even Diddy's free clue, or a wrong word, ends the combo.
 
-**A found word** shows its line of the story on a card that never covers the grid: under the title bar on a phone (over the title bar when the scene has no room), the caption of the framed scene on a computer. Taps go through it.
+**The phone layout** keeps the embroidery in sight while playing: the scene fills the top of the screen down to the grid (about a third of the room), with only two small chips on it (back, and the chapter's name with its stars). **A found word** is told in the clue card itself for a few seconds (its line of the story, and the praise or combo): nothing covers the scene, the grid or a button. A tap on it, or a key, brings the next clue back, and the help buttons ignore taps for a moment after, so a quick second tap cannot spend a letter. On a computer it is the caption of the framed scene. Badges earned while playing appear as a small tag at the side.
+
+**Typing a whole word** works over the letters already in place: for PORTE with its O already there from another word, typing P-O-R-T-E or P-R-T-E both fill it (the O is "typed over" and glows).
+
+**Starting a grid over**: from the chapter card (a tap on the chapter's name) or, on a finished grid, the « Recommencer » button in the clue card, after a confirmation. A finished island stays finished and keeps its best stars.
 
 **Souvenirs** also holds each island's **Carnet**: a tap on an island lists the words found with their lines of the story and Diddy's clues, and, once the island is finished, sends its scene as a stitched **postcard** (a PNG, through the share sheet or downloaded). The last page has the **back of the embroidery**, with the credits.
 

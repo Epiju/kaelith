@@ -24,7 +24,8 @@ const st = (s: Save) => s.stats ?? { words: 0, wrong: 0, hints: 0, pets: 0, best
 export function islandStars(s: Save, id: string) {
   const isl = s.islands[id];
   if (!isl?.doneAt) return 0;
-  return starsFor(isl.revealed.length);
+  // a finished grid played again keeps its best stars
+  return isl.best ?? starsFor(isl.revealed.length);
 }
 
 /** Stars the grid would give if it were finished now. */

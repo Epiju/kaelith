@@ -63,7 +63,7 @@ const islands = content.islands.map((isl) => {
   let seed = base;
   for (; seed < base + 40 && !layout; seed++) {
     try {
-      layout = generateLayout(words, { maxCols: 9, maxRows: 11, seed });
+      layout = generateLayout(words, { maxCols: 11, maxRows: 9, seed });
     } catch (e) {
       if (seed === base + 39) throw e;
     }

@@ -174,23 +174,84 @@ export interface FinaleScene {
   hold?: number;
 }
 
-/** Chapter 11: the whole story told again, then the new page. */
+/**
+ * Chapter 11, the page Jorren writes: what came after the epilogue (a summer up north, a Christmas in the land of
+ * steam), in the novel's voice. Words she found in the grids are written [[like this]]: they are stitched in gold.
+ * One short page at a time, turned by a tap.
+ */
 export const FINALE: FinaleScene[] = [
-  { scene: 'oriandre', progress: 0, text: 'Dans l’archipel brumeux de Kaelith vivaient deux sorciers qui soignaient tout le monde… sauf eux-mêmes.' },
-  { scene: 'oriandre', progress: 0.25, text: 'Un jour, le vent d’Oriandre arracha un parchemin d’un mur d’auberge et le posa sur la joue d’Ashaël.' },
-  { scene: 'oriandre', progress: 0.5, text: 'Au Levain qui Chante, ils partagèrent un pain sans partager un regard.' },
-  { scene: 'oriandre', progress: 1, text: 'Une année de brume avala leurs messages. Puis un oui hésitant passa. Un oui tout de même.' },
-  { scene: 'charbons', progress: 0, text: 'Le vingt-sixième jour du sixième mois : un latté, un café noir. Le temps se dilata. Il s’arrondit.' },
-  { scene: 'charbons', progress: 0.375, text: 'Au festival des lanternes et des cigales, il marcha un demi-pas devant elle. Juste assez proche.' },
-  { scene: 'charbons', progress: 0.75, text: 'Aux Six Charbons, les lattés dorés brillaient de leur propre mana. « Rentre bien. » « On se revoit bientôt. »' },
-  { scene: 'charbons', progress: 1, text: 'Le troisième jour des douze lunes, le tapis céda. « Je crois que… » « Moi aussi. »', hold: 8 },
-  { scene: 'port', progress: 1, text: 'Puis la Ville des Perles, ses lanternes turquoise, et un regard qui accueillait.' },
-  { scene: 'promontoire', progress: 0, text: 'L’hiver mit la mer entre eux. « Ce n’est pas l’île qui me soigne. C’est toi. C’est nous. »', hold: 8 },
-  { scene: 'promontoire', progress: 1, text: 'Au printemps, un grimoire aux pages vierges. « Nous avançons. Ensemble. »' },
-  { scene: 'chardons', progress: 1, text: 'Un été, au Royaume des Chardons, des bardes lancèrent un dé au pied d’une citadelle. Vingt. Ils crièrent avec des milliers d’autres.' },
-  { scene: 'enfers', progress: 0.5, text: 'Puis la cité aux mille vapeurs, ses sept enfers, et un bain de pierre sous la lune, pour recharger les cristaux.' },
-  { scene: 'enfers', progress: 1, text: 'Le vingt-cinquième jour des douze lunes, pour la première fois, ce fut Jorren qui prit la plume.', hold: 8 },
-  { scene: 'taverne', progress: 1, text: 'Et pour la première fois, son sort de fête a marché : un bouquet, couleur safran. Diddy a éternué dedans.', hold: 8 },
+  {
+    scene: 'promontoire',
+    progress: 1,
+    text: 'Ce chapitre-là, pour une fois, ce ne fut pas Ashaël qui l’écrivit. Un soir, Jorren ouvrit le [[grimoire]] à la première page blanche, prit la [[plume]] qu’elle lui tendait, et resta longtemps immobile, comme on hésite au bord d’une eau froide.',
+  },
+  {
+    scene: 'promontoire',
+    progress: 1,
+    text: 'Il n’avait jamais su écrire comme elle. Alors il fit ce qu’il savait faire : il tissa des runes, cacha des [[mots]] sur six îles et laissa le [[vent]] d’Oriandre les disperser. « Elle les retrouvera, dit-il à Diddy. Elle retrouve toujours tout. »',
+  },
+  {
+    scene: 'chardons',
+    progress: 0,
+    text: 'L’[[été]] venu, ils mirent les voiles vers le [[nord]], plus haut que toutes les cartes de Kaelith. Le Royaume des [[Chardons]] les accueillit sous une [[pluie]] fine qui ne s’arrêtait jamais tout à fait, au son des cornemuses, sous l’œil des [[licornes]] de pierre.',
+  },
+  {
+    scene: 'chardons',
+    progress: 0.4,
+    text: 'Ils grimpèrent jusqu’à la [[citadelle]] perchée sur son volcan endormi, sursautèrent quand le canon tonna à une heure pile, et se perdirent dans une librairie où chaque [[livre]] avait un avis sur tout. Le soir, une odeur d’[[épices]] les ramenait toujours à la même petite table.',
+  },
+  {
+    scene: 'chardons',
+    progress: 0.7,
+    text: 'Ils passèrent un après-midi à appeler le monstre trop timide d’un [[lac]]. Il ne vint pas. Il plut, évidemment, et pour la première fois un sort raté de Jorren servit à quelque chose : son vieux parapluie les abrita tous les trois. Diddy en garda le meilleur coin.',
+  },
+  {
+    scene: 'chardons',
+    progress: 1,
+    text: 'Puis vint la nuit des [[bardes]], ceux-là mêmes qu’ils écoutaient depuis des lunes à travers leurs cristaux, et qui inventent des mondes avec des dés. Des milliers de voyageurs retenaient leur souffle. Ce soir-là, chacun tenait un [[rôle]] dans le même [[conte]].',
+  },
+  {
+    scene: 'chardons',
+    progress: 1,
+    text: 'Le dé roula longtemps. [[Vingt]]. Ashaël cria, Jorren cria, Diddy aboya, et des milliers d’inconnus avec eux. En redescendant, les yeux encore pleins d’étincelles, elle lui prit le bras : « On revient l’été prochain ? »',
+  },
+  {
+    scene: 'enfers',
+    progress: 0,
+    text: 'Au bout de l’année, quand le givre gagna Kaelith, ils traversèrent la mer jusqu’à l’archipel du Soleil-Levant, dans une cité où la terre respire. La [[vapeur]] montait des toits, des trottoirs et des flancs de la colline, comme si la ville entière avait le souffle chaud.',
+  },
+  {
+    scene: 'enfers',
+    progress: 0.3,
+    text: 'Ils visitèrent les sept [[enfers]], qui n’en étaient pas : des bassins bleus comme le ciel, rouges comme la braise, blancs comme le lait, où la [[boue]] faisait des bulles en grommelant. Diddy mangea deux [[œufs]] cuits dans la vapeur et sentit le soufre jusqu’au soir.',
+  },
+  {
+    scene: 'enfers',
+    progress: 0.6,
+    text: 'À l’auberge, on leur prêta un [[kimono]] de coton léger. Sur le [[balcon]], un [[bain]] de pierre fumait face à la baie. Ashaël posa la tête sur l’[[épaule]] de Jorren, qui n’osa plus bouger d’un poil.',
+  },
+  {
+    scene: 'enfers',
+    progress: 1,
+    text: 'Dans l’eau chaude, quelque chose se répara qu’aucun sort n’avait jamais su réparer. Leurs cristaux, qui avaient tant donné aux autres, se remplirent lentement, pour eux seuls, pendant que la [[lune]] sortait de la mer, toute ronde.',
+  },
+  {
+    scene: 'enfers',
+    progress: 1,
+    text: 'C’était presque [[Noël]]. Diddy retrouva enfin sa chaussette à rayures, roulée au fond d’une [[serviette]], et ne la lâcha plus. Jorren, qui n’avait fait apparaître qu’une [[tong]] la veille, leva la main pour un dernier sort de fête, sans trop y croire.',
+  },
+  {
+    scene: 'taverne',
+    progress: 1,
+    text: 'Pour la première fois, le sort marcha : un bouquet, couleur [[safran]], comme le chapeau d’Ashaël. Diddy éternua dedans. Des étincelles d’or retombèrent sur la page encore humide d’encre.',
+    hold: 8,
+  },
+  {
+    scene: 'promontoire',
+    progress: 1,
+    text: 'Jorren relut ce qu’il avait écrit. Ce n’était pas aussi beau que les chapitres d’Ashaël, mais c’était vrai, et il restait après lui beaucoup de pages blanches. Il posa la plume près de la sienne. Ils avançaient. [[Ensemble]].',
+    hold: 8,
+  },
 ];
 
 /**

@@ -228,6 +228,37 @@ describe('play', () => {
     for (const i of seen) expect(pz.wordById.get('1a')?.cells ?? [0, 1, 2, 3, 4, 5, 6]).toContain(i);
   });
 
+  it('a word can be typed whole over the letters already there, or only what is missing', () => {
+    let st = initialState(pz);
+    st = selectWord(pz, st, 'cafe');
+    for (const ch of 'CAFE') st = typeLetter(pz, st, ch); // the C of CRISTAL is now there
+    st = selectWord(pz, st, 'cristal');
+    expect(st.cursor).toBe(1); // on the R, the C passed over
+    st = typeLetter(pz, st, 'C'); // typed over the C: nothing moves
+    expect(st.cursor).toBe(1);
+    expect(st.echo).toBe(0);
+    for (const ch of 'RISTAL') st = typeLetter(pz, st, ch);
+    expect(st.solved).toContain('cristal');
+    // SAFRAN, its S already there from CRISTAL: the whole word...
+    let whole = selectWord(pz, st, 'safran');
+    for (const ch of 'SAFRAN') whole = typeLetter(pz, whole, ch);
+    expect(whole.solved).toContain('safran');
+    // ...or only the missing letters
+    let missing = selectWord(pz, st, 'safran');
+    for (const ch of 'AFRAN') missing = typeLetter(pz, missing, ch);
+    expect(missing.solved).toContain('safran');
+  });
+
+  it('a letter already there is passed over in the middle of a word too', () => {
+    let st = initialState(pz);
+    for (const ch of 'CRISTAL') st = typeLetter(pz, st, ch);
+    st = selectWord(pz, st, 'cafe'); // C locked, cursor on the A
+    st = typeLetter(pz, st, 'C');
+    st = typeLetter(pz, st, 'A');
+    expect(st.entries[7]).toBe('A');
+    expect(st.cursor).toBe(14); // on to the F
+  });
+
   it('a letter typed on a locked square goes in the next free one', () => {
     let st = initialState(pz);
     for (const ch of 'CRISTAL') st = typeLetter(pz, st, ch);

@@ -8,7 +8,7 @@
       "id": "brume",
       "name": "Les Parchemins d’Oriandre",
       "progressLabel": "Le ciel s’éclaircit",
-      "seed": 1,
+      "seed": 3,
       "words": [
         {
           "answer": "Parchemin",
@@ -376,7 +376,7 @@
       "id": "chardons",
       "name": "La Citadelle des Chardons",
       "progressLabel": "Le dé roule",
-      "seed": 1,
+      "seed": 2,
       "words": [
         {
           "answer": "Chardon",
@@ -475,7 +475,7 @@
       "id": "enfers",
       "name": "Les Sept Enfers",
       "progressLabel": "L’astre se lève",
-      "seed": 1,
+      "seed": 5,
       "words": [
         {
           "answer": "Vapeur",

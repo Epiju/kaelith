@@ -9,6 +9,8 @@ export interface IslandSave {
   doneAt?: string;
   /** the fingerprint of the grid this was played on (see regrid.ts): a changed grid does not inherit old letters */
   grid?: string;
+  /** the most stars this island was finished with: a grid started over keeps them */
+  best?: number;
 }
 
 export interface Save {
@@ -39,7 +41,13 @@ export interface Stats {
   secrets?: number;
 }
 
-export const NO_STATS: Stats = { words: 0, wrong: 0, hints: 0, pets: 0, bestCombo: 0 };
+export const NO_STATS: Stats = {
+  words: 0,
+  wrong: 0,
+  hints: 0,
+  pets: 0,
+  bestCombo: 0,
+};
 
 export function withStats(save: Save, f: (s: Stats) => Partial<Stats>): Save {
   const st = { ...NO_STATS, ...save.stats };
@@ -109,8 +117,17 @@ export async function restoreSave(): Promise<void> {
   }
 }
 
+/** Stars for a finished grid: three without help, two with a little, one with more. */
+const starsOf = (hints: number) => (hints === 0 ? 3 : hints <= 2 ? 2 : 1);
+
+/**
+ * The island as played now. Once finished, it stays finished (a grid started over does not lock the islands after
+ * it) and keeps its best stars.
+ */
 export function withIsland(save: Save, id: string, st: PlayState, done: boolean, grid?: string): Save {
   const prev = save.islands[id];
+  const before = prev?.best ?? (prev?.doneAt ? starsOf(prev.revealed.length) : 0);
+  const best = done ? Math.max(before, starsOf(st.revealed.length)) : before;
   return {
     ...save,
     islands: {
@@ -118,8 +135,9 @@ export function withIsland(save: Save, id: string, st: PlayState, done: boolean,
       [id]: {
         entries: st.entries,
         revealed: st.revealed,
-        doneAt: done ? (prev?.doneAt ?? new Date().toString()) : undefined,
+        doneAt: done ? (prev?.doneAt ?? new Date().toString()) : prev?.doneAt,
         ...(grid ? { grid } : {}),
+        ...(best ? { best } : {}),
       },
     },
   };

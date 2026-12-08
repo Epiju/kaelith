@@ -906,6 +906,15 @@ body {
   left: var(--tail, 20px);
   rotate: -135deg;
 }
+.diddy-say.above .diddy-bubble {
+  bottom: 12px;
+  transform-origin: calc(var(--tail, 0px) + 7px) 100%;
+}
+.diddy-say.above .diddy-bubble::after {
+  bottom: -6px;
+  left: var(--tail, 20px);
+  rotate: 45deg;
+}
 .diddy-say.leaving .diddy-bubble {
   animation: k-say-out 0.28s ease-in forwards;
 }
@@ -1992,5 +2001,375 @@ button.star-row:active {
   }
   .story-card.outro .spell {
     padding: 4px 10px;
+  }
+}
+
+/* ---------- the play screen on a phone: the embroidery always in sight ----------
+ * The scene fills the top of the screen down to the grid; only two small chips sit on it (back, and the chapter's
+ * name with its stars). The help buttons and a found word's line of the story live in the clue card under the grid,
+ * so nothing ever covers the scene, the grid or a button. */
+@media (max-width: 899px), (max-height: 559px) {
+  .dusk .bar {
+    align-items: flex-start;
+    gap: 8px;
+    padding: calc(env(safe-area-inset-top) + 6px) max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left));
+  }
+  .dusk .bar > .icon-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgb(22 26 48 / 0.58);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: inset 0 0 0 1px rgb(244 236 220 / 0.22);
+  }
+  .dusk .bar > .icon-btn::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+  }
+  .dusk .bar-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 52px);
+    padding: 5px 12px 6px;
+    border-radius: 14px;
+    background: rgb(22 26 48 / 0.58);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: inset 0 0 0 1px rgb(244 236 220 / 0.18);
+  }
+  .dusk .bar-title h1 {
+    overflow: hidden;
+    font-size: 16px;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .dusk .bar-title p {
+    margin-top: 2px;
+    font-size: 11.5px;
+  }
+  .dusk .bar-stars {
+    margin-right: 2px;
+    padding: 1px 3px;
+  }
+  /* only a little shade where the phone's own clock and battery are */
+  .top-scene::before {
+    height: calc(env(safe-area-inset-top) + 28px);
+    background: linear-gradient(rgb(13 15 28 / 0.55), rgb(13 15 28 / 0));
+  }
+  .dusk .clue {
+    min-height: 92px;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .dusk .clue {
+    min-height: 84px;
+  }
+}
+
+/* ---------- the clue card: the clue, and the two kinds of help at its top right ---------- */
+.dusk .clue {
+  position: relative;
+  align-items: stretch;
+  gap: 0;
+  padding: 2px 0;
+}
+.dusk .clue > .icon-btn {
+  width: 34px;
+  height: auto;
+  align-self: stretch;
+}
+.clue-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.clue-main .clue-text {
+  padding: 6px 2px 7px;
+}
+/* the label shares its line with the help buttons */
+.clue-main .clue-label {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding-right: 170px;
+}
+.clue-main .hint-pair {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  right: 2px;
+  gap: 8px;
+}
+.clue-main .hint-pair .hint-btn {
+  position: relative;
+  height: 28px;
+  min-width: 0;
+  padding: 0 10px 0 8px;
+  flex-direction: row;
+  gap: 5px;
+  border-radius: 14px;
+  font: 600 12.5px/1 var(--f-ui);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(22 26 48 / 0.5);
+}
+/* a finger-sized target around a small button */
+.clue-main .hint-pair .hint-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+.clue-main .hint-pair .diddy-btn svg {
+  width: 22px;
+  height: 11px;
+}
+.clue-main .hint-pair .letter-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- a found word, told in the clue card for a moment: a tap (or a key) and the next clue is back ---------- */
+.clue-story {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 14px 8px;
+  border: 0;
+  border-radius: var(--clue-radius, 12px);
+  background: #f4ecdc;
+  color: #1b1f3b;
+  text-align: left;
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px #f4ecdc, inset 0 0 0 5px rgb(27 31 59 / 0.18);
+  animation: k-story-in 0.38s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  cursor: pointer;
+}
+.clue-story.leaving {
+  animation: k-story-out 0.3s ease-in both;
+}
+.story-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.story-word {
+  font: 600 17px/1.1 var(--f-display);
+  color: var(--accent-ink);
+}
+.clue-story .praise {
+  flex: none;
+  max-width: 64%;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: #1b1f3b;
+  font: 600 12.5px/1.15 var(--f-ui);
+  text-align: right;
+}
+.clue-story .praise .combo {
+  margin-right: 6px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: #1b1f3b;
+  color: var(--accent);
+  font-size: 12px;
+}
+.clue-story .praise.c4,
+.clue-story .praise.c5 {
+  background: var(--accent);
+}
+.story-line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font: 400 14.5px/1.28 var(--f-clue);
+}
+@keyframes k-story-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes k-story-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .story-line {
+    font-size: 13.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clue-story,
+  .clue-story.leaving {
+    animation-name: k-fade-in;
+  }
+}
+/* Diddy has already said it: a second tap says it again */
+.clue-main .hint-pair .diddy-btn.asked {
+  border-style: solid;
+  border-color: var(--accent);
+}
+
+/* a badge earned while playing, on a phone: a small tag at the side, under the chips, not over the middle of the scene */
+@media (max-width: 899px), (max-height: 559px) {
+  :root:has(.screen.puzzle) .toast {
+    top: calc(env(safe-area-inset-top) + 54px);
+    left: auto;
+    right: 10px;
+    min-width: 0;
+    max-width: min(62vw, 260px);
+    gap: 8px;
+    padding: 4px 12px 4px 4px;
+    box-shadow: 0 0 0 2px #f2b21b, 0 8px 20px rgb(0 0 0 / 0.3);
+    animation-name: k-toast-side;
+  }
+  :root:has(.screen.puzzle) .toast .patch {
+    width: 30px;
+    height: 30px;
+  }
+  :root:has(.screen.puzzle) .toast-kicker {
+    font-size: 9.5px;
+  }
+  :root:has(.screen.puzzle) .toast-name {
+    font-size: 13px;
+  }
+}
+@keyframes k-toast-side {
+  0% {
+    opacity: 0;
+    transform: translateX(30%);
+  }
+  9%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(20%);
+  }
+}
+
+/* ---------- starting a grid over ---------- */
+.restart-sheet p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+.sheet-confirm-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+.sheet-confirm-row .btn {
+  flex: 1;
+}
+.restart-sheet .btn.ghost {
+  background: transparent;
+  color: #1b1f3b;
+  box-shadow: inset 0 0 0 2px rgb(27 31 59 / 0.5);
+}
+.clue-main .hint-pair .restart-btn svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.story-actions .small-btn + .small-btn {
+  margin-top: -4px;
+}
+
+/* ---------- chapter 11: the picture above, the page of text below it, dark ink on linen ---------- */
+.finale .page {
+  display: flex;
+  flex-direction: column;
+  color: #1b1f3b;
+}
+.finale .page .story-scene,
+.finale .page > :first-child {
+  flex: none;
+}
+.finale .page-text {
+  min-height: 0;
+  padding: 14px 18px 18px;
+  color: #1b1f3b;
+  font: 400 18px/1.45 'Newsreader', Georgia, serif;
+  text-wrap: pretty;
+}
+.found-word {
+  font-weight: 600;
+  color: #8a5a00;
+  background: linear-gradient(transparent 62%, rgb(242 178 27 / 0.38) 62%);
+  padding: 0 1px;
+}
+.finale-nav .page-back {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #f4ecdc;
+  box-shadow: inset 0 0 0 2px rgb(244 236 220 / 0.45);
+}
+.finale-nav .page-back path,
+.page-head .icon-btn path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-height: 700px) {
+  .finale .page-text {
+    padding: 10px 14px 12px;
+    font-size: 16px;
+  }
+}
+/* the page dots on their own line, the buttons below them with room to breathe */
+.finale-nav {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+.finale-nav .dots {
+  order: -1;
+  flex-basis: 100%;
+}
+.finale-nav .leave-wrap {
+  margin-right: auto;
+}
+
+/* a phone held sideways: the scene takes the room between the clue and the keyboard, beside the grid */
+@media (orientation: landscape) and (max-height: 560px) {
+  .puzzle.dusk > .top-scene {
+    position: relative;
+    grid-column: 2;
+    grid-row: 3;
+    height: auto !important;
+    min-height: 0;
+    margin: 8px max(10px, env(safe-area-inset-right)) 0 4px;
+    border-radius: 12px;
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 0 0 4px #161a30;
+  }
+  .puzzle.dusk > .top-scene::before,
+  .puzzle.dusk > .top-scene::after {
+    display: none;
+  }
+  :root:has(.screen.puzzle) .toast {
+    top: calc(env(safe-area-inset-top) + 6px);
   }
 }
