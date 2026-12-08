@@ -273,14 +273,21 @@ export function backspace(pz: Puzzle, st: PlayState): PlayState {
  * the word that is not. The cursor then moves on as if the letter had been typed. Returns the same state
  * when there is nothing left to reveal in the word.
  */
-export function revealLetter(pz: Puzzle, st: PlayState): PlayState {
+/**
+ * A letter given as a hint: one of the word's letters that is not right yet, picked at random (not always the
+ * first, so it feels like a nudge rather than a spoiler). The cursor stays on its square if that one is still to
+ * fill; otherwise it moves on as after typing. `rand` is there for the tests.
+ */
+export function revealLetter(pz: Puzzle, st: PlayState, rand: () => number = Math.random): PlayState {
   if (!pz.cells[st.cursor]) return st;
   const w = currentWord(pz, st);
   const right = (i: number) => st.entries[i] === pz.cells[i]!.solution;
-  const k = w.cells.indexOf(st.cursor);
-  const at = [...w.cells.slice(k), ...w.cells.slice(0, k)].find((i) => !right(i));
-  if (at === undefined) return st;
+  const open = w.cells.filter((i) => !right(i));
+  if (!open.length) return st;
+  const at = open[Math.min(open.length - 1, Math.floor(rand() * open.length))]!;
   const entries = st.entries.map((e, i) => (i === at ? pz.cells[at]!.solution : e));
   const revealed = [...st.revealed, at];
-  return moveOn(pz, settle(pz, { ...st, entries, revealed }, wordsAt(pz, at)), w, at);
+  const next = settle(pz, { ...st, entries, revealed }, wordsAt(pz, at));
+  if (!next.solved.includes(w.id) && at !== st.cursor && !right(st.cursor)) return next;
+  return moveOn(pz, next, w, at);
 }

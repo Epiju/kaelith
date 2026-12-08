@@ -173,6 +173,15 @@ function carpetRows(h: number): string[] {
 let base: Grid | null = null;
 const rows = () => (base ??= buildBase()).rows();
 
+/** Where Diddy sits for a progress: by the carpet, then on its bump once it has grown (the mouth, for his bubble). */
+function diddyAt(progress: number) {
+  const h = Math.round(Math.min(1, Math.max(0, progress)) * 7);
+  const onTop = h >= 5;
+  const x = onTop ? CARPET.x + CARPET.w / 2 : CARPET.x + CARPET.w - 12;
+  const floor = onTop ? H - carpetRows(h).length + 2 : H - 2;
+  return { x, y: floor - 5.5 };
+}
+
 function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress, nap }: SceneState) {
   const b = brushes(ctx, s, t, taps);
   const { dots, sprite, since, glow } = b;
@@ -312,6 +321,7 @@ export const TAPIS: LivingScene = {
   H,
   focus: { x: 36, y: 34, w: 104, h: 56 },
   hits: HITS,
+  diddy: diddyAt,
   label: 'Aux Six Charbons, un soir de pluie : Ashaël et Jorren à la table du fond, deux lattés dorés fumants, Diddy près du vieux tapis dont la bosse grandit.',
   draw,
 };

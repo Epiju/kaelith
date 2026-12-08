@@ -286,6 +286,7 @@ export const PERLES: LivingScene = {
   H,
   focus: { x: 18, y: 0, w: 124, h: 90 },
   hits: HITS,
+  diddy: () => ({ x: DID.x, y: DID.floor - 5.5 }),
   label: 'La Ville des Perles, la nuit : une terrasse au-dessus du port, les lanternes turquoise, la tour, les tavernes flottantes. Ashaël et Jorren à la balustrade rouge, avec leurs thés aux perles.',
   draw,
 };

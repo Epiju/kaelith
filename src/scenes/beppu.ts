@@ -465,6 +465,7 @@ export const BEPPU: LivingScene = {
   // on a phone: the two of them, Diddy and the moon
   focus: { x: 26, y: 18, w: 104, h: 70 },
   hits: HITS,
+  diddy: () => ({ x: 31 + 10, y: RIM + 1 - DIDDY_TOWEL.length + 9.5 }),
   label: 'Ashaël et Jorren dans le bain de pierre de leur balcon, de dos, face à la baie qui fume. Diddy, une serviette sur la tête, est assis sur le rebord.',
   draw,
 };

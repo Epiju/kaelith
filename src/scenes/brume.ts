@@ -341,6 +341,7 @@ export const BRUME: LivingScene = {
   H,
   focus: { x: 46, y: 26, w: 110, h: 62 },
   hits: HITS,
+  diddy: () => ({ x: DID.x, y: DID.floor - 5.5 }),
   label: 'Oriandre au crépuscule, dans la brume. Jorren devant le mur des Parchemins Sans Destinataire ; de l’autre côté de la rue, Ashaël et Diddy.',
   draw,
 };

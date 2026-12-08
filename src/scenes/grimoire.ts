@@ -322,6 +322,7 @@ export const GRIMOIRE: LivingScene = {
   H,
   focus: { x: 26, y: 34, w: 110, h: 56 },
   hits: HITS,
+  diddy: () => ({ x: 108, y: 88 - 5.5 }),
   label: 'Le soir, au bord d’un promontoire au printemps : Ashaël et Jorren assis de dos face au couchant, le navire au loin, le grimoire ouvert sur l’herbe.',
   draw,
 };

@@ -593,6 +593,7 @@ export const CHARDONS: LivingScene = {
   H,
   focus: { x: 38, y: 0, w: 92, h: 84 },
   hits: HITS,
+  diddy: () => ({ x: 104 + 10, y: LEDGE + 1 - DIDDY.length + 9.5 }),
   label: 'Une nuit d’été au pied de la citadelle sur son rocher. Ashaël et Jorren, de dos, accoudés à une terrasse ; au-dessus de l’esplanade flotte le dé des bardes.',
   draw,
 };

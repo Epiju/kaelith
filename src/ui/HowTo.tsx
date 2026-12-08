@@ -81,7 +81,7 @@ const STEPS: { title: string; text: string; frames: Frame[] }[] = [
   },
   {
     title: 'Un coup de pouce ?',
-    text: 'Bloquée ? Chaque île a son aide : Diddy éternue une lettre, une perle en offre une… Mais l’aide peut coûter une étoile.',
+    text: 'Bloquée ? « Indice » : Diddy te souffle une définition plus facile, c’est gratuit. Encore bloquée ? « Lettre » en révèle une au hasard, mais cette aide-là peut coûter une étoile.',
     frames: [
       { dur: 0.8, entries: FULL, solved: ACROSS, word: 'down', cursor: 3, point: 'hint', stars: 3 },
       { dur: 0.3, entries: FULL, solved: ACROSS, word: 'down', cursor: 3, point: 'hint', press: true, stars: 3 },
@@ -182,7 +182,7 @@ function Demo({ step }: { step: number }) {
       <g class={`demo-hint ${f.point === 'hint' && f.press ? 'pressed' : ''}`} transform="translate(206,8)">
         <rect width="84" height="28" rx="14" />
         <text x="42" y="18.5" text-anchor="middle">
-          Atchoum
+          Lettre
         </text>
       </g>
       {f.sneeze && (

@@ -201,7 +201,7 @@ describe('play', () => {
     let st = initialState(pz);
     st = typeLetter(pz, st, 'C'); // C is right, cursor moves to R
     st = selectCell(pz, st, 0); // back on the right C
-    const hinted = revealLetter(pz, st);
+    const hinted = revealLetter(pz, st, () => 0);
     expect(hinted.revealed).toEqual([1]);
     expect(hinted.entries[1]).toBe('R');
     expect(hinted.cursor).toBe(2); // ready for the next letter
@@ -209,6 +209,18 @@ describe('play', () => {
     for (const ch of 'CRISTAL') done = typeLetter(pz, { ...done }, ch);
     done = selectCell(pz, { ...done, cursor: 0, dir: 'across' }, 0);
     expect(revealLetter(pz, { ...done, dir: 'across' })).toEqual({ ...done, dir: 'across' });
+  });
+
+  it('a hint picks any letter not yet right, and leaves the cursor on its open square', () => {
+    const st = initialState(pz); // on the C of CRISTAL, everything empty
+    const last = revealLetter(pz, st, () => 0.999);
+    expect(last.revealed).toEqual([6]); // the L, the last of the seven
+    expect(last.entries[6]).toBe('L');
+    expect(last.cursor).toBe(st.cursor); // she was about to type the C: it is still hers to type
+    const seen = new Set<number>();
+    for (let k = 0; k < 40; k++) seen.add(revealLetter(pz, st).revealed[0]!);
+    expect(seen.size).toBeGreaterThan(2); // not always the same square
+    for (const i of seen) expect(pz.wordById.get('1a')?.cells ?? [0, 1, 2, 3, 4, 5, 6]).toContain(i);
   });
 
   it('a letter typed on a locked square goes in the next free one', () => {

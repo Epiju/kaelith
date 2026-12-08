@@ -39,6 +39,8 @@ export interface LivingScene {
   /** said by screen readers */
   label: string;
   draw(ctx: CanvasRenderingContext2D, t: number, s: number, st: SceneState): void;
+  /** where Diddy's mouth is, in stitches (for his speech bubble); it may depend on the island's progress */
+  diddy?: (progress: number) => { x: number; y: number };
 }
 
 /** A steady clock for each moving thing: phase in [0,1) for a period in seconds. */

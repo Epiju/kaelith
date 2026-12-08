@@ -23,6 +23,7 @@ import { setVoicing, sfx } from '../audio/sound.ts';
 import { bandFor } from '../audio/bands.ts';
 import { IslandFinale } from './IslandFinale.tsx';
 import { Balloon } from './Balloon.tsx';
+import { DiddySays, type SayAt } from './DiddySays.tsx';
 import { StitchG } from '../art/Stitched.tsx';
 import { starsFor } from '../game/badges.ts';
 import { CHAPTER_SCENES } from '../scenes/index.ts';
@@ -33,13 +34,14 @@ import { Confetti } from './Confetti.tsx';
 
 const ROWS = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'];
 
-const HINT: Record<Island['id'], { label: string; title: string }> = {
-  brume: { label: 'Un souffle', title: 'Le vent d’Oriandre souffle une lettre' },
-  tapis: { label: 'Atchoum', title: 'Diddy éternue une lettre' },
-  perles: { label: 'Une perle', title: 'Une perle contre une lettre' },
-  grimoire: { label: 'Une note', title: 'Une note d’Ashaël dans la marge' },
-  chardons: { label: 'Un dé', title: 'Lancer le dé des bardes pour une lettre' },
-  enfers: { label: 'Un œuf', title: 'Un œuf cuit à la vapeur contre une lettre' },
+/** How each island gives a letter (its sound, and the button's tooltip). */
+const HINT: Record<Island['id'], string> = {
+  brume: 'Le vent d’Oriandre souffle une lettre du mot',
+  tapis: 'Diddy éternue une lettre du mot',
+  perles: 'Une perle contre une lettre du mot',
+  grimoire: 'Une note d’Ashaël dans la marge : une lettre du mot',
+  chardons: 'Le dé des bardes donne une lettre du mot',
+  enfers: 'Un œuf cuit à la vapeur contre une lettre du mot',
 };
 
 export type PlayEvent = { type: 'word'; combo: number } | { type: 'wrong' } | { type: 'hint' } | { type: 'secret' } | { type: 'gold' };
@@ -234,8 +236,12 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   const [nudge, setNudge] = useState<{ n: number; text: string } | null>(null);
   const stRef = useRef(st);
   stRef.current = st;
-  // the hint ladder, per word: 1 = Diddy's second clue shown, 2 = the word checked; then letters are revealed
-  const [ladder, setLadder] = useState<Record<string, number>>({});
+  // the words Diddy has given his easier clue for (it stays under the clue); and the clue he is saying now
+  const [asked, setAsked] = useState<string[]>([]);
+  const [say, setSay] = useState<{ text: string; n: number; at: SayAt; leaving: boolean } | null>(null);
+  const root = useRef<HTMLElement>(null);
+  const topScene = useRef<HTMLDivElement>(null);
+  const sceneFrame = useRef<{ s: number; x0: number; y0: number } | null>(null);
   // letters marked as wrong ("frayed"): by a check, on a second miss, or as you type in the gentle mode
   const [frayed, setFrayed] = useState<number[]>([]);
   const misses = useRef<Record<string, number>>({});
@@ -372,25 +378,56 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     prevStars.current = stars;
   }, [stars]);
 
-  const rung = st.solved.includes(word.id) ? 2 : (ladder[word.id] ?? (word.hint ? 0 : 2));
-  const hint = () => {
+  /**
+   * Where Diddy's bubble goes: from his mouth in the scene when he is in sight (beside his head, on the side
+   * with more room), otherwise under the Indice button.
+   */
+  const sayAt = (): SayAt => {
+    const main = root.current!;
+    const mr = main.getBoundingClientRect();
+    const box = topScene.current;
+    const f = sceneFrame.current;
+    if (box && f && scene?.diddy) {
+      const r = box.getBoundingClientRect();
+      const m = scene.diddy(st.solved.length / pz.words.length);
+      const x = r.left + (m.x - f.x0) * f.s;
+      const y = r.top + (m.y - f.y0) * f.s;
+      // in sight: inside the scene's box, below the title bar (on a phone the bar covers the scene's top)
+      const bar = main.querySelector('.bar')?.getBoundingClientRect();
+      const top = wide ? r.top : Math.max(r.top, bar?.bottom ?? r.top);
+      if (x > r.left + 8 && x < r.right - 8 && y > top + 6 && y < r.bottom - 4) {
+        // the tail touches his cheek, by the mouth
+        const side = x - r.left > r.right - x ? 'left' : 'right';
+        const cheek = 5 * f.s;
+        return side === 'left'
+          ? { x: x - cheek - mr.left, y: y - mr.top, side, room: x - cheek - mr.left - 12 }
+          : { x: x + cheek - mr.left, y: y - mr.top, side, room: mr.right - (x + cheek) - 12 };
+      }
+    }
+    const b = main.querySelector('.diddy-btn')?.getBoundingClientRect();
+    return { x: (b ? b.left + b.width / 2 : mr.right - 60) - mr.left, y: (b ? b.bottom : 60) - mr.top, side: 'below', room: mr.width - 24 };
+  };
+
+  const closeSay = (n?: number) => {
+    setSay((v) => (v && (n === undefined || v.n === n) ? { ...v, leaving: true } : v));
+    later(0.3, () => setSay((v) => (v?.leaving && (n === undefined || v.n === n) ? null : v)));
+  };
+
+  /** Free: Diddy says the word's easier clue, in his own voice, from where he sits in the scene. */
+  const askDiddy = () => {
+    if (done || !word.hint || st.solved.includes(word.id)) return;
+    const n = Date.now();
+    setAsked((a) => (a.includes(word.id) ? a : [...a, word.id]));
+    setSay({ text: word.hint, n, at: sayAt(), leaving: false });
+    setPulse({ id: 'diddy', n });
+    sfx.babble('diddy', word.hint);
+    // long enough to read it (about a second for every fifteen letters), then it goes; the clue bar keeps it
+    later(Math.max(4.5, word.hint.length / 15 + 2), () => closeSay(n));
+  };
+
+  /** A letter of the word, picked at random among those not right yet: it counts as help (stars). */
+  const giveLetter = () => {
     if (done) return;
-    // first, free: Diddy's easier clue; then, free: check the word; only then a letter, which costs stars
-    if (rung === 0) {
-      setLadder((l) => ({ ...l, [word.id]: 1 }));
-      sfx.bark();
-      return;
-    }
-    if (rung === 1) {
-      setLadder((l) => ({ ...l, [word.id]: 2 }));
-      const off = word.cells.filter((i) => st.entries[i] && st.entries[i] !== pz.cells[i]!.solution);
-      setFrayed((f) => [...new Set([...f, ...off])]);
-      const n = Date.now();
-      setNudge({ n, text: off.length ? (off.length === 1 ? 'Une lettre est effilochée.' : `${off.length} lettres sont effilochées.`) : 'Tout est juste pour l’instant !' });
-      later(2.6, () => setNudge((v) => (v?.n === n ? null : v)));
-      off.length ? sfx.wrong() : sfx.pop(1.2);
-      return;
-    }
     const next = revealLetter(pz, st);
     if (next === st) return;
     sfx.hint(island.id);
@@ -503,11 +540,11 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   const wrongCells = useMemo(() => new Set(st.wrong ? pz.wordById.get(st.wrong)!.cells : []), [st.wrong]);
 
   return (
-    <main class={`screen puzzle theme-${island.id} dusk isl-${island.id}`}>
+    <main ref={root} class={`screen puzzle theme-${island.id} dusk isl-${island.id}`}>
       {scene && (
-        <div class="top-scene" style={{ height: `${fit.top + 4 + fit.pic + 8}px` }}>
+        <div class="top-scene" ref={topScene} style={{ height: `${fit.top + 4 + fit.pic + 8}px` }}>
           {/* (it is stitched in from its chart once the chapter card is closed: so the card does not hide it) */}
-          <LivingView key={`${wide ? 'wide' : 'band'}${showCard ? '-card' : ''}`} reveal={showCard ? 0 : 1.5} scene={scene} fit={wide ? 'cover' : 'focus'} progress={st.solved.length / pz.words.length} pulse={pulse} nap={nap} onTouch={(id) => (sfx.secret(id), onEvent?.({ type: 'secret' }))} />
+          <LivingView key={`${wide ? 'wide' : 'band'}${showCard ? '-card' : ''}`} reveal={showCard ? 0 : 1.5} scene={scene} fit={wide ? 'cover' : 'focus'} progress={st.solved.length / pz.words.length} pulse={pulse} nap={nap} onFrame={(f) => (sceneFrame.current = f)} onTouch={(id) => (sfx.secret(id), onEvent?.({ type: 'secret' }))} />
           {balloon > 0 && <Balloon key={balloon} island={island.id} onGone={() => setBalloon(0)} />}
         </div>
       )}
@@ -532,18 +569,35 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
             </span>
           </p>
         </button>
-        <button
-          type="button"
-          class={`hint-btn rung-${rung}`}
-          title={rung === 0 ? 'Diddy souffle une autre définition (gratuit)' : rung === 1 ? 'Vérifier les lettres du mot (gratuit)' : HINT[island.id].title}
-          onClick={hint}
-          disabled={done}
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M8 1v4M8 11v4M1 8h4M11 8h4M3 3l2.2 2.2M10.8 10.8L13 13M13 3l-2.2 2.2M5.2 10.8L3 13" />
-          </svg>
-          {rung === 0 ? 'Indice' : rung === 1 ? 'Vérifier' : HINT[island.id].label}
-        </button>
+        <div class="hint-pair">
+          <button
+            type="button"
+            class="hint-btn diddy-btn"
+            title="Diddy souffle une définition plus facile (gratuit)"
+            aria-label="Indice de Diddy : une définition plus facile, gratuite"
+            onClick={askDiddy}
+            disabled={done || !word.hint || st.solved.includes(word.id)}
+          >
+            <svg viewBox="0 0 20 10" width="26" height="13" aria-hidden="true">
+              <StitchG name="makihead" s={1} />
+            </svg>
+            <span>Indice</span>
+          </button>
+          <button
+            type="button"
+            class="hint-btn letter-btn"
+            title={`${HINT[island.id]} (au hasard ; une aide compte pour les étoiles)`}
+            aria-label="Révéler une lettre du mot, au hasard (compte pour les étoiles)"
+            onClick={giveLetter}
+            disabled={done || st.solved.includes(word.id)}
+          >
+            <svg class="ico" viewBox="0 0 18 18" width="17" height="17" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="13" height="13" rx="2.5" />
+              <path d="M6 12.5l3-7 3 7M7.2 10h3.6" />
+            </svg>
+            <span>Lettre</span>
+          </button>
+        </div>
       </header>
 
       <div class="stage" ref={stage}>
@@ -661,7 +715,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
             <span class="clue-body">
               {word.clue} <span class="enum">{word.enumeration}</span>
             </span>
-            {rung >= 1 && word.hint && !st.solved.includes(word.id) && <span class="clue-hint">Diddy : « {word.hint} »</span>}
+            {asked.includes(word.id) && word.hint && !st.solved.includes(word.id) && <span class="clue-hint">Diddy : « {word.hint} »</span>}
           </span>
           <span class="sr-only"> (touche pour changer de sens)</span>
         </button>
@@ -702,6 +756,10 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       </div>
       )}
 
+      {say && <DiddySays text={say.text} at={say.at} leaving={say.leaving} onClose={() => closeSay(say.n)} />}
+      <span class="sr-only" aria-live="polite">
+        {say ? `Diddy : ${say.text}` : ''}
+      </span>
       {finale && (
         <IslandFinale
           island={island}

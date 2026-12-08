@@ -310,7 +310,7 @@ export const sfx = {
    * A line said aloud, in the heroes' own babble: one little vowel for every other letter of what they say,
    * low and slow for Jorren, higher and quicker for Ashaël; a question goes up at the end.
    */
-  babble(who: 'jorren' | 'ashael', text: string) {
+  babble(who: 'jorren' | 'ashael' | 'diddy', text: string) {
     const a = sfxOut();
     if (!a) return;
     const { c, out } = a;
@@ -318,17 +318,17 @@ export const sfx = {
       .normalize('NFD')
       .toLowerCase()
       .replace(/[^a-z]/g, '');
-    const syl = [...letters].filter((_, i) => i % 2 === 0).slice(0, 12);
-    const jor = who === 'jorren';
-    const base = jor ? 150 : 265;
-    const gap = jor ? 0.085 : 0.072;
+    // Diddy yaps: higher, quicker, shorter, and only in round vowels (a wouf, more or less)
+    const VOICES: Record<typeof who, [number, number, number, number]> = { jorren: [150, 0.085, 0.3, 12], ashael: [265, 0.072, 0.26, 12], diddy: [410, 0.062, 0.22, 9] };
+    const [base, gap, vol, most] = VOICES[who];
+    const syl = [...letters].filter((_, i) => i % 2 === 0).slice(0, most);
     const ask = text.includes('?');
     const t0 = c.currentTime + 0.02;
     syl.forEach((ch, k) => {
-      const v = ('aeiou'.includes(ch) ? ch : 'aeiou'[ch.charCodeAt(0) % 5]!) as keyof typeof VOWELS;
+      const v = (who === 'diddy' ? 'oua'[ch.charCodeAt(0) % 3]! : 'aeiou'.includes(ch) ? ch : 'aeiou'[ch.charCodeAt(0) % 5]!) as keyof typeof VOWELS;
       const last = k === syl.length - 1;
       const f = base * (1 + (Math.random() - 0.5) * 0.1) * (1 + Math.sin(k * 1.7) * 0.07) * (last && ask ? 1.25 : 1);
-      vowel(c, out, t0 + k * gap, gap * 0.95, f, f * (last ? (ask ? 1.3 : 0.82) : 1.03), VOWELS[v], jor ? 0.3 : 0.26, 0.008);
+      vowel(c, out, t0 + k * gap, gap * 0.95, f, f * (last ? (ask ? 1.3 : 0.82) : 1.03), VOWELS[v], vol, 0.008);
     });
   },
   start() {

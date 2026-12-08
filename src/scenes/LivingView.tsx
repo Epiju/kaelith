@@ -47,6 +47,8 @@ interface Props {
   nap?: boolean;
   /** the scene starts as its pattern chart, then is stitched in, in this many seconds (0: shown at once) */
   reveal?: number;
+  /** told how the scene is framed in the box (pixels per stitch, and the stitch at the box's top-left), on every resize */
+  onFrame?: (f: { s: number; x0: number; y0: number }) => void;
 }
 
 /** The order the stitches fill a chart in: an 8 × 8 Bayer matrix, so the picture comes in evenly all over. */
@@ -112,7 +114,7 @@ function chartOf(c: HTMLCanvasElement, s: number, x0: number, y0: number, dpr: n
  * It runs while on screen, rests when hidden, and holds still for people who asked their device for less motion,
  * moving only for a moment after a touch.
  */
-export function LivingView({ scene, progress = 1, class: cls, fps = 12, interactive = true, onTouch, start = 30, fit = 'cover', overlay, hits, cue, cueLength = 7, pulse, nap = false, reveal = 0 }: Props) {
+export function LivingView({ scene, progress = 1, class: cls, fps = 12, interactive = true, onTouch, start = 30, fit = 'cover', overlay, hits, cue, cueLength = 7, pulse, nap = false, reveal = 0, onFrame }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const cvs = useRef<HTMLCanvasElement>(null);
   const taps = useRef<Tap[]>([]);
@@ -130,6 +132,8 @@ export function LivingView({ scene, progress = 1, class: cls, fps = 12, interact
   }, [pulse?.n]);
   const touched = useRef(onTouch);
   touched.current = onTouch;
+  const framed = useRef(onFrame);
+  framed.current = onFrame;
   const over = useRef(overlay);
   over.current = overlay;
 
@@ -160,6 +164,7 @@ export function LivingView({ scene, progress = 1, class: cls, fps = 12, interact
       c.width = Math.round(r.width * dpr);
       c.height = Math.round(r.height * dpr);
       view.current = frame(scene, r.width, r.height, fit);
+      framed.current?.({ ...view.current });
       dirty = true;
       // a new size mid-reveal: the chart no longer fits, so the picture simply shows
       if (chart && (chart.width !== c.width || chart.height !== c.height)) revealing = false;
