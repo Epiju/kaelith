@@ -31,17 +31,18 @@ import { LivingView } from '../scenes/LivingView.tsx';
 import { DESK, LAND, useMedia, WIDE } from './useMedia.ts';
 import { useComfort } from './prefs.ts';
 import { Confetti } from './Confetti.tsx';
+import { comboLine } from '../game/combos.ts';
 
 const ROWS = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'];
 
 /** How each island gives a letter (its sound, and the button's tooltip). */
 const HINT: Record<Island['id'], string> = {
-  brume: 'Le vent d’Oriandre souffle une lettre du mot',
+  brume: 'Une bourrasque d’Oriandre souffle une lettre du mot',
   tapis: 'Diddy éternue une lettre du mot',
   perles: 'Une perle contre une lettre du mot',
   grimoire: 'Une note d’Ashaël dans la marge : une lettre du mot',
-  chardons: 'Le dé des bardes donne une lettre du mot',
-  enfers: 'Un œuf cuit à la vapeur contre une lettre du mot',
+  chardons: 'Un jet de dé donne une lettre du mot',
+  enfers: 'La source chaude fait remonter une lettre du mot',
 };
 
 export type PlayEvent = { type: 'word'; combo: number } | { type: 'wrong' } | { type: 'hint' } | { type: 'secret' } | { type: 'gold' };
@@ -81,7 +82,6 @@ function Key({ wide, label, onPress, children, k }: { wide?: boolean; label?: st
   );
 }
 
-const PRAISE = ['Bravo !', 'Brodé !', 'Joli point !', 'Magique !', 'Pile poil !', 'Bien vu !', 'Ça brille !', 'Wouf !'];
 
 interface Props {
   island: Island;
@@ -100,14 +100,20 @@ interface Props {
   goldSeen?: boolean;
 }
 
-/** A found word: its line of the story, and the island's picture taking one step forward. */
+/**
+ * A found word: its line of the story, and how it was found (a praise, or the combo and its in-joke). It never
+ * covers the grid: on a phone it sits under the title bar, over the scene (or over the title bar when the scene
+ * has no room), and on a computer it is the caption of the framed scene. Taps go through it: she keeps playing.
+ */
 function Moment({
   island,
   wordId,
   solved,
   leaving,
   combo,
-  onClose,
+  line,
+  top,
+  barH,
   picture,
 }: {
   island: Island;
@@ -115,28 +121,36 @@ function Moment({
   solved: number;
   leaving: boolean;
   combo: number;
-  onClose: () => void;
+  line: string;
+  /** pixels from the top of the screen for a banner under the title bar, 'bar' for one over it, null for the scene's caption */
+  top: number | 'bar' | null;
+  /** the title bar's height, which a card over the bar keeps within */
+  barH?: number;
   /** islands with a living scene show the progress there instead */
   picture: boolean;
 }) {
   const w = island.puzzle.wordById.get(wordId)!;
-  // the more words in a row, the sillier it gets, up to the bards' best roll
-  const [praise] = useState(() => (combo >= 5 ? 'Vingt naturel !!' : combo === 4 ? 'Coup critique !' : combo === 3 ? 'Enchanté !' : combo === 2 ? 'Joli !' : PRAISE[Math.floor(Math.random() * PRAISE.length)]!));
   const [n, setN] = useState(solved - 1);
   useEffect(() => {
     const t = setTimeout(() => setN(solved), 450);
     return () => clearTimeout(t);
   }, []);
   return (
-    <button type="button" class={leaving ? 'moment leaving' : 'moment'} onClick={onClose} aria-live="polite">
-      <span class={`praise c${Math.min(5, combo)}`} aria-hidden="true">
-        {praise}
-        {combo >= 2 && <span class="combo">Combo ×{combo}</span>}
+    <div
+      class={`moment ${top === null ? 'caption' : 'banner'} ${top === 'bar' ? 'over-bar' : ''} ${leaving ? 'leaving' : ''}`}
+      style={typeof top === 'number' ? { top: `${top}px` } : top === 'bar' ? { '--bar-h': `${barH ?? 70}px` } : undefined}
+      role="status"
+    >
+      <span class="moment-head">
+        <span class="moment-word">{w.display}</span>
+        <span class={`praise c${Math.min(5, combo)}`}>
+          {combo >= 2 && <b class="combo">Combo ×{combo}</b>}
+          {line}
+        </span>
       </span>
       {picture && <ProgressPicture theme={island.id} solved={n} total={island.puzzle.words.length} />}
-      <span class="moment-word">{w.display}</span>
       {w.fragment && <span class="moment-text">{w.fragment}</span>}
-    </button>
+    </div>
   );
 }
 
@@ -224,7 +238,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     };
   }, []);
   const [showCard, setShowCard] = useState(!seenIntro && !done);
-  const [moment, setMoment] = useState<{ id: string; leaving: boolean; combo: number } | null>(null);
+  const [moment, setMoment] = useState<{ id: string; leaving: boolean; combo: number; line: string; top: number | 'bar' | null } | null>(null);
   const word = currentWord(pz, st);
   // words found in a row with no hint and no wrong word in between
   const combo = useRef(0);
@@ -242,6 +256,8 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   const root = useRef<HTMLElement>(null);
   const topScene = useRef<HTMLDivElement>(null);
   const sceneFrame = useRef<{ s: number; x0: number; y0: number } | null>(null);
+  // the title bar's height: a found word's card shown over the bar keeps within it
+  const barH = useRef(70);
   // letters marked as wrong ("frayed"): by a check, on a second miss, or as you type in the gentle mode
   const [frayed, setFrayed] = useState<number[]>([]);
   const misses = useRef<Record<string, number>>({});
@@ -298,7 +314,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       later(0.55, () => setFinale(true));
     } else {
       const id = fresh[fresh.length - 1]!;
-      setMoment({ id, leaving: false, combo: combo.current });
+      setMoment({ id, leaving: false, ...comboLine(combo.current), top: momentTop() });
       later(5.6, () => closeMoment(id));
     }
   }, [st]);
@@ -379,6 +395,20 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   }, [stars]);
 
   /**
+   * Where a found word's card goes: the scene's caption on a computer (null); on a phone, under the title bar when
+   * the scene between the bar and the grid has room for it, otherwise over the bar ('bar'). Never on the grid.
+   */
+  const momentTop = (): number | 'bar' | null => {
+    if (wide && scene) return null;
+    const main = root.current;
+    const bar = main?.querySelector('.bar')?.getBoundingClientRect();
+    const board = main?.querySelector('.board')?.getBoundingClientRect();
+    if (!main || !bar || !board) return 'bar';
+    barH.current = Math.round(bar.height);
+    return board.top - bar.bottom >= 84 ? bar.bottom - main.getBoundingClientRect().top + 2 : 'bar';
+  };
+
+  /**
    * Where Diddy's bubble goes: from his mouth in the scene when he is in sight (beside his head, on the side
    * with more room), otherwise under the Indice button.
    */
@@ -417,6 +447,8 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   const askDiddy = () => {
     if (done || !word.hint || st.solved.includes(word.id)) return;
     const n = Date.now();
+    // help, even free, ends the combo: a combo is words found all alone
+    combo.current = 0;
     setAsked((a) => (a.includes(word.id) ? a : [...a, word.id]));
     setSay({ text: word.hint, n, at: sayAt(), leaving: false });
     setPulse({ id: 'diddy', n });
@@ -546,6 +578,9 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
           {/* (it is stitched in from its chart once the chapter card is closed: so the card does not hide it) */}
           <LivingView key={`${wide ? 'wide' : 'band'}${showCard ? '-card' : ''}`} reveal={showCard ? 0 : 1.5} scene={scene} fit={wide ? 'cover' : 'focus'} progress={st.solved.length / pz.words.length} pulse={pulse} nap={nap} onFrame={(f) => (sceneFrame.current = f)} onTouch={(id) => (sfx.secret(id), onEvent?.({ type: 'secret' }))} />
           {balloon > 0 && <Balloon key={balloon} island={island.id} onGone={() => setBalloon(0)} />}
+          {moment?.top === null && (
+            <Moment key={moment.id} island={island} wordId={moment.id} solved={st.solved.length} leaving={moment.leaving} combo={moment.combo} line={moment.line} top={null} picture={false} />
+          )}
         </div>
       )}
       <header class="bar">
@@ -601,18 +636,6 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       </header>
 
       <div class="stage" ref={stage}>
-        {moment && (
-          <Moment
-            key={moment.id}
-            island={island}
-            wordId={moment.id}
-            solved={st.solved.length}
-            leaving={moment.leaving}
-            combo={moment.combo}
-            onClose={() => closeMoment()}
-            picture={!scene}
-          />
-        )}
         {scene && fit.pic === 0 && !wide && !land && postcard > 0 && (
           <div class="postcard" key={postcard} aria-hidden="true" onAnimationEnd={() => setPostcard(0)}>
             <LivingView scene={scene} fit="focus" progress={st.solved.length / pz.words.length} cue="word" cueLength={3} interactive={false} />
@@ -756,6 +779,20 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       </div>
       )}
 
+      {moment && moment.top !== null && (
+        <Moment
+          key={moment.id}
+          island={island}
+          wordId={moment.id}
+          solved={st.solved.length}
+          leaving={moment.leaving}
+          combo={moment.combo}
+          line={moment.line}
+          top={moment.top}
+          barH={barH.current}
+          picture={!scene}
+        />
+      )}
       {say && <DiddySays text={say.text} at={say.at} leaving={say.leaving} onClose={() => closeSay(say.n)} />}
       <span class="sr-only" aria-live="polite">
         {say ? `Diddy : ${say.text}` : ''}

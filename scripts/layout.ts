@@ -5,7 +5,7 @@
  * Prints each grid so it can be checked by eye.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { generateLayout, renderAscii } from '../src/engine/layout.ts';
+import { generateLayout, lightlyCrossed, renderAscii } from '../src/engine/layout.ts';
 import { normalizeAnswer, enumeration } from '../src/engine/normalize.ts';
 import { encode } from '../src/engine/codec.ts';
 
@@ -14,8 +14,10 @@ interface ContentWord {
   clue: string;
   /** a line of the story, shown when the word is found (it often names the answer, so it is scrambled too) */
   fragment?: string;
-  /** an easier, funnier second clue, told by Diddy: the first, free rung of the hints */
+  /** an easier, funnier second clue, told by Diddy (the free « Indice » button) */
   hint?: string;
+  /** a word of the story (rather than an everyday word): the grid tries hardest to cross it twice */
+  story?: boolean;
 }
 interface ContentIsland {
   id: string;
@@ -50,6 +52,7 @@ const islands = content.islands.map((isl) => {
     fragment: w.fragment ?? '',
     hint: w.hint ?? '',
     enumeration: enumeration(w.answer),
+    story: !!w.story,
   }));
   const dupes = words.filter((w, i) => words.findIndex((x) => x.answer === w.answer) !== i);
   if (dupes.length) throw new Error(`Mot en double dans ${isl.id} : ${dupes.map((d) => d.display).join(', ')}`);
@@ -70,6 +73,9 @@ const islands = content.islands.map((isl) => {
   const note = seed === base ? '' : `, seed ${seed} : à recopier dans "seed" pour la garder`;
   console.log(`\n${isl.name}  (${layout.width}×${layout.height}, ${layout.crossings} croisements${note})\n`);
   console.log(renderAscii(layout));
+  // a word crossed only once can only be found from its own clue: worth knowing when writing its clue
+  const once = lightlyCrossed(layout).map((id) => words.find((w) => w.id === id)!.display);
+  if (once.length) console.log(`\nCroisés une seule fois : ${once.join(', ')}`);
 
   return {
     id: isl.id,

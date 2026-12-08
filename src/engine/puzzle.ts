@@ -172,11 +172,17 @@ function firstOpenWord(pz: Puzzle, st: PlayState, from?: Word): Word | undefined
 }
 
 /** Tap on a cell: select it; tapping the selected cell again turns the direction. */
+/**
+ * A tap on a square. On a square of the word being played that another word crosses, it swaps to that other
+ * word (a second tap swaps back); elsewhere it moves there, keeping the direction when the square allows it.
+ */
 export function selectCell(pz: Puzzle, st: PlayState, index: number): PlayState {
   const cell = pz.cells[index];
   if (!cell) return st;
   let dir = st.dir;
-  if (index === st.cursor && cell.across && cell.down) dir = dir === 'across' ? 'down' : 'across';
+  const other: Dir = dir === 'across' ? 'down' : 'across';
+  const playing = pz.cells[st.cursor]?.[dir];
+  if (playing && cell[dir] === playing && cell[other]) dir = other;
   else if (!cell[dir]) dir = cell.across ? 'across' : 'down';
   return { ...st, cursor: index, dir, wrong: null };
 }

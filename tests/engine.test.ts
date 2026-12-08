@@ -179,12 +179,17 @@ describe('play', () => {
     expect(st.entries[7]).toBe('');
   });
 
-  it('tapping the selected crossing turns the direction', () => {
-    let st = initialState(pz);
+  it('a tap on the word being played swaps to the word crossing it there, and back', () => {
+    let st = initialState(pz); // playing CRISTAL, across
+    expect(st.dir).toBe('across');
+    st = selectCell(pz, st, 3); // its S, where SAFRAN crosses
+    expect(st.dir).toBe('down');
+    expect(st.cursor).toBe(3);
     st = selectCell(pz, st, 3);
     expect(st.dir).toBe('across');
-    st = selectCell(pz, st, 3);
-    expect(st.dir).toBe('down');
+    st = selectCell(pz, st, 1); // a square of CRISTAL that nothing crosses: just moves there
+    expect(st.dir).toBe('across');
+    expect(st.cursor).toBe(1);
   });
 
   it('reveals a letter and finishes the grid', () => {
@@ -200,7 +205,7 @@ describe('play', () => {
   it('a hint on a right letter reveals the next wrong one, and only counts when it does', () => {
     let st = initialState(pz);
     st = typeLetter(pz, st, 'C'); // C is right, cursor moves to R
-    st = selectCell(pz, st, 0); // back on the right C
+    st = { ...st, cursor: 0 }; // back on the right C, still playing CRISTAL
     const hinted = revealLetter(pz, st, () => 0);
     expect(hinted.revealed).toEqual([1]);
     expect(hinted.entries[1]).toBe('R');

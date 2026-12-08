@@ -7,245 +7,368 @@
     {
       "id": "brume",
       "name": "Les Parchemins d’Oriandre",
-      "progressLabel": "La brume se lève",
+      "progressLabel": "Le ciel s’éclaircit",
+      "seed": 1,
       "words": [
         {
           "answer": "Parchemin",
           "clue": "Vieux papier roulé, pour écrire un message",
           "fragment": "Jorren écrivit quelques lignes, brèves, presque timides, et les accrocha au mur des Parchemins Sans Destinataire.",
-          "hint": "Celui de Jorren s’est envolé du mur de l’auberge pour atterrir sur une joue. Je le rapporte toujours, même quand on ne le lance pas."
+          "hint": "Celui de Jorren s’est envolé du mur de l’auberge pour atterrir sur une joue. Je le rapporte toujours, même quand on ne le lance pas.",
+          "story": true
         },
         {
           "answer": "Brume",
           "clue": "Fine vapeur qui voile le paysage au petit matin",
           "fragment": "Cette année-là, la brume avalait les messages à peine scellés.",
-          "hint": "Pendant toute une année, elle a avalé les messages. Je m’y perds, puis je retrouve le chemin à l’odeur."
+          "hint": "Pendant toute une année, elle a avalé les messages. Je m’y perds, puis je retrouve le chemin à l’odeur.",
+          "story": true
         },
         {
           "answer": "Opale",
           "clue": "Pierre laiteuse qui a donné son nom à une côte de la Manche",
           "fragment": "Les mages appelaient ça une année d’opale : le brouillard marin s’attardait plus que de raison.",
-          "hint": "Les mages ont donné son nom à l’année où rien n’arriva. Elle brille, mais elle ne se mange pas : j’ai vérifié."
+          "hint": "Les mages ont donné son nom à l’année où rien n’arriva. Elle brille, mais elle ne se mange pas : j’ai vérifié.",
+          "story": true
         },
         {
           "answer": "Levain",
           "clue": "Pâte fermentée qui fait lever la miche, à l’ancienne",
           "fragment": "La boulangerie baignait dans une odeur de pâte levée et de miel chaud.",
-          "hint": "Au ___ qui Chante, ça sent la brioche et le miel chaud. J’ai léché la vitrine."
+          "hint": "Au ___ qui Chante, ça sent la brioche et le miel chaud. J’ai léché la vitrine.",
+          "story": true
         },
         {
           "answer": "Vent",
           "clue": "Il souffle et fait s’envoler les chapeaux",
           "fragment": "Un souffle descendit des hauteurs, arracha le feuillet du mur et le posa sur la joue d’Ashaël, comme un papillon épuisé.",
-          "hint": "Celui d’Oriandre a joué les facteurs : il a déposé un message sur une joue. Moi, il me retourne les oreilles."
+          "hint": "Celui d’Oriandre a joué les facteurs : il a déposé un message sur une joue. Moi, il me retourne les oreilles.",
+          "story": true
         },
         {
           "answer": "Oui",
           "clue": "Le contraire de non",
           "fragment": "Il ne restait qu’une poignée de mots. Un oui hésitant. Un oui tout de même.",
-          "hint": "Hésitant, mais un ___ tout de même. Mon mot préféré après « balade »."
+          "hint": "Hésitant, mais un ___ tout de même. Mon mot préféré après « balade ».",
+          "story": true
         },
         {
           "answer": "Safran",
           "clue": "Épice orangée qui colore la paella",
           "fragment": "Ashaël vivait sur un promontoire safran, où les maisons tiennent en équilibre au bord des falaises.",
-          "hint": "La couleur du chapeau d’Ashaël. Jaune-orange, comme mes croquettes préférées."
+          "hint": "La couleur du chapeau d’Ashaël. Jaune-orange, comme mes croquettes préférées.",
+          "story": true
         },
         {
           "answer": "Cristal",
           "clue": "Pierre transparente qui brille comme du verre",
           "fragment": "Deux sorciers qui soignaient tout le monde… sauf eux-mêmes. Et leurs cristaux se couvraient de fines lignes.",
-          "hint": "Chaque sorcier de Kaelith en porte un, plein de magie. Quand on se fatigue trop, il se fissure."
+          "hint": "Chaque sorcier de Kaelith en porte un, plein de magie. Quand on se fatigue trop, il se fissure.",
+          "story": true
         },
         {
           "answer": "Pain",
           "clue": "En baguette ou en miche, chez le boulanger",
           "fragment": "Ce soir-là, l’auberge était pleine : les plats circulaient, les pains craquaient sous les doigts.",
-          "hint": "Croûte qui craque, mie toute douce. Ils en ont partagé un sans se regarder. Moi, je l’aurais mangé."
+          "hint": "Croûte qui craque, mie toute douce. Ils en ont partagé un sans se regarder. Moi, je l’aurais mangé.",
+          "story": false
         },
         {
           "answer": "Mer",
           "clue": "Grande étendue d’eau salée",
           "fragment": "Quelques messages furent écrits, timidement, comme on jette une bouteille à la mer.",
-          "hint": "Tout en bas des falaises. On y jette des bouteilles avec des messages dedans. Elle est salée : j’ai goûté."
+          "hint": "Tout en bas des falaises. On y jette des bouteilles avec des messages dedans. Elle est salée : j’ai goûté.",
+          "story": false
         },
         {
           "answer": "Plume",
           "clue": "Elle couvre l’oiseau, et servait à écrire",
           "fragment": "Ce ne fut que le soir venu qu’elle prit la plume pour répondre.",
-          "hint": "J’en ai plein le dos, des dorées et des bleues. Ashaël en prend une pour répondre, le soir."
+          "hint": "J’en ai plein le dos, des dorées et des bleues. Ashaël en prend une pour répondre, le soir.",
+          "story": false
         },
         {
           "answer": "Regard",
           "clue": "On l’échange les yeux dans les yeux",
           "fragment": "Ils partagèrent les mêmes plats, rirent aux mêmes histoires, mais leurs regards se manquèrent.",
-          "hint": "Au premier dîner, assis face à face, ils n’en ont pas échangé un seul. Moi, je fixe tout le monde."
+          "hint": "Au premier dîner, assis face à face, ils n’en ont pas échangé un seul. Moi, je fixe tout le monde.",
+          "story": false
         }
-      ],
-      "seed": 1
+      ]
     },
     {
       "id": "tapis",
       "name": "Le Tapis des Six Charbons",
-      "progressLabel": "La bosse grandit",
+      "progressLabel": "Ça gonfle sous les pieds",
+      "seed": 1,
       "words": [
         {
           "answer": "Café",
-          "clue": "Noir, face à un latté, le vingt-sixième jour du sixième mois",
-          "fragment": "Un latté, un café noir. Le temps se dilata. Il s’arrondit.",
-          "hint": "Une boisson noire et amère. On m’interdit d’y goûter."
+          "clue": "On le prend serré, allongé ou crème",
+          "fragment": "Juste un café, se disait Ashaël. Ce vingt-sixième jour du sixième mois marqua pourtant la fin de l’année d’opale.",
+          "hint": "Un petit noir pour Jorren, au tout premier rendez-vous. Moi, je n’ai pas le droit d’y goûter : il paraît que je suis assez excité comme ça !",
+          "story": true
         },
         {
           "answer": "Cigale",
-          "clue": "Elle chante l’été et fait trembler une mage",
-          "fragment": "Au festival des lanternes, Jorren se plaça un demi-pas devant elle. Juste assez proche.",
-          "hint": "Un insecte qui chante tout l’été. Je lui ai couru après, en vain."
+          "clue": "Elle chante tout l’été, dans la fable avec la fourmi",
+          "fragment": "Au festival des lanternes, les cigales stridulaient. Ashaël les craignait ; Jorren se plaça un demi-pas devant elle, juste assez proche.",
+          "hint": "Elle crie dans les pins de Provence quand il fait chaud. Ashaël en a peur ; moi, je lui aboie dessus, de loin.",
+          "story": true
         },
         {
           "answer": "Latté",
-          "clue": "Doré, il brillait de leur propre mana",
-          "fragment": "Chaque latté devint une parenthèse douce : le rituel des lattés dorés.",
-          "hint": "Un café avec plein de lait mousseux. J’y ai mis le museau."
+          "clue": "___ macchiato, cousin plus doux du cappuccino",
+          "fragment": "Ils commandaient presque toujours la même chose : un latté doré. Chacun devint une parenthèse douce, un ancrage : le rituel des lattés dorés.",
+          "hint": "À chaque rendez-vous, ils en commandaient deux, tout dorés. Moi, on ne me sert qu’un bol d’eau : injuste !",
+          "story": true
         },
         {
           "answer": "Cloche",
-          "clue": "Trop aiguë, elle sonnait autrement quand ils entraient",
-          "fragment": "À force de revenir, l’auberge les reconnut : la sorcière safran et le mage du teal.",
-          "hint": "Elle fait ding-ding au-dessus de la porte. Je réponds wouf-wouf."
-        },
-        {
-          "answer": "Soixante",
-          "clue": "Autant de jours de sortilèges muets",
-          "fragment": "Pendant ces soixante jours, leur rituel ne changea presque pas. Tout ce qui se tissait autour d’eux, si.",
-          "hint": "Six fois dix. Ou le nombre de siestes que j’ai faites sur ce tapis."
-        },
-        {
-          "answer": "Diddy",
-          "clue": "Il plonge le museau dans la mousse et éternue des étincelles",
-          "fragment": "Il plongea le museau dans la mousse de Jorren et éternua des étincelles dorées.",
-          "hint": "C’est moi ! Le plus beau, le plus doux, le plus éternuant."
-        },
-        {
-          "answer": "Bosse",
-          "clue": "Elle grandissait sous leurs pieds sans qu’ils la voient",
-          "fragment": "Chaque rire, chaque soupir soulagé glissait dans les fibres. Et la bosse grandissait.",
-          "hint": "Ce qui gonfle sous un tapis. Ce n’est pas moi, promis."
+          "clue": "Elle sonne à l’église le dimanche matin",
+          "fragment": "À l’entrée des Six Charbons tintait une cloche trop aiguë. Au fil des jours, elle se mit à sonner autrement quand ils entraient.",
+          "hint": "À Pâques, elle revient de Rome avec des œufs en chocolat, interdits aux chiens. Celle des Six Charbons faisait un ding trop aigu.",
+          "story": true
         },
         {
           "answer": "Tapis",
-          "clue": "On le fait au poker, le leur a fini par craquer",
-          "fragment": "Un tapis banal, un peu râpé, un peu bancal. Facile à ignorer.",
-          "hint": "On s’essuie les pattes dessus. Moi, je dors dessus."
+          "clue": "Il couvre le sol du salon et vole dans les contes d’Orient",
+          "fragment": "Leur place était au fond, près d’un tapis ancien aux motifs effacés : un peu râpé, un peu bancal, facile à ignorer.",
+          "hint": "Glisser sous le ___, c’est cacher ce qu’on n’ose pas dire. Moi, j’y cache surtout mes croquettes.",
+          "story": true
+        },
+        {
+          "answer": "Bosse",
+          "clue": "Le dromadaire n’en a qu’une, le chameau deux",
+          "fragment": "Sous leurs pieds, une petite bosse apparut, minuscule. Puis elle grandit, d’une épaisseur de parchemin, puis de deux, puis davantage.",
+          "hint": "Je m’en fais une au front quand je fonce dans un pied de table. Celle de l’auberge grandissait sous leurs pieds : ce n’était pas moi, promis !",
+          "story": true
+        },
+        {
+          "answer": "Soixante",
+          "clue": "Trois fois vingt, ou six fois dix",
+          "fragment": "Pendant soixante jours, leur rituel ne changea presque pas. Mais tout ce qui se tissait autour d’eux, si.",
+          "hint": "Comme les minutes d’une heure, ou les jours de sortilèges muets. Moi, sur mes pattes, je ne compte que jusqu’à quatre.",
+          "story": true
+        },
+        {
+          "answer": "Moi aussi",
+          "clue": "Réponse à « Je t’aime » quand c’est réciproque",
+          "fragment": "« Je crois que… », commença Jorren, mais sa voix se brisa. Ashaël inspira doucement. « Moi aussi », dit-elle simplement.",
+          "hint": "« J’ai faim ! — ___ ! » : c’est ma réponse à tout. Ashaël l’a dit à Jorren, et ce n’était pas pour le goûter.",
+          "story": true
+        },
+        {
+          "answer": "Porte",
+          "clue": "On la pousse pour entrer, on la claque en partant",
+          "fragment": "Quand Ashaël poussa la porte, Jorren était déjà là. Ils ne savaient pas encore qu’ils venaient d’en ouvrir une autre.",
+          "hint": "Ashaël l’a poussée, et Jorren a levé les yeux. Moi, je gratte dessus dès que j’entends « promenade ».",
+          "story": false
+        },
+        {
+          "answer": "Tasse",
+          "clue": "Pleine de chocolat chaud, on la pose sur une soucoupe",
+          "fragment": "Un soir, Jorren observa la tasse d’Ashaël dans la lumière du couchant : elle semblait briller. C’était leur propre mana.",
+          "hint": "Celle d’Ashaël s’est mise à briller toute seule au soleil couchant. Moi, la mienne s’appelle une gamelle.",
+          "story": false
+        },
+        {
+          "answer": "Lait",
+          "clue": "Il est blanc, et c’est la vache qui le donne",
+          "fragment": "Couché à leurs pieds, Diddy plongeait parfois le museau dans la mousse de lait de Jorren, et il éternuait des étincelles dorées.",
+          "hint": "Le chat le lape dans sa soucoupe. Moi, j’ai plongé le museau dans la mousse de celui de Jorren : moustache blanche garantie !",
+          "story": false
+        },
+        {
+          "answer": "Rue",
+          "clue": "Voie de la ville, avec ses trottoirs et son nom sur une plaque",
+          "fragment": "Elle le raccompagnait jusqu’à un tournant… puis un peu plus loin… puis jusqu’à sa rue… puis jusqu’à chez lui.",
+          "hint": "Ashaël raccompagnait Jorren jusqu’au tournant, puis jusqu’à sa ___. Moi, je reniflais chaque pavé.",
+          "story": false
         }
       ]
     },
     {
       "id": "perles",
       "name": "La Ville des Perles",
-      "progressLabel": "Les lanternes s’allument",
+      "progressLabel": "Les lumières s’allument",
+      "seed": 1,
       "words": [
         {
-          "answer": "Nacelle",
-          "clue": "Céleste, elle les a emportés au-dessus des vagues",
-          "fragment": "Le huitième jour des douze lunes, la nacelle glissa hors du port dans un frémissement de lumière.",
-          "hint": "Le panier qui vole sous un ballon. J’avais un peu le vertige."
-        },
-        {
-          "answer": "Dragon",
-          "clue": "Distrait, il aurait renversé une île entière",
-          "fragment": "On disait l’île née d’une goutte de thé brûlant, renversée par un dragon distrait.",
-          "hint": "Grand, vert, il crache du feu. Ou il renverse du thé, ça dépend."
-        },
-        {
-          "answer": "Perles",
-          "clue": "Fragments de nuit sucrée qui éclatent sous la dent",
-          "fragment": "Ils goûtèrent un thé sombre dont les perles semblaient se réchauffer toutes seules.",
-          "hint": "Des petites boules noires au fond du thé. Elles roulent sous les meubles."
-        },
-        {
-          "answer": "Osmanthe",
-          "clue": "Sa fleur parfume le thé et prédit les vents",
-          "fragment": "Au marché, des fleurs d’osmanthe flottaient dans des bols d’eau chaude pour prédire les vents.",
-          "hint": "Une petite fleur orange qui sent l’abricot. Je l’ai reniflée très fort."
-        },
-        {
-          "answer": "Lanterne",
-          "clue": "Si nombreuses ici qu’on dirait un ciel à l’envers",
-          "fragment": "Des lanternes suspendues si nombreuses qu’on aurait dit un ciel inversé.",
-          "hint": "Une lumière en papier qu’on accroche. Je n’aboie plus dessus. Presque plus."
-        },
-        {
-          "answer": "Taverne",
-          "clue": "Ici, elle flotte et son plancher respire",
-          "fragment": "Les tavernes flottantes vibraient doucement sous leurs pas, comme si elles respiraient.",
-          "hint": "On y boit, on y chante, et il y a des miettes sous les tables."
-        },
-        {
-          "answer": "Turquoise",
-          "clue": "La couleur des lanternes sur l’eau noire",
-          "fragment": "Sur la terrasse, un regard qui accueillait. Qui reconnaissait. Qui acceptait.",
-          "hint": "Entre le bleu et le vert, comme la mer des cartes postales."
+          "answer": "Rêve",
+          "clue": "On le fait en dormant, et on l’oublie souvent le matin",
+          "fragment": "Il en avait parlé comme on confie un vieux rêve auquel on ne croit plus vraiment. Et pourtant, Ashaël avait retenu chaque mot.",
+          "hint": "Celui de Jorren était tout vieux, et Ashaël s’en est souvenue mot pour mot. Le mien : un os grand comme une montagne.",
+          "story": true
         },
         {
           "answer": "Thé",
-          "clue": "Son royaume était un vieux rêve de Jorren",
-          "fragment": "Un rêve glissé au détour d’un latté. Ashaël en avait retenu chaque mot : ce serait son cadeau d’anniversaire.",
-          "hint": "Ça se boit chaud, en tasse. Moi, je préfère l’eau de ma gamelle."
+          "clue": "Vert ou noir, on le laisse infuser dans la tasse",
+          "fragment": "Jorren avait un jour évoqué le Royaume du Thé, presque distraitement, au détour d’un latté doré.",
+          "hint": "Le Royaume du ___ : on y est allés ! Il paraît qu’on le boit à cinq heures ; moi, je préfère l’eau des flaques.",
+          "story": true
+        },
+        {
+          "answer": "Cadeau",
+          "clue": "On l’offre emballé, pour un anniversaire",
+          "fragment": "Avant que les vents ne les séparent, Ashaël avait décidé en silence que ce voyage serait son cadeau d’anniversaire pour Jorren.",
+          "hint": "Ce voyage, c’était celui d’Ashaël pour Jorren, gardé secret jusqu’au bout ! Moi, j’offre des bâtons, et personne ne les déballe.",
+          "story": true
+        },
+        {
+          "answer": "Nacelle",
+          "clue": "Sous la montgolfière, elle emporte les passagers dans le ciel",
+          "fragment": "Le huitième jour des douze lunes, la nacelle céleste glissa hors du port dans un frémissement de lumière, filant au-dessus des vagues.",
+          "hint": "Un grand panier qui vole, et moi dedans, la truffe au vent ! La nôtre est partie d’un quai céleste, au-dessus des vagues.",
+          "story": true
+        },
+        {
+          "answer": "Dragon",
+          "clue": "Monstre ailé des légendes, qui crache du feu",
+          "fragment": "On disait l’île née d’une goutte brûlante, renversée un jour par un dragon distrait.",
+          "hint": "Un grand distrait, paraît-il : il a renversé une goutte brûlante, et pouf, une île est née ! Moi, quand je renverse ma gamelle, rien ne pousse.",
+          "story": true
+        },
+        {
+          "answer": "Lanterne",
+          "clue": "Lampe abritée derrière des vitres, qu’on porte ou qu’on suspend",
+          "fragment": "Ici, les couleurs semblaient peintes par un mage exagéré, et les lanternes suspendues étaient si nombreuses qu’on aurait dit un ciel inversé.",
+          "hint": "Chaque mot trouvé en allume une au-dessus du port ! Là-bas, elles étaient turquoise, et j’ai aboyé sur la première.",
+          "story": true
+        },
+        {
+          "answer": "Perles",
+          "clue": "Petites billes nacrées qu’on enfile pour faire un collier",
+          "fragment": "Ils goûtèrent enfin ces boissons constellées de petites perles noires, qui éclataient sous la dent comme des fragments de nuit sucrée.",
+          "hint": "La Ville des ___ porte bien son nom : ici, elles sont noires et sucrées. J’en ai caché une sous mon coussin.",
+          "story": true
+        },
+        {
+          "answer": "Taverne",
+          "clue": "Auberge d’autrefois où l’on venait boire et manger",
+          "fragment": "Ils s’arrêtèrent dans des tavernes flottantes dont les planchers vibraient doucement sous leurs pas, comme si elles respiraient.",
+          "hint": "Là-bas, elles flottaient au-dessus de l’eau et leur plancher respirait sous mes pattes. J’y ai cherché des miettes quand même.",
+          "story": true
+        },
+        {
+          "answer": "Miel",
+          "clue": "Doux et doré, il est fabriqué par les abeilles",
+          "fragment": "Ils burent un breuvage plus clair, presque floral, où les bulles de mana éclataient en laissant un goût de miel dans la bouche.",
+          "hint": "Sur une tartine, c’est le meilleur : ça colle aux moustaches. Là-bas, des bulles en laissaient le goût sur la langue.",
+          "story": false
+        },
+        {
+          "answer": "Rire",
+          "clue": "Ce qu’on fait aux éclats devant une bonne blague",
+          "fragment": "Des enfants couraient avec des bâtons enchantés qui changeaient la poussière en étincelles dorées, et Ashaël se surprenait à rire.",
+          "hint": "Ashaël n’arrêtait pas, au marché ! Moi, je ne sais pas faire, alors je remue la queue très fort.",
+          "story": false
+        },
+        {
+          "answer": "Bol",
+          "clue": "Récipient rond, sans poignée, pour le chocolat chaud du matin",
+          "fragment": "Au marché, des fleurs d’osmanthe flottaient dans des bols d’eau chaude pour prédire les vents.",
+          "hint": "Au marché, on y faisait flotter des fleurs pour deviner le vent. Moi, je préfère le mien rempli à ras bord.",
+          "story": false
+        },
+        {
+          "answer": "Ombre",
+          "clue": "Silhouette foncée qui nous suit partout au soleil",
+          "fragment": "Pourtant, une ombre se tenait toujours derrière eux : le départ de Jorren, déjà fixé, déjà scellé, déjà imminent.",
+          "hint": "Je cours après la mienne tous les jours et je ne l’attrape jamais. Ce n’est pas faute d’essayer !",
+          "story": false
         }
       ]
     },
     {
       "id": "grimoire",
       "name": "Le Grimoire sans fin",
-      "progressLabel": "Les pages s’écrivent",
+      "progressLabel": "Le récit s’écrit",
+      "seed": 1,
       "words": [
         {
-          "answer": "Hiver",
-          "clue": "Celui des luttes, avec la mer au milieu",
-          "fragment": "Des parchemins brûlés sur les bords, et le souvenir d’un latté doré comme refuge.",
-          "hint": "La saison du froid, de la neige et des pulls. Mes pattes n’aiment pas."
-        },
-        {
-          "answer": "Navire",
-          "clue": "Ses voiles brillantes l’ont emporté, puis ramené",
-          "fragment": "Ashaël resta sur le quai jusqu’à ce que la silhouette du bateau se dissolve dans la brume.",
-          "hint": "Un grand bateau à voiles. J’aboie sur les mouettes depuis le pont."
+          "answer": "Grimoire",
+          "clue": "Gros livre de sorcier, rempli de formules magiques",
+          "fragment": "Le grimoire ne suivait aucun ordre logique. Parfois, Jorren y dessinait une rune ; parfois, Ashaël y écrivait la lumière d’un matin.",
+          "hint": "Regarde le nom de cette île, tout en haut ! Le leur a une couverture brune, et je n’ai pas le droit de le mâchouiller.",
+          "story": true
         },
         {
           "answer": "Printemps",
-          "clue": "Patient, il est venu après l’hiver des luttes",
-          "fragment": "« Ce n’est pas l’île qui me soigne. C’est toi. C’est nous. Je reviens au printemps. »",
-          "hint": "La saison des fleurs. Je renifle tout, j’éternue tout."
+          "clue": "Saison qui commence en mars, quand les arbres bourgeonnent",
+          "fragment": "Le printemps arriva lentement, comme pour leur laisser le temps de s’y préparer. Les luttes et la patience avaient porté leurs fruits.",
+          "hint": "Jorren l’a promis dans sa lettre : « Je reviens au ___. » J’ai compté les jours sur mes pattes, il m’en manquait.",
+          "story": true
         },
         {
-          "answer": "Cristal",
-          "clue": "Fissuré à force de soigner, il brille à nouveau",
-          "fragment": "La lumière dans son cristal était indubitable : stable, profonde, retrouvée.",
-          "hint": "Une pierre transparente qui brille. Chaque mage en a un dans le cœur."
+          "answer": "Hiver",
+          "clue": "Saison des moufles, des bonnets et des bonshommes de neige",
+          "fragment": "L’hiver s’abattit sur Kaelith. C’était l’hiver des luttes, l’hiver des efforts constants, avec la mer entre eux.",
+          "hint": "On l’appelait « l’___ des Luttes » : la mer entre eux, et des lettres toutes roussies. Moi, j’avais les oreilles gelées.",
+          "story": true
         },
         {
-          "answer": "Rune",
-          "clue": "Jorren la tisse, la dessine, l’écoute",
-          "fragment": "Parfois, Jorren y dessinait une rune qui représentait un équilibre encore fragile.",
-          "hint": "Un signe magique gravé. Comme une trace de patte, en plus sérieux."
-        },
-        {
-          "answer": "Plume",
-          "clue": "Ashaël la tient en cherchant quoi écrire",
-          "fragment": "Elle prit sa plume, puis se tourna vers Jorren, cherchant quoi écrire.",
-          "hint": "On écrit avec, ou on la trouve sur un oiseau. Je l’ai mâchouillée."
+          "answer": "Navire",
+          "clue": "Grand bateau qui traverse les océans",
+          "fragment": "Jorren monta sur un navire aux voiles brillantes. Ashaël resta sur le quai jusqu’à ce que sa silhouette se dissolve dans la brume.",
+          "hint": "Celui de Jorren avait des voiles brillantes. Il est parti, il est revenu, et moi, je l’ai salué de la patte les deux fois.",
+          "story": true
         },
         {
           "answer": "Ensemble",
-          "clue": "Comment ils avancent, désormais",
-          "fragment": "« Nous avançons. Ensemble. »",
-          "hint": "L’un avec l’autre. Et moi au milieu, évidemment."
+          "clue": "Côte à côte, l’un avec l’autre",
+          "fragment": "Ils écrivirent ces phrases simples : « Nous avançons. Ensemble. Pas pour guérir tout le monde, mais pour apprendre à marcher dans notre propre lumière. »",
+          "hint": "Leur toute dernière phrase : « Nous avançons. ___. » Et moi, je trottine au milieu, évidemment.",
+          "story": true
         },
         {
-          "answer": "Grimoire",
-          "clue": "Couverture brune, pages vierges, aucune fin",
-          "fragment": "Il ne suivait aucun ordre logique. Il n’avait pas de fin.",
-          "hint": "Le gros livre des sorciers. Interdiction de le mâchouiller."
+          "answer": "Page",
+          "clue": "Feuille d’un livre, qu’on tourne en lisant",
+          "fragment": "Au bord d’un promontoire, face à l’océan, Ashaël ouvrit le livre à une page vide, prit sa plume et se tourna vers Jorren.",
+          "hint": "Une ___ blanche, c’est quand on ne sait pas quoi écrire. Moi, j’y aurais posé ma patte, comme signature.",
+          "story": true
+        },
+        {
+          "answer": "Fin",
+          "clue": "Le contraire du début",
+          "fragment": "Ils convinrent d’écrire que ce n’était pas la fin, ou plutôt qu’il n’y aurait pas de fin.",
+          "hint": "Leur livre magique n’en aura jamais. Mon goûter, si : toujours bien trop vite.",
+          "story": true
+        },
+        {
+          "answer": "Port",
+          "clue": "Les bateaux y accostent, à l’abri des vagues",
+          "fragment": "Au port d’Oriandre, Jorren descendit de la passerelle, les yeux cernés, mais la lumière dans son cristal était stable, profonde, retrouvée.",
+          "hint": "Jorren est arrivé à bon ___ : je l’attendais sur le quai en trépignant. Les mouettes m’ont trouvé très bruyant.",
+          "story": true
+        },
+        {
+          "answer": "Soir",
+          "clue": "Moment où le soleil se couche, avant la nuit",
+          "fragment": "Le soir, Diddy se collait contre Ashaël, son plumage vibrant doucement, pour l’empêcher de sombrer dans les tempêtes silencieuses.",
+          "hint": "On le salue d’un « bon___ ». C’est l’heure où je me colle contre Ashaël, comme une bouillotte à plumes.",
+          "story": false
+        },
+        {
+          "answer": "Froid",
+          "clue": "Il fait grelotter ceux qui sortent sans manteau",
+          "fragment": "Il fallait lutter contre les vents, contre le froid, contre les doutes qui s’insinuaient la nuit.",
+          "hint": "Brrr ! Mes coussinets le détestent : je marche sur trois pattes pour en garder une au chaud.",
+          "story": false
+        },
+        {
+          "answer": "Fleur",
+          "clue": "Rose, tulipe ou marguerite",
+          "fragment": "Sur Oriandre, les boulevards en fleurs se chargeaient d’odeurs nouvelles, et les lanternes retrouvaient leur éclat.",
+          "hint": "J’ai mis la truffe dans toutes celles des boulevards d’Oriandre. Résultat : j’éternue des étincelles dorées.",
+          "story": false
+        },
+        {
+          "answer": "Mot",
+          "clue": "On l’écrit avec des lettres, on le cherche dans le dictionnaire",
+          "fragment": "Les mots de Jorren étaient simples : « Ce n’est pas l’île qui me soigne. C’est toi. C’est nous. »",
+          "hint": "Dans cette grille, tu en cherches partout ! Moi, je n’en connais qu’un : « croquette ».",
+          "story": false
         }
       ]
     },
@@ -253,109 +376,190 @@
       "id": "chardons",
       "name": "La Citadelle des Chardons",
       "progressLabel": "Le dé roule",
+      "seed": 1,
       "words": [
         {
-          "answer": "Citadelle",
-          "clue": "Elle veille sur un volcan endormi",
-          "fragment": "Sur un volcan endormi, une citadelle veillait la ville depuis mille ans.",
-          "hint": "Un château fort tout en haut d’un rocher. Beaucoup de marches pour mes pattes."
-        },
-        {
           "answer": "Chardon",
-          "clue": "Piquant, il fleurit violet sur les blasons du royaume",
-          "fragment": "Au Royaume des Chardons, même les fleurs ont des épines et un cœur violet.",
-          "hint": "Une fleur violette qui pique. J’ai essayé de la renifler. Erreur."
+          "clue": "Il pique, fleurit en violet, et les ânes en raffolent",
+          "fragment": "Au Royaume des Chardons, même les fleurs avaient des épines et un cœur violet.",
+          "hint": "C’est la fleur du royaume : il y en a sur tous les blasons. J’ai voulu la renifler. Aïe, mon museau !",
+          "story": true
         },
         {
           "answer": "Licorne",
-          "clue": "L’animal du royaume : elle n’existe pas, et pourtant elle est partout",
-          "fragment": "Sur les fontaines, les blasons, les enseignes : des licornes. Diddy en salua une de pierre.",
-          "hint": "Un cheval blanc avec une corne sur le front. Là-bas, on en voit partout."
+          "clue": "Créature de légende : un cheval blanc avec une corne sur le front",
+          "fragment": "Sur les fontaines, les blasons, les enseignes : des licornes. Diddy en salua une de pierre, très poliment.",
+          "hint": "Là-bas, c’est l’animal du pays : il y en a sur toutes les fontaines. J’ai fait le beau devant une en pierre : elle n’a même pas bougé.",
+          "story": true
         },
         {
-          "answer": "Cornemuse",
-          "clue": "Au coin des ruelles, elle pleure et rit à la fois",
-          "fragment": "Dans les ruelles qui grimpent vers la citadelle, une cornemuse pleurait et riait à la fois.",
-          "hint": "Un sac qui joue de la musique quand on souffle dedans. J’ai hurlé avec."
+          "answer": "Citadelle",
+          "clue": "Forteresse perchée qui domine une ville",
+          "fragment": "Sur un volcan endormi, une citadelle veillait la ville depuis mille ans. Chaque jour, à une heure pile, son canon tonnait.",
+          "hint": "Elle trône sur un vieux volcan endormi. À une heure pile, son canon fait BOUM : j’ai sauté dans les bras de Jorren.",
+          "story": true
         },
         {
-          "answer": "Bardes",
-          "clue": "Ils inventent des mondes avec des dés et des voix",
-          "fragment": "Des bardes qu’ils écoutaient depuis des lunes, le soir, à travers leurs cristaux. Ce soir, en vrai.",
-          "hint": "Des conteurs qui chantent les histoires. Ceux-là jouent avec des dés."
-        },
-        {
-          "answer": "Vingt",
-          "clue": "Le nombre que tout aventurier espère voir sur son dé",
-          "fragment": "Le dé roula longtemps sur la table des bardes. Vingt. Des milliers de voix crièrent en même temps.",
-          "hint": "Deux fois dix. Le chiffre magique du dé : réussite critique !"
-        },
-        {
-          "answer": "Librairie",
-          "clue": "Militante, ses rayonnages chuchotaient des révolutions",
-          "fragment": "Dans une petite librairie militante, les livres avaient des opinions. Ashaël les écouta toutes.",
-          "hint": "Un magasin rempli de livres. Je n’en ai mangé aucun. Presque."
+          "answer": "Livre",
+          "clue": "On le lit page après page, bien calé au coin du feu",
+          "fragment": "Dans une petite librairie militante, un phare peint sur l’enseigne, les livres avaient des opinions. Ashaël les écouta toutes.",
+          "hint": "Dans la petite librairie militante, il y en avait des milliers, et tous avaient un avis. Un s’est envolé comme un oiseau : je l’ai poursuivi.",
+          "story": true
         },
         {
           "answer": "Épices",
-          "clue": "Venues d’un port lointain, elles réchauffent un soir de pluie",
-          "fragment": "Une maison d’épices pleine comme un jour de fête : ils y mangèrent jusqu’à ne plus pouvoir bouger.",
-          "hint": "Ce qui pique et parfume les plats. Ça m’a fait éternuer trois fois."
+          "clue": "Poivre, cannelle, cumin : elles relèvent les plats",
+          "fragment": "Une maison aux mille épices, pleine comme un jour de fête : ils y mangèrent jusqu’à ne plus pouvoir bouger.",
+          "hint": "Leur restaurant préféré sentait si bon, jusque dans la rue, que j’ai éternué trois fois. Des étincelles dans le curry !",
+          "story": true
+        },
+        {
+          "answer": "Bardes",
+          "clue": "Poètes chanteurs des Gaulois et des anciens Celtes",
+          "fragment": "Des bardes qu’ils écoutaient depuis des lunes, le soir, à travers leurs cristaux. Pour une seule nuit, ils allaient les voir en vrai.",
+          "hint": "Comme celui du petit village gaulois, qu’on attache pendant le banquet. Ceux-là, on les écoute : ils inventent des mondes avec des dés.",
+          "story": true
+        },
+        {
+          "answer": "Rôle",
+          "clue": "Personnage qu’un comédien interprète",
+          "fragment": "Sur la scène dressée au pied du château, autour d’une simple table, chaque joueur tenait un rôle. Un monde entier naquit au fil des dés.",
+          "hint": "Jeu de ___ : on lance des dés et on devient chevalière, voleur ou dragon. Moi, je prends toujours le dragon.",
+          "story": true
+        },
+        {
+          "answer": "Vingt",
+          "clue": "Deux fois dix : nos doigts et nos orteils réunis",
+          "fragment": "Au moment décisif, un joueur lança le gros dé. Il roula, hésita… Vingt. Des milliers de voix crièrent en même temps.",
+          "hint": "La plus haute face du gros dé des joueurs : réussite critique ! J’ai hurlé de joie avec des milliers de gens.",
+          "story": true
+        },
+        {
+          "answer": "Été",
+          "clue": "Le temps des grandes vacances, entre printemps et automne",
+          "fragment": "Un été, ils prirent la mer vers un royaume lointain, où ni l’un ni l’autre n’avait jamais mis les pieds.",
+          "hint": "La saison de leur grand voyage, celle des glaces et des festivals. Même là-haut, il a fait beau. Deux fois.",
+          "story": false
+        },
+        {
+          "answer": "Nord",
+          "clue": "Là où pointe toujours l’aiguille d’une boussole",
+          "fragment": "Plus le navire montait vers le nord, plus les soirs s’allongeaient : là-bas, le soleil ne voulait plus se coucher.",
+          "hint": "En haut de la carte, là où on mange de la panse de brebis farcie. Moi, j’ai dit oui tout de suite. Eux, non.",
+          "story": false
+        },
+        {
+          "answer": "Pluie",
+          "clue": "Elle tombe des nuages et mouille les passants",
+          "fragment": "Une pluie fine les accueillit sur le quai, et une cornemuse au loin. Là-bas, personne n’ouvrait de parapluie : on la laissait faire.",
+          "hint": "Là-bas, elle passe dire bonjour tous les jours, même en juillet, même sur les messieurs en jupe à carreaux. Mes plumes frisent.",
+          "story": false
+        },
+        {
+          "answer": "Conte",
+          "clue": "Récit merveilleux qui commence par « Il était une fois »",
+          "fragment": "Pendant le grand festival, la ville entière devint une scène : un conte à chaque coin de rue, un spectacle dans chaque cave.",
+          "hint": "Cendrillon ou le Petit Chaperon rouge en sont. Le mien commence par « Il était une croquette ».",
+          "story": false
+        },
+        {
+          "answer": "Lac",
+          "clue": "Grand plan d’eau douce, entouré de terres",
+          "fragment": "D’une terrasse au-dessus des jardins, qui furent jadis un lac, ils trinquèrent en regardant le château s’allumer.",
+          "hint": "Il paraît qu’un monstre très timide vit dans l’un d’eux, là-bas. Je l’ai appelé tout l’après-midi. Il est VRAIMENT timide.",
+          "story": false
         }
       ]
     },
     {
       "id": "enfers",
       "name": "Les Sept Enfers",
-      "progressLabel": "La lune se lève",
+      "progressLabel": "L’astre se lève",
+      "seed": 1,
       "words": [
         {
           "answer": "Vapeur",
-          "clue": "Elle monte de mille fissures, et la ville respire",
-          "fragment": "Partout, la vapeur montait des toits, des caniveaux, des jardins, comme si la ville entière respirait.",
-          "hint": "Ce qui sort de l’eau très chaude. Ça me frise les moustaches."
+          "clue": "Fumée blanche qui s’échappe de la casserole quand l’eau bout",
+          "fragment": "Partout, la vapeur montait de la colline, des toits, des caniveaux, comme si la terre elle-même respirait.",
+          "hint": "Dans cette ville, tout fume comme une vieille locomotive à ___ : les toits, les trottoirs, même les égouts. Je me suis cru dans une bouilloire.",
+          "story": true
         },
         {
           "answer": "Enfers",
-          "clue": "Ils sont sept, et pourtant on y va en vacances",
-          "fragment": "Sept enfers qui n’en étaient pas : bleu comme la mer, rouge comme les braises, blanc comme le lait.",
-          "hint": "Le pluriel de l’enfer. Ici, ce sont juste des bains très chauds et très colorés."
+          "clue": "Lieux brûlants où le diable attend les damnés",
+          "fragment": "Sept enfers qui n’en étaient pas : un étang rouge sang, un autre bleu comme la mer, un troisième blanc comme le lait.",
+          "hint": "Les Sept ___ : c’est le nom de l’île ! En vrai, ce sont des bassins brûlants, rouges ou bleus, où l’on ne trempe pas la patte.",
+          "story": true
         },
         {
           "answer": "Œuf",
-          "clue": "Cuit dans la vapeur de la terre, il sent un peu le soufre",
-          "fragment": "Des œufs cuits dans la vapeur de la terre. Diddy en réclama un, puis un deuxième.",
-          "hint": "Une poule le pond. Cuit à la vapeur, c’est mon goûter."
+          "clue": "La poule le pond ; on le mange dur ou à la coque",
+          "fragment": "Des œufs cuits dans le souffle chaud de la terre. Diddy en réclama un, puis un deuxième, puis le panier entier.",
+          "hint": "Une coquille, un blanc, un jaune. Ici, on le cuit au-dessus des trous fumants de la colline : il sent un peu le soufre, j’en ai mangé deux.",
+          "story": true
         },
         {
-          "answer": "Crocodile",
-          "clue": "Il somnole au chaud au bord d’un des enfers",
-          "fragment": "Au bord d’un enfer, des crocodiles somnolaient au chaud. Diddy décida de ne pas leur dire bonjour.",
-          "hint": "Un gros lézard plein de dents. Je l’ai regardé de très, très loin."
-        },
-        {
-          "answer": "Geyser",
-          "clue": "Il jaillit à l’heure dite, comme un dragon ponctuel",
-          "fragment": "Le geyser jaillit à l’heure dite, comme un dragon très ponctuel.",
-          "hint": "Un jet d’eau chaude qui jaillit de la terre d’un coup. J’ai sursauté."
-        },
-        {
-          "answer": "Yukata",
-          "clue": "Léger, il se porte après le bain, ceinture nouée",
-          "fragment": "En yukata, les cheveux encore humides, ils regardaient la ville fumer sous leurs pieds.",
-          "hint": "Le kimono léger qu’on porte après le bain. Il n’existe pas à ma taille."
+          "answer": "Kimono",
+          "clue": "Long vêtement croisé à larges manches, noué d’une ceinture",
+          "fragment": "À l’auberge, on leur prêta un kimono de coton léger. Les cheveux encore humides, ils regardèrent la ville fumer sous leurs pieds.",
+          "hint": "Au judo, il est blanc ; à l’auberge, on en prête un en coton léger. Il n’existe pas à ma taille : scandale !",
+          "story": true
         },
         {
           "answer": "Balcon",
-          "clue": "Le leur cachait un bain de pierre face à la baie",
-          "fragment": "Sur le balcon de leur chambre, un bain de pierre fumait face à la baie.",
-          "hint": "On y sort pour voir la vue. Celui-là a un bain dessus !"
+          "clue": "À l’étage, on s’y accoude à la rambarde pour regarder la rue",
+          "fragment": "Sur le balcon de leur chambre, tout en haut de la colline, un bassin de pierre fumait face à la baie.",
+          "hint": "Juliette y soupirait pour Roméo. Le nôtre a une baignoire en pierre qui fume face à la mer : Juliette peut aller se rhabiller.",
+          "story": true
+        },
+        {
+          "answer": "Noël",
+          "clue": "Fête du 25 décembre, avec sapin et cadeaux",
+          "fragment": "C’était la veille de Noël. Ni sapin ni neige : au bord de la mer, une haute tour clignotait comme un arbre décoré.",
+          "hint": "Le Père ___ descend par la cheminée. Ce soir, il n’y a que de l’eau chaude : j’espère qu’il sait nager.",
+          "story": true
+        },
+        {
+          "answer": "Tong",
+          "clue": "Sandale de plage retenue entre deux orteils",
+          "fragment": "Jorren voulut faire apparaître un peu de fête. Il n’en sortit qu’une tong. Une seule. Il soupira dans l’eau chaude.",
+          "hint": "Elle claque sous le talon à chaque pas, flip, flop. Le sort de Jorren n’en a fait apparaître qu’une : je cherche encore l’autre.",
+          "story": true
         },
         {
           "answer": "Lune",
-          "clue": "Pleine, elle se lève sur la baie le soir de Noël",
-          "fragment": "Le soir de Noël, la lune se leva pleine sur la baie. Leurs cristaux brillaient comme au premier jour.",
-          "hint": "Elle brille la nuit dans le ciel. J’aboie un peu dessus, par principe."
+          "clue": "Elle éclaire la nuit, pleine ou en croissant",
+          "fragment": "Ce soir-là, la lune se leva, pleine, au-dessus de la baie. Leurs cristaux brillaient comme au premier jour.",
+          "hint": "Ce soir, elle est sortie de la mer toute ronde, comme un ballon. J’ai aboyé dessus, par principe.",
+          "story": true
+        },
+        {
+          "answer": "Boue",
+          "clue": "Terre mouillée qui colle aux bottes",
+          "fragment": "Plus loin, une boue grise bouillonnait à grosses bulles. Diddy voulut s’y rouler ; on le retint par la queue.",
+          "hint": "Les cochons adorent s’y rouler. Moi aussi, mais ici elle bout : j’ai changé d’avis.",
+          "story": false
+        },
+        {
+          "answer": "Bain",
+          "clue": "On le prend dans la baignoire, avec de la mousse",
+          "fragment": "Ils se glissèrent dans le bain brûlant jusqu’au menton, et soupirèrent ensemble, très longtemps.",
+          "hint": "Celui de ce soir est en pierre, dehors, face à la mer. Moi, je reste sur le rebord : mouillé, je sens le chien.",
+          "story": false
+        },
+        {
+          "answer": "Serviette",
+          "clue": "En tissu éponge, elle sert à se sécher après la douche",
+          "fragment": "Diddy refusa d’entrer dans l’eau. Il garda sa serviette sur la tête et surveilla la baie, très digne.",
+          "hint": "À la plage, on s’allonge dessus. Moi, j’en porte une toute petite, pliée sur la tête : très chic.",
+          "story": false
+        },
+        {
+          "answer": "Épaule",
+          "clue": "Partie du corps entre le cou et le bras",
+          "fragment": "Ashaël posa la tête sur l’épaule de Jorren. Personne ne dit rien : ce n’était pas nécessaire.",
+          "hint": "On y porte son sac, ou on y pose la tête. Ashaël a choisi la tête, et Jorren n’a plus osé bouger d’un poil.",
+          "story": false
         }
       ]
     }

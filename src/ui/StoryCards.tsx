@@ -69,17 +69,21 @@ export function IslandOutro({
   return (
     <div class="story-card outro" role="dialog" aria-modal="true" aria-label={`${island.name} : île terminée`}>
       <div class="story-inner">
-        <p class="kicker">Île terminée</p>
-        <div class="outro-stars" role="img" aria-label={`${stars} étoiles sur 3`}>
-          {[0, 1, 2].map((k) => (
-            <svg key={k} class={k < lit ? 'o-star lit' : 'o-star'} viewBox="0 0 28 28" width="44" height="44" aria-hidden="true">
-              <StitchG name={k < lit ? 'star' : 'starOff'} s={4} />
-            </svg>
-          ))}
+        <div class="outro-top">
+          <div>
+            <p class="kicker">Île terminée</p>
+            <p class="outro-star-words" style={{ animationDelay: `${STARS_AT + stars * 0.45}s` }}>
+              {STAR_WORDS[stars]}
+            </p>
+          </div>
+          <div class="outro-stars" role="img" aria-label={`${stars} étoiles sur 3`}>
+            {[0, 1, 2].map((k) => (
+              <svg key={k} class={k < lit ? 'o-star lit' : 'o-star'} viewBox="0 0 28 28" width="34" height="34" aria-hidden="true">
+                <StitchG name={k < lit ? 'star' : 'starOff'} s={4} />
+              </svg>
+            ))}
+          </div>
         </div>
-        <p class="outro-star-words" style={{ animationDelay: `${STARS_AT + stars * 0.45}s` }}>
-          {STAR_WORDS[stars]}
-        </p>
         <div class="story-scene">
           <Scene id={outro.scene} />
         </div>
@@ -90,25 +94,27 @@ export function IslandOutro({
         ))}
         <p class="spell" style={{ animationDelay: `${last + 1.1}s` }}>
           <span class="spell-pop" aria-hidden="true">
-            <svg viewBox="0 0 40 40" width="40" height="40">
+            <svg viewBox="0 0 40 40" width="32" height="32">
               <StitchG name={SPELLS[island.id].sprite} s={4} x={2} y={4} />
             </svg>
           </span>
           {SPELLS[island.id].text}
         </p>
         {code && (
-          <p class="travel-code" style={{ visibility: ready ? 'visible' : 'hidden' }}>
-            <span>Code de voyage</span>
-            <strong>{code}</strong>
-            <small>À noter : il reprend le voyage ici, sur un autre téléphone ou un ordinateur (Options).</small>
-            <ShareButton class="btn-patch small" label="Envoyer le voyage" text={() => 'Mon voyage dans le chapitre 11'} url={() => voyageLink(code)} />
-          </p>
+          <div class="travel-code" style={{ visibility: ready ? 'visible' : 'hidden' }}>
+            <p class="tc-line">
+              <span>Code de voyage</span>
+              <strong>{code}</strong>
+            </p>
+            <ShareButton class="btn-patch small" label="Envoyer" text={() => 'Mon voyage dans le chapitre 11'} url={() => voyageLink(code)} />
+            <small>À noter : il reprend le voyage sur un autre appareil (Options).</small>
+          </div>
         )}
         <div class="story-actions" style={{ visibility: ready ? 'visible' : 'hidden' }}>
           <button type="button" class="btn big" onClick={onNext}>
             {nextLabel}
           </button>
-          <button type="button" class="btn ghost" onClick={onReview}>
+          <button type="button" class="btn ghost small-btn" onClick={onReview}>
             Revoir la grille
           </button>
         </div>

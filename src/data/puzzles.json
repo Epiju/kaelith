@@ -201,23 +201,30 @@
   {
    "id": "tapis",
    "name": "Le Tapis des Six Charbons",
-   "progressLabel": "La bosse grandit",
+   "progressLabel": "Ça gonfle sous les pieds",
    "puzzle": {
     "id": "tapis",
     "width": 9,
-    "height": 10,
+    "height": 11,
     "placements": [
      {
-      "id": "tapis-5",
+      "id": "tapis-7",
       "answer": "NyA8IiRjODA=",
       "row": 0,
-      "col": 5,
+      "col": 3,
       "dir": "down"
+     },
+     {
+      "id": "tapis-8",
+      "answer": "KSA8OzB+Pzw=",
+      "row": 2,
+      "col": 1,
+      "dir": "across"
      },
      {
       "id": "tapis-2",
       "answer": "JyYyOylo",
-      "row": 7,
+      "row": 4,
       "col": 0,
       "dir": "across"
      },
@@ -229,105 +236,158 @@
       "dir": "down"
      },
      {
-      "id": "tapis-7",
-      "answer": "JiAmKSA=",
-      "row": 0,
-      "col": 2,
+      "id": "tapis-5",
+      "answer": "MC4lMzY=",
+      "row": 6,
+      "col": 3,
       "dir": "across"
      },
      {
       "id": "tapis-6",
-      "answer": "ICYxPjw=",
-      "row": 2,
-      "col": 4,
-      "dir": "across"
-     },
-     {
-      "id": "tapis-3",
-      "answer": "KC4hLiA=",
-      "row": 4,
-      "col": 4,
-      "dir": "across"
-     },
-     {
-      "id": "tapis-8",
-      "answer": "MC4lMzY=",
+      "answer": "JiAmKSA=",
       "row": 4,
       "col": 7,
       "dir": "down"
      },
      {
+      "id": "tapis-10",
+      "answer": "MC4mKSA=",
+      "row": 0,
+      "col": 1,
+      "dir": "across"
+     },
+     {
+      "id": "tapis-9",
+      "answer": "NCAnLiA=",
+      "row": 6,
+      "col": 5,
+      "dir": "down"
+     },
+     {
+      "id": "tapis-3",
+      "answer": "KC4hLiA=",
+      "row": 10,
+      "col": 1,
+      "dir": "across"
+     },
+     {
+      "id": "tapis-11",
+      "answer": "KC48Lg==",
+      "row": 0,
+      "col": 8,
+      "dir": "down"
+     },
+     {
       "id": "tapis-1",
       "answer": "Jy4zPw==",
-      "row": 6,
-      "col": 3,
-      "dir": "down"
+      "row": 7,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "tapis-12",
+      "answer": "Njow",
+      "row": 8,
+      "col": 5,
+      "dir": "across"
      }
     ],
     "words": [
      {
       "id": "tapis-1",
       "display": "Jw4Tucw=",
-      "clue": "Noir, face à un latté, le vingt-sixième jour du sixième mois",
-      "fragment": "MQFVFgRZGLbHSVMRAVUZBEuv3E4LHA0dW1opSEwBCwgDF08GH0VJBRkPERJKTzwWRV6O9fcEARYAGx4MWUI=",
-      "hint": "MQEQWgdCBQYdCh1EARoTF0hMEBpFEgms3QgAA0w6AEUehu/sEwtZCQcKDAdEC5f6/FRMEgGmyBAKB1Q=",
+      "clue": "On le prend serré, allongé ou crème",
+      "fragment": "LhoGDgANGRtOBhICrNxWRV4JVQoMAAUGAVokXgQUrc4fSk82H0VbBRsJEV4XBg0TpoUBEE4PHBEdVR4QDR8cFgywzAIQWghCBQZOCBIWHgAbRV0DABwREgobVRYEDQocAEUXAU8ZmOW0DRsAptoBTxGY5bQDBQ8JFko=",
+      "hint": "MQFVCgBZBQFOCxwNHVUKClgeVSQKARYKG1ZFTBlVGgoGEE8FCABABRAcRQEBAREfHwAaGhsWXUQiGhNJDQYQTguR5PYUE0VdDQZOCRZECwcVDFlMEYzl6h1PEhWmlhgQHEVJRAYZWhVMHhStywdEHgAfRUcJVR0QGhdPFAkWSBZVCx0QDRu200VOAxgDAFOnyBRaRA==",
       "enumeration": "(4)"
      },
      {
       "id": "tapis-2",
       "display": "JwYSGwlI",
-      "clue": "Elle chante l’été et fait trembler une mage",
-      "fragment": "JRpVHABeGBwYBB9ECxAJRUENGxoAAQoKBlZFZwMHHAAdRBwQWhVBDbbJBFMRAVUeAEAFWB4EAEQLEAwEQxhVCwkfAUFVMBBeGBBOBAAXCg9aFV8DFgYAXQ==",
-      "hint": "MQFVEwteCRYaAFMVGhxaBkUNGxoAUxAAAA5FQY7196baEKzcVEVnCVUCEBpEDhxaBkIZBxtFEhQdttIWAUwQAEUFBQYbVA==",
+      "clue": "Elle chante tout l’été, dans la fable avec la fourmi",
+      "fragment": "JRpVHABeGBwYBB9ECxAJRUENGxoAAQoKBlZFQQkGTgYaAw4ZHxYNHwEcDBcRAxQTAEMYW04kAAwOttEJDQAQHUUQFg4cHQtMBQFOXlMuAAcIAENMBgtFAwgOtt0EDRkbTgEWCQZYCgReTBELExIKG1UfCUEJWU4PBhcbEFoEXh8QFEUDFgAWEgAD",
+      "hint": "IQMZH0VOHhwLRRcFAQZaCUgfVR4MHRdPER9FfR4aGAAdBwpVCxBMAhFODB9ECRQTEQ0PHQ8QF0pPNAkNTK/eAkUWCk8UWhVIGQdOXlMJABxWRUcJVQIQGkQOFxUMSEwRCxYAERxZWgFITBkBDB1K",
       "enumeration": "(6)"
      },
      {
       "id": "tapis-3",
       "display": "KA4BDqaE",
-      "clue": "Doré, il brillait de leur propre mana",
-      "fragment": "JwcUCxBITBkPEQenxlUeAFsFGxpFBgoKVQoEXwkbGg2wzBwQWgFCGRYLRUlEAxBaF0QYAAsJUwAKBloJTBgBrcwARAsaCKaEH1s=",
-      "hint": "MQFVGQRLr9xOBAUBDFUKCUgFG04BFkQDFBMRDQEaGxYAARoNVEVnjvX3HFMFBlUXDF5MGQtFHhEcEBsQAw==",
+      "clue": "___ macchiato, cousin plus doux du cappuccino",
+      "fragment": "LQMGWgZCARgPCxcFBhAUEQ0cBwsWAhEKVQ4KWAYaGxcARAMUWgjuxhgLRRAMAAYfRRdMAABFHwUbAbnMDQgaHKbaSk82EgROGRtOARYSBhsORVgCEE4VEhYKGw4N7sQGC0UXCxoWH0kNGRtOBB0HHRQdAA1WVQIAUxYGAQ8AQUwRCxZTCA4BDqaEH1UKCgGnxgZU",
+      "hint": "p+9VGQ1MHQALRQEBAREfHwAaGhsWX0QGGQlFSAJVDQoeCQ4bHgRECRsaRRcBGg1WRVkDABpFFwsdttMWA0w4AQxfRAAbWgtITBgLRQABHQFaFFiO9fcQHUQNGhZFSY719wASEU9PWgxDBgAdERZETg==",
       "enumeration": "(5)"
      },
      {
       "id": "tapis-4",
       "display": "JwMaGQ1I",
-      "clue": "Trop aiguë, elle sonnait autrement quand ils entraient",
-      "fragment": "p+9VHApfDxBOARZEHRAMAEMFB0JFH4bv7BsQTwkHCQBTCAoGWhdIDxoACwYQT09aCUxMBgEXEA2s3QgADR8UCBcSCk8QDkVBCVUDBBQBTxEPRVkJFAJL",
-      "hint": "IQMZH0VLDRwaRRcNARJXAUQCEk4EBkkLEAkWWB9VCgBTCA5VCgpfGBBARTkBTwe5zF0DGwoWUxMAABxIWgMACEs=",
+      "clue": "Elle sonne à l’église le dimanche matin",
+      "fragment": "p+9VFoet9RAAEQGnxhBaAUgfVT0MC0QsHRsXTwMbHUUHDQEBGwxZTAAAAFMHAxoZDUhMARwKA0QOHB0Q7sdbTiQGRAkcFkVJCQZODxwRHQZWRUgAGQtFAAFPGBMRDa/VThYcCgEQCEVMGQEcAB4BAQFaFFgNGwpFGggcVR8LWR4UBwAdEEE=",
+      "hint": "p+9VKqaPHQALFl9EChkWAA0eEBgMFgobVR4ADT4aAwBTBRkQGUVJCQZOoOARCQZaAENMFgYKEAsDFA5JDQUbGgABAAYBCUVMGQ1OBhsNChsJSw0vEAIJFkQLEAlFfgUNTiYbBR0XFQteTBMPDAAFBgFaEENMEQcLFEQbBxUVDQ0cCRBd",
       "enumeration": "(6)"
      },
      {
       "id": "tapis-5",
-      "display": "NwAcAgRDGBA=",
-      "clue": "Autant de jours de sortilèges muets",
-      "fragment": "NAobHgRDGFUNAABEHBoTHUwCAQtFGQsaBwlJDQAQGxdTFgYBDwBBTBsLRRAMDhsdAExMBRwAABUaEFoVTB9bTjEcERtVGQANHQAHRQABTwETFl4NHBpFEhEbGg8XDQiX7vwWERdZWhZEQg==",
-      "hint": "NwYNWgNCBQZOARocQVU1EA0AEE4LHAkNBx9FSQlVHQwWFxsQCUVcGRBOD5Hk9hQTRUsNHBoAAEQcAAhFTglVGgQDDRxb",
-      "enumeration": "(8)"
+      "display": "MA4FExY=",
+      "clue": "Il couvre le sol du salon et vole dans les contes d’Orient",
+      "fragment": "KAoACEVdABQNAFOnxgEbDFlMFBtFFQsBEVZFXR62xhZTAI314xBDTAEPFRoXTxQUBkQJG04EBhxPGBURRAoGTgAVAg4WucxeTE9OEB1EHxAPRV+v1x6m2khPABRFXQkATgcSCgwUFkkNChQNDB8BT7baRUQLGwEXFhZB",
+      "hint": "IwMcCRZIHlUdCgYXTxkfRXIzKkJFEIbv7B8WWUwWDwYbAR1VGQANHQCM5eoLAVUUh631Gh0AUxQOBloBRB4QQEU+CwZZWg/P7OwXRRAFDB0fRV4ZBxoKBhBPGB8WDQ8HARQGARsBHxYD",
+      "enumeration": "(5)"
      },
      {
       "id": "tapis-6",
-      "display": "IAYRHhw=",
-      "clue": "Il plonge le museau dans la mousse et éternue des étincelles",
-      "fragment": "LQNVCglCAhILBFMIClUXEF4JFBtFFwUBBloJTEwYARAAFwpVHgANJhocFxYKTxAORe7FAQsXHREOVR4AXky2xxEaCgwQFglIH1UKCgGnxhAJSw==",
-      "hint": "J4314wBeGFUDChpETlU2AA0cGRsWUwYKFA9JDQAQThUfERxVHgpYFFlOCRZEHxkPFg2v3BoAAQoaFBQRAw==",
+      "display": "JgAGCQA=",
+      "clue": "Le dromadaire n’en a qu’une, le chameau deux",
+      "fragment": "NwAACUVBCQAcFlMUBhAeFgFMAAAAUxQKARMRSEwXARYAAU8UChVMHgAaSVMJBhsPFk4ZGQtLUzQaHAlFSAAZC0UUFg4bHgxZQFUKh/P9GhsfRe7FBQ8MABcKAAhFSQlVHgQBBwcQFwxDQFUeEBoXTxEfRUkJABZJUxQaHAlFSQ0DDwsHBQgQVA==",
+      "hint": "LgpVF4et9RAARRUFBgZaEEMJVQ8QUwIdGhQRDR0ADwsXRAUQWgNCAhYLRRcFAQZaEENMBQcAF0QLEFoRTA4ZC0tTJwoZFgANCBBOCZHk9hQPB0geEgtFFBYOGx4MXh8UBxFTFwAACUVBCQAcFlMUBhAeFg1WVQ0AUwqN9eOmhBgUBxFTFA4GWghCBVlOFQELAhwJRQw=",
       "enumeration": "(5)"
      },
      {
       "id": "tapis-7",
-      "display": "JgAGCQA=",
-      "clue": "Elle grandissait sous leurs pieds sans qu’ils la voient",
-      "fragment": "JwcUCxBITAcHFxZITxYSBFwZEE4WHBEfHAhFXgMAAgQUp8ZVHQlEHwYPDAdECxQUFg0AEB1FFQ0NBx8WA0wwGkUfBU8XFRZeCVUJFxIKCxwJFkwFAUA=",
-      "hint": "JwpVCxBETBIBCxUIClUJClgfVRsLUxAOBRMWA0w2C0Udhu/sHxZZTAUPFlMJABxWRV0eGgMMAEo=",
-      "enumeration": "(5)"
+      "display": "NwAcAgRDGBA=",
+      "clue": "Trois fois vingt, ou six fois dix",
+      "fragment": "NAobHgRDGFUdChocDhsOAA0GGhsXAEhPGR8QX0wHBxEGAQNVFAANDx0PCxQBDlUKF0gfBBsAUxQOBlRFYA0cHUUHCxoBWgZITAQbDFMXClUODF4fFAcRUwUaARUQX0wRjOXqARoNVkVeBVs=",
+      "hint": "JwAYFwANABAdRR4NAQAOAF5MEYzl6hEBEFoNSBkHC0lTCxpVFgBeTB8BEAEXTxEfRV4DBxoMH6fHEh8WDQEACxEASk84FQwBTAYbF1MJCgZaFUwYAQsWX0QFEFoLSEwWAQgDEApVCxBITB8bFgIRjfXjpo1MBBsEBxYKWw==",
+      "enumeration": "(8)"
      },
      {
       "id": "tapis-8",
-      "display": "MA4FExY=",
-      "clue": "On le fait au poker, le leur a fini par craquer",
-      "fragment": "MQFVDgRdBQZOBxIKDhlWRVgCVR4ABkQdttgV7sVZThAdRB8QD0VPDRsNBB9KTzMbBkQAEE6m00QGEhQKXwkHQA==",
-      "hint": "KwFVCYet9RAdFgYNClUWAF5MBQ8RBwEcVR4AXh8AHUtTKQAcVkVHCVUKCgEXTxEfFl4ZBkA=",
+      "display": "KQAcWgRYHwYH",
+      "clue": "Réponse à « Je t’aime » quand c’est réciproque",
+      "fragment": "psRVMAANDwcBDABEHgAfh63KVazeX0QMGhcISAK2yQRTLgAHCABDQFUDBBoXTwYbRVsDHBZFAAFPFwgMXg1bTiQADA620QkNBRsdFRoWDlUeClgPEAMAHRBBVbjODSEaB0USERwGE0Xv11lOARoQQhAWCUhMBgcIAwgKGB8LWUI=",
+      "hint": "psRVMIet9RQHRRUFBhhaRA2O9fpFLDswVVtF79dVVEUQhu/sHxZZTBgPRQGnxgUVC14JVa3FUxAAAA5LDS0GBgSwzwNVFoet9RROARoQT7baRWcDBxwAHUhPEA5FTglVAIfz/azcDgREGFUeBABEHxoPFw0AEE4CHKfUAR8XAw==",
+      "enumeration": "(3, 5)"
+     },
+     {
+      "id": "tapis-9",
+      "display": "NAAHDgA=",
+      "clue": "On la pousse pour entrer, on la claque en partant",
+      "fragment": "NRoUFAENLQYGBLDPA1UKClgfBg9FHwVPBRUXWQlZTi8cFh0QFEXuxQEPDAdEC7bTD+7MVQKm00pPPBYWDQIQThYSEg4cHwtZTAUPFlMBARYVF0hMBBuH8/0GGQlFWwkbDwwWChtVHoet9RAARRwRGQcTFw0ZGwtFEhEbBx9L",
+      "hint": "JRwdG6aGAFUCh/P9DlUKClgfBq3MFkhPEA5FZwMHHAAdRA5VFgBbr9xOCRYXTwwfEFVCVSMKGkhPHx9FSh4UGhEWRAsQCRZYH1UKptsXTwQPAA0Gl+78FgobEBQBXky3xUUDFgAYHwtMCBBOp8hK",
       "enumeration": "(5)"
+     },
+     {
+      "id": "tapis-10",
+      "display": "MA4GCQA=",
+      "clue": "Pleine de chocolat chaud, on la pose sur une soucoupe",
+      "fragment": "MQFVCQpEHllOLxwWHRAURUIOBgsXBQVPGRtFWQ0GHQBTAI314yReBBStzh9ECxQUFg0AFE4JBgkGttIXSEwRG0UQCxoWEgRDGFVURRYIAxBaFkgBFwIEGhBPFwgMQQAQHEtTJ43146aEGBQHEVMICgAIRV0eGh4XFkQCFBQEAw==",
+      "hint": "JwoZFgANCJfu/DIXBxS5zkFMBozl6gEcAVoIRB8QTqbTRA0HEwlBCQdOERwRGxBaFkgZGQtFEhFPBhUJSAUZTgYcEQwdGwtZQlUjChpITxkbRUAFEAALFkQcl/r8TBwFCwkfAU8AFAANCxQDAB8ICls=",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "tapis-11",
+      "display": "KA4cDg==",
+      "clue": "Il est blanc, et c’est la vache qui le donne",
+      "fragment": "JwAAGQ3uxVWtxVMICgAIFg0cHAsBAEhPMRMBSRVVHgkcCggQGwxZTAUPFxULBgZaCUhMGBsWFgUaVR4EQx9VAgRTCQAACRZITBELRR8FBgFaAUhMPwEXAQEBWVoAWUwcAkWwzRsQCAtYDRwaRRcBHFW5zFkFGw0AHwgKBloBQh62xwAASg==",
+      "hint": "KApVGQ1MGFUCAFMIDgUfRUkNGx1FAAVPBhUQTgMAHgBdRCIaE0kNBpfu/BINTwUWCkMLtsdFHwFPGA8WSA0ATgESChxVFgQNARobFgABTxEfRU4JGRsMUwAKVTAKXx4QAEVJRAIaDxZZDRYGAFMGAxQUBkUJVQkEAQUBARMADU0=",
+      "enumeration": "(4)"
+     },
+     {
+      "id": "tapis-12",
+      "display": "NhoQ",
+      "clue": "Voie de la ville, avec ses trottoirs et son nom sur une plaque",
+      "fragment": "IQMZH0VBCVUcBBAHABgKBEoCFAcRUw4aBgsQz+zsrcVTEQFVDgpYHhsPCweG79NaFVgFBk4QHUQfEA9FXQAAHUUfCwYbmOWLTAUbDABEBQAJFFiO9fem00QcFFoXWAmX7sNTFBocCUVHGQYfEJHk9rbaRU4EEBRFHxEGWw==",
+      "hint": "JRwdG6aGAFUcBBAHABgKBEoCFAcRUy4ABwgAQ0wfGxYCEY314wRYTAEBEAEKDhsOSQ0cAAcWUw4aBgsQz+zsrcVTFw5VJTpyQlUjChpITx8fRV8JGwcDHwUGBloGRQ0EGwBTFA4DucwD",
+      "enumeration": "(3)"
      }
     ]
    }
@@ -335,133 +395,193 @@
   {
    "id": "perles",
    "name": "La Ville des Perles",
-   "progressLabel": "Les lanternes s’allument",
+   "progressLabel": "Les lumières s’allument",
    "puzzle": {
     "id": "perles",
     "width": 9,
     "height": 11,
     "placements": [
      {
-      "id": "perles-7",
-      "answer": "MDonKzBiJSYr",
-      "row": 0,
-      "col": 8,
-      "dir": "down"
-     },
-     {
-      "id": "perles-5",
-      "answer": "KC47LiB/IjA=",
-      "row": 8,
-      "col": 1,
-      "dir": "across"
-     },
-     {
-      "id": "perles-4",
-      "answer": "Kzw4Oyt5JDA=",
-      "row": 1,
-      "col": 5,
-      "dir": "down"
-     },
-     {
-      "id": "perles-1",
-      "answer": "Ki42PylhKQ==",
-      "row": 4,
-      "col": 1,
-      "dir": "down"
-     },
-     {
       "id": "perles-6",
+      "answer": "KC47LiB/IjA=",
+      "row": 0,
+      "col": 6,
+      "dir": "down"
+     },
+     {
+      "id": "perles-8",
       "answer": "MC4jPzdjKQ==",
-      "row": 5,
+      "row": 4,
       "col": 0,
       "dir": "across"
      },
      {
-      "id": "perles-2",
-      "answer": "ID00PSpj",
+      "id": "perles-4",
+      "answer": "Ki42PylhKQ==",
       "row": 1,
+      "col": 3,
+      "dir": "down"
+     },
+     {
+      "id": "perles-3",
+      "answer": "Jy4xPyR4",
+      "row": 0,
+      "col": 1,
+      "dir": "down"
+     },
+     {
+      "id": "perles-5",
+      "answer": "ID00PSpj",
+      "row": 2,
       "col": 1,
       "dir": "across"
      },
      {
-      "id": "perles-3",
+      "id": "perles-7",
       "answer": "NConNiB+",
+      "row": 7,
+      "col": 2,
+      "dir": "across"
+     },
+     {
+      "id": "perles-10",
+      "answer": "NiYnPw==",
+      "row": 7,
+      "col": 4,
+      "dir": "down"
+     },
+     {
+      "id": "perles-12",
+      "answer": "KyI3KCA=",
       "row": 10,
       "col": 0,
       "dir": "across"
      },
      {
-      "id": "perles-8",
-      "answer": "MCcw",
-      "row": 8,
+      "id": "perles-1",
+      "answer": "NiojPw==",
+      "row": 9,
       "col": 4,
+      "dir": "across"
+     },
+     {
+      "id": "perles-11",
+      "answer": "JiA5",
+      "row": 0,
+      "col": 4,
+      "dir": "across"
+     },
+     {
+      "id": "perles-2",
+      "answer": "MCcw",
+      "row": 3,
+      "col": 6,
+      "dir": "across"
+     },
+     {
+      "id": "perles-9",
+      "answer": "KSYwNg==",
+      "row": 1,
+      "col": 8,
       "dir": "down"
      }
     ],
     "words": [
      {
       "id": "perles-1",
-      "display": "Kg4WHwlBCQ==",
-      "clue": "Céleste, elle les a emportés au-dessus des vagues",
-      "fragment": "KApVEhBEGBytzR4BTx8VEF9MEQsWUwAAAAAADQAAAAAASE8ZG0VDDRYLCR8BTxIWDF4fFE4NHBYcVR4QDRwaHBFTAA4bCUVYAlUIF7DNAhwJFkgBEAARUwAKVRYQQAW2xhcWSg==",
-      "hint": "KApVCgRDBRAcRQIRBlUMCkEJVR0KBhdPABRFTw0ZAgodSk8/mOW0DQMPDABEGhtaFUgZVQIAUxIKBw4MSglb",
-      "enumeration": "(7)"
+      "display": "NqzfDAA=",
+      "clue": "On le fait en dormant, et on l’oublie souvent le matin",
+      "fragment": "LQNVHwsNDQMPDAdEHxQICe7FVQ0KHgkKVRULDQ8aAAMaAU8AFEVbBRAbHVMWrN8MAA0NAB8QFghPGhRFQwlVDRccDRtVCglYH1UYFxINAhAUEQNMMBpFAwsaBw4EQxhZTiQADA620QkNDQMPDAdEHRAOAEMZVQ0NEhUaEFoIQhhb",
+      "hint": "JwoZDwwNCBBOLxwWHRAURe7FAQ8MB0QbGg8RDRocCxALSE8QDkVsHx0PptgITwaY5bQJG04AABBPBhUQWwkbGwBTCQABWhVCGQdOCBwQQVU2AA0BHAsLU15PABRFQh9VCRcSCgtVGQpAARBOEB0BTxgVC1kNEgAAXQ==",
+      "enumeration": "(4)"
      },
      {
       "id": "perles-2",
-      "display": "IB0UHQpD",
-      "clue": "Distrait, il aurait renversé une île entière",
-      "fragment": "KwFVHgxeDRwaRR+G7+y5y0EJVQCm2gFPEZjltBkbC0UUCxoBDgANCBBOERunxlUYF+7XGQ8LB0hPBx8LWwkHHabaAU8FGxcNGRtOAQEFCBoURUkFBhoXEg0bWw==",
-      "hint": "Ix0UFAEBTAMLFwdITxwWRU4eFA0NFkQLAFoDSBlbTioGRAYZWhdIAgMLFwABTxEPRVkEtsdJU6fIFFoB7sUFCwsXSg==",
-      "enumeration": "(6)"
+      "display": "MAe20w==",
+      "clue": "Vert ou noir, on le laisse infuser dans la tasse",
+      "fragment": "LgAHCABDTBQYBBoQTwAURUcDABxFsM0ZGgsQ7sVVAgBTNgAMGxBACVUKEFMwB7bTSQ0cBwsWAhEKVR4MXhgHDwwHAQIQFBEBTBQbRRenxgEVEF9MEYzl6hEBVRYEWRi2x0UXCx2200s=",
+      "hint": "KApVKApUDQADAFMAGlUlOnJMT04KHUQWVR8WWUwUAgmwzRxVW0VkAFUeBAEFrNsORVwZl+78HApPGR9FTwMcGkWwxE8WEwtcTB0LEAEBHFVBRUADHEJFGQFPBQimhAq2xhcWRAOX+vxIDQBOARYXTxMWBFwZEB1L",
+      "enumeration": "(3)"
      },
      {
       "id": "perles-3",
-      "display": "NAoHFgBe",
-      "clue": "Fragments de nuit sucrée qui éclatent sous la dent",
-      "fragment": "LQMGWgJCr84aptsWChsORVgCVRoNsM1PBhUITx4QTgEcChtVFgBeTAULFx8BHFUJAEAOGQ8MFgobVQkADR62xwYbBRoTHABfTAEBEAcBHFUJAFgAEB1L",
-      "hint": "IAoGWhVIGBwaAABEDRoPCUgfVQAKGhYKBloEWEwTAQsXRAsAWhFFr9xARTYIAxAJRV8DAAIAHRBPBhUQXkwZCxZTCQoAGAlIH1s=",
+      "display": "Jw4RHwRY",
+      "clue": "On l’offre emballé, pour un anniversaire",
+      "fragment": "JRkUFBENHQALRR8BHFUMAEMYBk4LFkQDEAlFXq/cHgQBAQEBVkVsHx0PptgITxQMBEQYVQqm2gcGEbnMDQkbThYaCAobGQANHQALRRABTwMVHEwLEE4WFhYOHA5FXgMbTgYSAAoUD0VJjvX3BB0KBgMfF14NHBwAUxQAAAhFZwMHHAAdSg==",
+      "hint": "JwpVDApUDRILSVMHjfXjpoQYFAcRUwcKGQ8MDQiX7vwyFwcUuc5BTAUBEAFEJRoIF0gCWU4CEhYLttNFXgkWHAAHRAUACRRYjvX3BAZEDRoPEQ1NVSMKGkhPH5jltAMTCBcWRAsQCUVPr9caCh0XQ1UfEQ0cEBwWHAoBEFoLSEwZCxZTAKzcGARBABBA",
       "enumeration": "(6)"
      },
      {
       "id": "perles-4",
-      "display": "KxwYGwtZBBA=",
-      "clue": "Sa fleur parfume le thé et prédit les vents",
-      "fragment": "JRpVFwRfDx2tzF9ECxAJRUsAEBsXAEQLl/r8Qh8YDwsHDApVHAlCGAEPDBYKG1UeBEMfVQoAAEQNGhYWDQiX7vwWBRpVGQ1MGRELRQMLGgdaFV+v3AoMAQFPGR8WDRoQABEASg==",
-      "hint": "MQEQWhVIGBwaAFMCAxAPFw0DBw8LFAFPBA8MDR8QABFTCI314wRPHhwNCgdKTz8fRUGO9fcEGkQdEBQMSwC2xwBTEB220hYNChocEV0=",
-      "enumeration": "(8)"
-     },
-     {
-      "id": "perles-5",
-      "display": "KA4bDgBfAhA=",
-      "clue": "Si nombreuses ici qu’on dirait un ciel à l’envers",
-      "fragment": "IAoGWglMAgELFx0BHFUJEF4cEAABBgEcVQkMDQIaAwcBARoGHxYNHQCM5eoLAVUbEF8NHBpFFw0bVQ8LDQ8cCwlTDQEDHxder9xA",
-      "hint": "MQEQWglYARytzQEBTxAURV0NBQcAAUQeAJjltAMbTgQQBx0aGQ1IQlUkAFMKjfXjBE8DHAtFAwgaBloBSB8GGxZdRD8HHxZcGRBOFR8RHFs=",
-      "enumeration": "(8)"
-     },
-     {
-      "id": "perles-6",
-      "display": "MA4DHxdDCQ==",
-      "clue": "Ici, elle flotte et son plancher respire",
-      "fragment": "KAoGWhFMGhAcCxYXTxMWClkYFAARFhdPAxMHXw0cCwsHRAsaDwZIARAAEVMXAAAJRUEJABwWUxQOBlZFTgMYAwBTFwZVHwlBCQZOFxYXHxwIBEQJGxpL",
-      "hint": "KwFVA0VPAxwaSVMLAVUDRU4EFAARFkhPEA5FRABVF0USRAsQCUVABRAaERYXTwYVEF5MGQsWUxAOFxYAXkI=",
+      "display": "Kg4WHwlBCQ==",
+      "clue": "Sous la montgolfière, elle emporte les passagers dans le ciel",
+      "fragment": "KApVEhBEGBytzR4BTx8VEF9MEQsWUwAAAAAADQAAAAAASE8ZG0VDDRYLCR8BTxa5zEEJBhoAUwMDHAkWTEwdARcARAsAWhVCHgFOARIKHFUPCw0KB63MHg0cBh8ISAIBTgEWRAMAFwzuxAcLSVMCBhkbC1lMFBtIFwEcBg8WDQgQHUUFBQgAHxYD",
+      "hint": "MQFVHRdMAhFOFRIKBhAIRVwZHE4THAgKWVoAWUwYAQxTAAoRGwteQFUCBFMQHQAcA0hMFBtFBQEBAVpEDSAUTguw0BsHH0VIHwFOFRIWGxwfRUmO9fcQHUQeABsMDQ+2xwkWFxsQVkVMGVgKAAAXGgZaAUgfVRgEFBEKBlQ=",
       "enumeration": "(7)"
      },
      {
+      "id": "perles-5",
+      "display": "IB0UHQpD",
+      "clue": "Monstre ailé des légendes, qui crache du feu",
+      "fragment": "KwFVHgxeDRwaRR+G7+y5y0EJVQCm2gFPEZjltBkbC0UUCxoBDgANDget3h8FAQEfSQ0eEAATFhYcttMADRkbTg8cER1VCgRfTAAARRcWDhIVCw0IHB0RAQUGAVQ=",
+      "hint": "MQFVHRdMAhFOARoXGwcbDFlAVR4EAQWs2w5IRABVVEUaCE8UWhdIAgMLFwCnxlUPC0hMEgEQBxAKVRgX7tcZDwsHAUNVHxENHBobA19EGhsfRe7CGQtFFhcbVRSmhAlVT0U+CwZZWhRYDRsKRRkBTwcfC1sJBx0AUwkOVR0EQAkZAgBfRB0cHwsNAhBOFRwRHAYfSw==",
+      "enumeration": "(6)"
+     },
+     {
+      "id": "perles-6",
+      "display": "KA4bDgBfAhA=",
+      "clue": "Lampe abritée derrière des vitres, qu’on porte ou qu’on suspend",
+      "fragment": "LQwcVkVBCQZOBhwRAxAPF15MBgsIEQgOHB8LWUwFCwwdEAoGWhVMHlUbC1MJDhIfRUgUFAmm2has3FZFSBhVAgAARAMUFBFIHhsLFlMXGgYKAEMIAAsWU6fGARsMSAIBThYaRAEaFwdfCQAdAABEHgCY5bQDG04EBhYOHA5FSQUBThAdRAwcHwkNBRsYAAEXrNxU",
+      "hint": "JwcUCxBITBgBEVMQHRoPE+7FVQsLUwUDGQ8ISEwAAABTBRpYHgBeHwAdRRcRTwUVF1lMVE4psMRCFxsWAUwQAgkWF0+20xFMBRAAEVMQGgcLEEIFBgtJUwEbVRCHrfUUB0USBgAMucwNHwAcRR8FTwUIAEAFtsYXFko=",
+      "enumeration": "(8)"
+     },
+     {
       "id": "perles-7",
-      "display": "MBoHCxBCBQYL",
-      "clue": "La couleur des lanternes sur l’eau noire",
-      "fragment": "NxoHWglMTAELFwEFHAYfSQ0ZG04XFgMOBx5FXBkcTgQQBxoQEwlBDRwaS1M1GhxaF0gPGgALEg0cBhsMWUJVPxAaRA4WGQBdGBQHEV0=",
-      "hint": "IQEBCAANABBOBx8BGlUfEQ0AEE4TFhYbWVoGQgEYC0UfBU8YHxcNCBAdRRAFHQEfFg0cGh0REggKBlQ=",
-      "enumeration": "(9)"
+      "display": "NAoHFgBe",
+      "clue": "Petites billes nacrées qu’on enfile pour faire un collier",
+      "fragment": "LQMGWgJCr84aptsWChsORUgCEwcLUwcKBloHQgUGHQodF08WFQteGBACCbDNCgZaAUhMBQsRGhAKBloVSB4ZCxZTCgAcCABeQFUfEBpErNwZCUwYFAcAHRBPBhUQXkwZD0UXAQEBWgZCARgLRRcBHFUcF0wLGAsLBxdPER9FQxkcGkUAEQwHucxIQg==",
+      "hint": "KA5VLAxBABBOARYXTyolOg0cGhwRFkQNHB8LDR8aAEUdCwJVQEVEDxxCRRYIAxAJRV4DGxpFHQsGBx8WDQkBThYGBx220wBeQlUkh/P9ChtaBERMFg8GG6fGVQ8LSEwGARAARAIaFEVOAwAdFhoKQQ==",
+      "enumeration": "(6)"
      },
      {
       "id": "perles-8",
-      "display": "MAe20w==",
-      "clue": "Son royaume était un vieux rêve de Jorren",
-      "fragment": "MQFVCKaHGhBOAh8NHAa5zA0NAE4BsM0bGg8XDQiX7vwGCk8ZGxFZr9xARTIXBxS5zkFMEABFEhIOHA5FXwkBCwsGRAwdGxRYCVUDCgdEVVUZAA0fEBwEGhBPBhULDQ8UCgASEU8RmOW0DRsADAUBHQYbDF8JWw==",
-      "hint": "p+gUWhZITBcBDAdEDB0bEElAVQsLUxAOBgkAA0w4AQxfRAUQWhVfr9wIptsWClUWh631EA8QUwAKVRcEDQsUAwAfCApb",
+      "display": "MA4DHxdDCQ==",
+      "clue": "Auberge d’autrefois où l’on venait boire et manger",
+      "fragment": "LQMGWhbP7OwPFwGnxQG5zV8JGxpFFwUBBloBSB9VGgQFAR0bHxYNChkBEQcFAQEfFg0IGgARUwgKBloVQQ0bDQ0WFhxVDAxPHhQHAB0QTxEVEE4JGAsLB0QcGg8WDQAQGxcARB8UCUkNDxoDCBZEHBxaAEEAEB1FAQEcBRMXTAUQABFd",
+      "hint": "KKzVVwdMH1lOAB8ICgZaA0EDARoEGgEBAVoEWEERCxYAERxVHgANAJfu/BYFGlUfEQ0AEBsXUxQDFBQGRQkHThcWFx8cCAREGFUdCgYXTxgfFg0cFBoRFhdBVTCHrfUMTgQaRAwdHxdOBLbHRRcBHFUXDEgYAQsWUxUaFBQBDQG2xAgWSg==",
+      "enumeration": "(7)"
+     },
+     {
+      "id": "perles-9",
+      "display": "KQYQFg==",
+      "clue": "Doux et doré, il est fabriqué par les abeilles",
+      "fragment": "LQMGWgdYHhAAEVMRAVUYF0gZAw8CFkQfGQ8WDQ8ZDwwBSE8FCABeHQALRRUIAAcbCQFMGq3cUwgKBloHWAAZCxZTAApVFwRDDVWtzBAIDgEbDEgCAU4AHUQDFBMWXg0bGkUGCk8SFaaWGFUKAFMJBhAWRUkNGx1FHwVPFxUQTgQQQA==",
+      "hint": "NxoHWhBDCVUaBAEQBhsfSQ0Pl+78FhcbVRYADQEQBwkfARoHWl8Nr9IPRRALAxkfRUwZDU4IHBEcARsGRQkGQEU/p89YGAReQFUKAABEDQAWCUgfVQsLUwgOHAkWTAUQABFTCApVHQru1wFOFgYWTxkbRUENGwkQFko=",
+      "enumeration": "(4)"
+     },
+     {
+      "id": "perles-10",
+      "display": "NgYHHw==",
+      "clue": "Ce qu’on fait aux éclats devant une bonne blague",
+      "fragment": "IAoGWgBDChQAEQBEDBoPF0wFEAARUwUZEBlFSQkGTgewxhsaFBYNCRsNDRIKG7bTFg0dAAdFEAwOGx0ATAUQABFTCA5VCgpYHwYHptsWClUfCw2v3BoMHQcKGRYAXkwRARewzQoGVkVIGFUvFhsFrN4WRV4JVR0QARQdEBQERBhVrcVTFgYHH0s=",
+      "hint": "JRwdG6aGAFUAh/P9DgcIpocYFAcRUxQOBlZFTBlVAwQBBwe200UMTDgBDF9EBRBaC0hMBg8MAEQfFAlFSw0cHABfRA4ZFRdeTB8LRQEBAgAfRUENVR8QFhEKVQ4X7sQGTgMcFhtb",
+      "enumeration": "(4)"
+     },
+     {
+      "id": "perles-11",
+      "display": "JgAZ",
+      "clue": "Récipient rond, sans poignée, pour le chocolat chaud du matin",
+      "fragment": "JRpVFwRfDx2tzF9ECxAJRUsAEBsXAEQLl/r8Qh8YDwsHDApVHAlCGAEPDBYKG1UeBEMfVQoAAEQNGhYWDQiX7vwWBRpVGQ1MGRELRQMLGgdaFV+v3AoMAQFPGR8WDRoQABEASg==",
+      "hint": "JRpVFwRfDx2tzF9EABtaHA0KFAcWEg0bVRwJQhgBCxdTAAoGWgNBCQAcFlMUAAAIRUkJAwcLFhZPGR9FWwkbGktTKQAcVkVHCVUeF7DNCbbSF0hMGQtFHg0KG1oXSAEFAgxTp89VCAReTBcBFxdK",
       "enumeration": "(3)"
+     },
+     {
+      "id": "perles-12",
+      "display": "KwIXCAA=",
+      "clue": "Silhouette foncée qui nous suit partout au soleil",
+      "fragment": "NAAACBFMAgFCRQYKClUVCE8eEE4WFkQbEBQERBhVGgoGDgAACBYNCBAcFxqnxwcfRUgZDU5fUwgKVR6mhBwUHBFTAApVMApfHhAASVMArNwQpo1MEwcdsM1DVR6mhAa2zkUABwoZFqaEQFUKptoOrNVaDEABHAAAHRBB",
+      "hint": "LgpVGQpYHgZOBAMWrN0JRUENVQMMFgoBEFoRQhkGTgkWF08fFRBfH1ULEVMOClUUAA0Al+78EhAbBxsVSEwfDwgSDRxbWiZITBuM5eoBHAFaFUwfVQgEBhAKVR6HrfUQHRYSHQoHWkQ=",
+      "enumeration": "(5)"
      }
     ]
    }
@@ -469,133 +589,193 @@
   {
    "id": "grimoire",
    "name": "Le Grimoire sans fin",
-   "progressLabel": "Les pages s’écrivent",
+   "progressLabel": "Le récit s’écrit",
    "puzzle": {
     "id": "grimoire",
     "width": 9,
     "height": 11,
     "placements": [
      {
-      "id": "grimoire-3",
-      "answer": "ND08NDFoISU9",
-      "row": 0,
-      "col": 0,
-      "dir": "down"
-     },
-     {
-      "id": "grimoire-7",
-      "answer": "ISEmPyhvIDA=",
-      "row": 5,
-      "col": 0,
-      "dir": "across"
-     },
-     {
-      "id": "grimoire-8",
-      "answer": "Iz08NypkPjA=",
-      "row": 2,
-      "col": 4,
-      "dir": "down"
-     },
-     {
-      "id": "grimoire-4",
-      "answer": "Jz08KTFsIA==",
-      "row": 7,
-      "col": 2,
-      "dir": "across"
-     },
-     {
       "id": "grimoire-2",
-      "answer": "Ki4jMzdo",
+      "answer": "ND08NDFoISU9",
       "row": 3,
       "col": 0,
       "dir": "across"
      },
      {
-      "id": "grimoire-6",
-      "answer": "NCMgNyA=",
-      "row": 6,
+      "id": "grimoire-5",
+      "answer": "ISEmPyhvIDA=",
+      "row": 1,
       "col": 8,
       "dir": "down"
      },
      {
       "id": "grimoire-1",
-      "answer": "LCYjPzc=",
-      "row": 9,
+      "answer": "Iz08NypkPjA=",
+      "row": 8,
       "col": 1,
       "dir": "across"
      },
      {
-      "id": "grimoire-5",
-      "answer": "Njo7Pw==",
-      "row": 2,
-      "col": 7,
+      "id": "grimoire-4",
+      "answer": "Ki4jMzdo",
+      "row": 5,
+      "col": 6,
       "dir": "down"
+     },
+     {
+      "id": "grimoire-11",
+      "answer": "IiMwLzc=",
+      "row": 10,
+      "col": 4,
+      "dir": "across"
+     },
+     {
+      "id": "grimoire-3",
+      "answer": "LCYjPzc=",
+      "row": 0,
+      "col": 5,
+      "dir": "down"
+     },
+     {
+      "id": "grimoire-10",
+      "answer": "Ij06MyE=",
+      "row": 5,
+      "col": 3,
+      "dir": "down"
+     },
+     {
+      "id": "grimoire-9",
+      "answer": "NyA8KA==",
+      "row": 0,
+      "col": 1,
+      "dir": "down"
+     },
+     {
+      "id": "grimoire-8",
+      "answer": "NCAnLg==",
+      "row": 6,
+      "col": 1,
+      "dir": "across"
+     },
+     {
+      "id": "grimoire-6",
+      "answer": "NC4yPw==",
+      "row": 6,
+      "col": 1,
+      "dir": "down"
+     },
+     {
+      "id": "grimoire-12",
+      "answer": "KSAh",
+      "row": 1,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "grimoire-7",
+      "answer": "IiY7",
+      "row": 1,
+      "col": 4,
+      "dir": "across"
      }
     ],
     "words": [
      {
       "id": "grimoire-1",
-      "display": "LAYDHxc=",
-      "clue": "Celui des luttes, avec la mer au milieu",
-      "fragment": "IAoGWhVMHhYGAB4NAQZaB1+vzgKm2hdPBg8XDQAQHUURCx0RCUkNCQFOCRZEHBoPE0gCHBxFF4bv7A8LDQAUGhGwzU8RFRfuxVUNCh4JClUIAEsZEgtL",
-      "hint": "KA5VCQREHxoARRcRTxMICkQIWU4BFkQDFFoLSAUSC0UWEE8RHxYNHAACCQBKTzgfFg0cFBoRFhdPG5jltA0cAwAdEE8FGxYD",
-      "enumeration": "(5)"
+      "display": "Ix0cFwpEHhA=",
+      "clue": "Gros livre de sorcier, rempli de formules magiques",
+      "fragment": "KApVHRdEARoHFxZEARBaFlgFAw8MB0QOABkQQ0waHAEBAU8ZFQJEHQALS1M0DgccCkQfWU4vHBYdEBRFVEwRCxYADQEUExENGRsLRQERARBaXg0cFBwDHA0cWVokXgQUrc4fRBZVucxOHhwYBBoQTxkbRUEZGAem2xYKVR6HrfUAAEUeBRscFEs=",
+      "hint": "NgoSGxdJCVUCAFMKABhaAUhMFgsRBwFPttQJSEBVGgoGEE8QFEVFDQAaRVJEIxBaCUgZB04EUxEBEFoGQhkDCxcHER0QWgdfGRsLSVMBG1UQAA0Cl+78Eg1PBRsWDQAQTgEBCwYBWgFITBkLRR6nzRYSClgFGQIAAUo=",
+      "enumeration": "(8)"
      },
      {
       "id": "grimoire-2",
-      "display": "Kg4DExdI",
-      "clue": "Ses voiles brillantes l’ont emporté, puis ramené",
-      "fragment": "JRwdG6aGAFUcAAAQDlUJEF9MGQtFAhEOHFoPWB8EG4fz/azVWgZITAQbAFMIDlUJDEEEGhsABxAKVR4QDQ4UGgASEU8GH0VJBQYdCh8SClUeBEMfVQIEUwYdABcAAw==",
-      "hint": "MQFVHRdMAhFOBxIQChQPRe7MVRgKGggKBlRFZ4719wQRCwYQWhZYHlUCAABEAhoPAFkYEB1FFwEfABMWDQAQThUcChtb",
-      "enumeration": "(6)"
-     },
-     {
-      "id": "grimoire-3",
       "display": "NB0cFBFIAQUd",
-      "clue": "Patient, il est venu après l’hiver des luttes",
-      "fragment": "psRVOQANApfu/BYXG1UKBF5MGYzl6qfBGR9FXBkcTggWRBwaEwJDCVtOJpHk9hAJEQ0YGgdLUyeN9eMAXhhVAAoGF0FVMAANHhAYDBYKHFUbEA0cBwcLBwECBQlLDa7O",
-      "hint": "KA5VCQREHxoARRcBHFUcCUgZBx1LUy4KVQgAQwUTAgBTEAAADkkNBpfu/LDNGxAIC1gJVRoKBhBB",
+      "clue": "Saison qui commence en mars, quand les arbres bourgeonnent",
+      "fragment": "KApVChdEAgELCAMXTxQIF0QaFE4JFgobEBcAQxhZTgYcCQIQWhVCGQdOCRYRHVUWBEQfBgsXUwgKVQ4AQBwGTgEWRByX+vxUTAUcptoUDgcfFwNMOQsWUwgaAQ4AXkwQGkUfBU8FGxFECRsNAFMFGRQTAEMYVR4KARCs3FoJSBkHHUUVFhocDhYD",
+      "hint": "LgAHCABDTBmM5eoFTwUICkAFBk4BEgocVQkEDQAQGhEBAU9PWqeGTD8LRQEBGRwfC15MFBtFLDswW1qnlkw/jOXqBQZVGQpAHAGtzFMICgZaD0IZBx1FABEdVRcAXkwFDxEHARxZWgxBTBiM5eoBAVUXBEMdAA8MB0o=",
       "enumeration": "(9)"
      },
      {
-      "id": "grimoire-4",
-      "display": "Jx0cCRFMAA==",
-      "clue": "Fissuré à force de soigner, il brille à nouveau",
-      "fragment": "KA5VFhBABbbGFxZECxQUFg0fGgBFEBYGBg4EQUy2xxESDRtVEwtJGRcHERIGAxBaXw0fAQ8HHwFDVQoXQgoaAAEWSE8HHxFfAwAYptoBQQ==",
-      "hint": "MQEQWhVECQccAFMQHRQUFl0NBwsLBwFPBA8MDQ4HBwkfAUFVOQ1MHQALRR4FCBBaAENMFE4QHUQLFBQWDQAQTga29xoHVA==",
-      "enumeration": "(7)"
-     },
-     {
-      "id": "grimoire-5",
-      "display": "NhobHw==",
-      "clue": "Jorren la tisse, la dessine, l’écoute",
-      "fragment": "NA4HHApEH1lOLxwWHRAURVRMEQsWAA0BFBMRDRkbC0UBEQEQWhRYBVUcAAMWrNwJAEMYFAcRUxEBVbnMXBkcAgwRFgpVHwtOAwcLRRUWDhITCUhC",
-      "hint": "MQFVCQxKAhBOCBIDBgQPAA0LBw8TsM1BVTkKQAEQThAdAU8BCAROCVUKAFMUDgEOAAFMEABFAwgaBloW7sUHBwAGHEE=",
-      "enumeration": "(4)"
-     },
-     {
-      "id": "grimoire-6",
-      "display": "NAMAFwA=",
-      "clue": "Ashaël la tient en cherchant quoi écrire",
-      "fragment": "IQMZH0VdHhwaRQAFTwUWEEAJWU4VBg0cVQkADRgaGxcdBU8DHxdeTD8BFwEBAVlaBkUJBw0NEgobVQsQQgVVrcwQFgYHH0s=",
-      "hint": "KwFVucxOHhwaRRISChZWRUIZVQELUwgOVQ4XQhkDC0UAER1VDwsNAxwdABIRQVUwAA0Al+78Eg1PGLnHTgQaGwwfCKzcH0s=",
+      "id": "grimoire-3",
+      "display": "LAYDHxc=",
+      "clue": "Saison des moufles, des bonnets et des bonshommes de neige",
+      "fragment": "KI314w1EGhAcRQCG7+wbB0wYAQcRUxcaB1ouTAkZBxEbSk82mOW0r9waBBoQTxmY5bQEHBgAAUQLEAlFQRkBGgAASE8ZmOW0BBwYAAFECxAJRUgKEwEXBxdPFhULXhgUABEASE8UDABOTBkPRR4BHVUfC1keEE4ABhxB",
+      "hint": "KwFVFoet9RQeFRYIDhwORe/HVQKH8/0wKiVFSQkGTikGEBsQCUXv11VURR8FTxgfFw0JGxoXFkQKAAJJDQkBTgEWF08ZHxFZHhAdRQcLGgEfFg0eGhsWAA0KBlRFYAMcQkUZhu/sGxNMBQZOCRYXTxoIAEQAGQsWUwMKGbnMSB9b",
       "enumeration": "(5)"
      },
      {
-      "id": "grimoire-7",
+      "id": "grimoire-4",
+      "display": "Kg4DExdI",
+      "clue": "Grand bateau qui traverse les océans",
+      "fragment": "LgAHCABDTBgBCwcFTwYPFw0ZG04LEhIGBx9FTBkNThMcDQMQCUVPHhwCCRIKGxAJSw0tBgYEsM8DVQgAXhgUThYGFk8ZH0VcGRQHRRkRHAQPh631ts5FEAFPBA8ADR8UThYaCAcaDwBZGBBOFhZECxwJFkIAAwtFFwUBBloJTEwXHBAeAUE=",
+      "hint": "JwoZDwwNCBBOLxwWHRAURUwaFAcRUwAKBloTQgUZCxZTBh0cFglMAgELFl1EJhlaAF4YVR4EARAGWVoMQUwQHRFTFgoDHwtYQFULEVMJABxWRUcJVQKH8/0OHFoWTAAArcxTAApVFgQNHBQaERZEAxAJRUkJABZFFQsGBlQ=",
+      "enumeration": "(6)"
+     },
+     {
+      "id": "grimoire-5",
       "display": "IQEGHwhPABA=",
-      "clue": "Comment ils avancent, désormais",
-      "fragment": "psRVNApYH1UPExIKrNIVC15CVSsLAAECFxYAA0y31Q==",
-      "hint": "KI314xBDTBQYABBEA5f6/EwZARwAXUQqAVoIQgVVDxBTCQYZEwBYQFWtzAUNCxAXCEgCAUA=",
+      "clue": "Côte à côte, l’un avec l’autre",
+      "fragment": "LQMGWqaEDwcHExoWChsORU4JBk4VGxYOBh8WDR8cAxUfARxVQEXvx1UgCgYXTxQMBEOv0gELAEpPMBQWSAEXAgBdRD8UCUVdAwAcRRQRrNwIDF9MAQEQB0QDEFoIQgIRC0lTCQ4cCUVdAwAcRRIUHwcfC0keEE6m00QCFAgGRQkHTgESChxVFApZHhBOFQELHwcfRUEZGAem2xYKW1qnlg==",
+      "hint": "KAoACEVZAwAaAFMACgcUDO7EBwtFAwwdFAkADVZVrM5TKgAACUVMGhQAptQLAQZURXIzKkBFsd9PMA5FQAMcQkUZAU8BCApZGBwAAFMFGlUXDEEFEBtJU6fGAxMBSAEYCwsHSg==",
       "enumeration": "(8)"
      },
      {
+      "id": "grimoire-6",
+      "display": "NA4SHw==",
+      "clue": "Feuille d’un livre, qu’on tourne en lisant",
+      "fragment": "JRpVGApfCFUKh/P9GhtaFV8DGAELBwsGBx9JDQoUDQBTp89VFoet9RoNptoFAVlaJF4EFK3OH0QAAAwXRBhVAgBTCAYDCAANr9VOEB0BTwUbAkhMAwcBFkhPBQgMWUwGD0UDCBoYH0VIGFUdAFMQAAAIC0xMAwsXAEQlGggXSAJb",
+      "hint": "MQEQWjpyM1UMCRIKDB0fSQ0Pl+78FhcbVQsQTAIRTgodRAEQWhZMBQFOFRIXTwQPCkRMtscGAQ0dEFRFYAMcQkUZhu/sA0VMGQcPDABEHxoJpoRMGA9FAwUbAR9JDQ8aAwgWRBwcHQtMGAAcAF0=",
+      "enumeration": "(4)"
+     },
+     {
+      "id": "grimoire-7",
+      "display": "IgYb",
+      "clue": "Le contraire du début",
+      "fragment": "LQMGWgZCAgMHCwEBAQFaAc/s7K3MEBYGBx9FXBkQTgYWRAGX+vzuxQEPDAdEHxQJRUENVQgMHUhPGg9FXQAAGqbHEE8ED4et9RwCRR2G7+wDRUwZBw8MB0QfFAlFSQlVCAwdSg==",
+      "hint": "KAoACEVBBQMcAFMJDhITFFgJVQCH8/0KG1oEWB4UTg8SCQ4cCUsNIRoARRQLrM4OAF9AVR0MU15PARUQRwMAHBZTBgYQFEVZHhoeRQUNGxBU",
+      "enumeration": "(3)"
+     },
+     {
       "id": "grimoire-8",
-      "display": "Ix0cFwpEHhA=",
-      "clue": "Couverture brune, pages vierges, aucune fin",
-      "fragment": "LQNVFAANHwAHExING1UbEE4ZG04KAQAdEFoJQgscHxAWSk88FkVDjvX3BAUFBgFaFUwfVQoAUwIGG1Q=",
-      "hint": "KApVHRdCH1UCDAUWClUeAF5MBgEXEA0KBwlLDSUbGgABAAYWDgxCAlUKAFMIClUXpo8PHQEQGggDEAhL",
-      "enumeration": "(8)"
+      "display": "NAAHDg==",
+      "clue": "Les bateaux y accostent, à l’abri des vagues",
+      "fragment": "JRpVCgpfGFUKh/P9IAcTBEMIBwtJUy4ABwgAQ0wRCxYQAQERExENCBBOCRJEHxQJFkgeEAIJFkhPGR8WDRUQGx1TBwoHFKaEH1lOCBINHFUWBA0AAAMMsMwdEFoBTAIGThYcCk8WCAxeGBQCRbDNGxQTEQ0fAQ8HHwFDVQoXQgoaAAEWSE8HHxFfAwAYptoBQQ==",
+      "hint": "LgAHCABDTBAdEVMFHQcTE+7FVa3FUwYAG1o6cjNVVEUZAU8ZmOW0DQEaAB0ADhwJRV4ZB04JFkQeABsMDQkbThEBp8YFEwJDDRsaS1MoCgZaCEIZEBoRFhdPGJjltAMbGkUHFgAADKaETAEcptsXTxcIEFQNGxpL",
+      "enumeration": "(4)"
+     },
+     {
+      "id": "grimoire-9",
+      "display": "NwAcCA==",
+      "clue": "Moment où le soleil se couche, avant la nuit",
+      "fragment": "KApVCQpEHllOIRoACwxaFkhMFgEJHwUGAVoGQgIBHABTJRwdG6aGAFlOFhwKTwUWEEANEgtFBQ0NBxsLWUwRARAQAQIQFBEBTAUBEAFEA5f6/EgBBa3PEAwKB1oBSEwGAQgRFgoHWgFMAgZOCRYXTwEfCF2v3xoAAEQcHBYAQw8cCxAAARxb",
+      "hint": "KwFVFgANHxQCEBZEC5f6/FgCVazOUwYAGyU6cky31UtTJ4314wBeGFUCh/P9BxAPF0hMGq3cUw4KVRcADQ8aAgkWRAwaFBFfCVUvFhsFrN4WSQ0PGgMIFkQaGx9FTwMABwkfCxsBH0XuzFUeCQYJCgZU",
+      "enumeration": "(4)"
+     },
+     {
+      "id": "grimoire-10",
+      "display": "Ih0aEwE=",
+      "clue": "Il fait grelotter ceux qui sortent sans manteau",
+      "fragment": "LQNVHARBABQHEVMIGgEOAF9MFgELBxYKVRYAXkwDCwsHF0NVGQpDGAcLRR8BTxMICkQIWU4GHAobBx9FQQkGTgEcERsQCUVcGRxOFpHk9hwUFkQCAA8MFgobVRYEDQIABxFd",
+      "hint": "Jh0HCEUMTDgLFlMHAAAJFkQCEBoWUwgKVR6mhBgQHREWChtVQEVHCVUDBAEHBxBaFlgeVRoXHA0cVQoEWRgQHUUDCxoHWgBDTBIPFxcBHVUPC0hMFBtFEAwOAB5L",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "grimoire-11",
+      "display": "IgMQDxc=",
+      "clue": "Rose, tulipe ou marguerite",
+      "fragment": "NxoHWipfBRQAAQEBQ1UWAF5MFwEQHwEZFAgBXkwQAEUVCAoACBYNHxBOBhsFHRIfBEQJGxpFF4bv7BUBSBkHHUUdCxoDHwlBCQZCRRYQTxkfFg0AFAARFhYBEAlFXwkBHAoGEg4cHwtZTBkLEAFErNwZCUwYWw==",
+      "hint": "Lo314wRETBgHFlMIDlUOF1gKEwtFFwUBBloRQhkBCxZTBwoZFgBeTBELFlMGAAAWAFsNBwoWUwCN9eMqXwUUAAEBAUFVKKaEHwACERIQT09aD8/s7K3MBwEdGw8ADQgQHUWwzRscFAZIABkLFlMAAAe5zEgfWw==",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "grimoire-12",
+      "display": "KQAB",
+      "clue": "On l’écrit avec des lettres, on le cherche dans le dictionnaire",
+      "fragment": "KAoGWghCGAZOARZEJRoIF0gCVa3MBwUGEBQRDR8cAxUfARxVQEXvx1UtAFMKjfXjAF4YVR4EAEQDl/r87sIZC0UCEQZVFwANHxoHAh0BQVU5h631EB0RUxAAHFRFbo719wAAEE8bFRBeQlWs3g==",
+      "hint": "IA4bCUVOCQEaAFMDHRwWCUhAVRoQUwEBVRkNSB4WBgAARB8UCBFCGQFORFMpABxWRUcJVQCH8/0KG1oGQgIbDwwARB4AmOW0GRtOX1OmxFUZF0IdAAsRBwFPt8FL",
+      "enumeration": "(3)"
      }
     ]
    }
@@ -610,21 +790,7 @@
     "height": 11,
     "placements": [
      {
-      "id": "chardons-7",
-      "answer": "KCY3KCRkPjwr",
-      "row": 8,
-      "col": 0,
-      "dir": "across"
-     },
-     {
-      "id": "chardons-4",
-      "answer": "JyAnNCBgOSYr",
-      "row": 0,
-      "col": 8,
-      "dir": "down"
-     },
-     {
-      "id": "chardons-1",
+      "id": "chardons-3",
       "answer": "JyYhOyFoIDkr",
       "row": 4,
       "col": 0,
@@ -632,104 +798,193 @@
      },
      {
       "id": "chardons-2",
-      "answer": "Jyc0KCFiIg==",
-      "row": 0,
-      "col": 4,
-      "dir": "down"
-     },
-     {
-      "id": "chardons-3",
       "answer": "KCY2NTdjKQ==",
       "row": 4,
       "col": 6,
       "dir": "down"
      },
      {
+      "id": "chardons-1",
+      "answer": "Jyc0KCFiIg==",
+      "row": 4,
+      "col": 0,
+      "dir": "down"
+     },
+     {
       "id": "chardons-5",
-      "answer": "Ji4nPiB+",
+      "answer": "IT88OSB+",
       "row": 10,
       "col": 2,
       "dir": "across"
      },
      {
+      "id": "chardons-6",
+      "answer": "Ji4nPiB+",
+      "row": 0,
+      "col": 8,
+      "dir": "down"
+     },
+     {
       "id": "chardons-8",
-      "answer": "IT88OSB+",
-      "row": 1,
+      "answer": "MiY7PTE=",
+      "row": 0,
+      "col": 2,
+      "dir": "down"
+     },
+     {
+      "id": "chardons-12",
+      "answer": "JyA7LiA=",
+      "row": 2,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "chardons-4",
+      "answer": "KCYjKCA=",
+      "row": 0,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "chardons-11",
+      "answer": "NCMgMyA=",
+      "row": 6,
+      "col": 2,
+      "dir": "down"
+     },
+     {
+      "id": "chardons-10",
+      "answer": "KiAnPg==",
+      "row": 7,
+      "col": 5,
+      "dir": "across"
+     },
+     {
+      "id": "chardons-7",
+      "answer": "NiA5Pw==",
+      "row": 7,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "chardons-13",
+      "answer": "KC42",
+      "row": 0,
       "col": 0,
       "dir": "down"
      },
      {
-      "id": "chardons-6",
-      "answer": "MiY7PTE=",
+      "id": "chardons-9",
+      "answer": "ITsw",
       "row": 0,
-      "col": 2,
+      "col": 4,
       "dir": "down"
      }
     ],
     "words": [
      {
       "id": "chardons-1",
-      "display": "JwYBGwFIABkL",
-      "clue": "Elle veille sur un volcan endormi",
-      "fragment": "NxoHWhBDTAMBCRAFAVUfC0kDBwMMX0QaGx9FTgUBDwEWCAMQWhNIBRkCBBoQTxkbRVsFGQIAUwAKBQ8MXkwYBwkfAU8UFBYD",
-      "hint": "MQFVGQ3uzgELBAZECRoIEQ0YGhsRUwEBVRIEWBhVCofz/RobWhdCDx0LF11ELRAbEE4DAB5FFwFPGBsXTgQQHUUDCxoHWghIH1UeBAcQCgZU",
-      "enumeration": "(9)"
+      "display": "JwcUCAFCAg==",
+      "clue": "Il pique, fleurit en violet, et les ânes en raffolent",
+      "fragment": "JRpVKApUDQADAFMACgZaJkUNBwoKHRdDVRemhwEQTgkWF08TFgBYHgZOBAUFBhAUEQ0IEB1FsM0fHBQAXkwQGkUGCk8Wv/ZYHlUYDBwICgFU",
+      "hint": "J4314wBeGFUCBFMCAxAPFw0IAE4XHB0OABcADVZVBwlTHU8QFEVMTAYbF1MQAAAJRUEJBk4HHwUcGhQWA0w/jOXqBQZVDApYAABOCRJEHRAUDEsAEBxLUyWs2h9JDQEaAEUeERwQGxANTQ==",
+      "enumeration": "(7)"
      },
      {
       "id": "chardons-2",
-      "display": "JwcUCAFCAg==",
-      "clue": "Piquant, il fleurit violet sur les blasons du royaume",
-      "fragment": "JRpVKApUDQADAFMACgZaJkUNBwoKHRdDVRemhwEQTgkWF08TFgBYHgZOCh0QTxEfFg2v3B4MHQEcVR8RDRkbTga29xoHWhNEAxkLEV0=",
-      "hint": "MQEQWgNBCQAcRQUNABkfEVkJVR8QGkQfHAsQSEJVJIfz/Q4cWgBeHxQXptpECxBaCUxMBwsLGgIDEAhLDSkHHAAGFkE=",
+      "display": "KAYWFRdDCQ==",
+      "clue": "Créature de légende : un cheval blanc avec une corne sur le front",
+      "fragment": "NxoHWglIH1UICh0QDhwUAF5AVQIAAEQNGRsWQgIGQkUfARxVHwteCRwJCxYXT09aAUgfVQIMEAsdGx8WA0wxBwEXHU8QFEVeDRkbBFMRARBaAUhMBQcAARYKWVoRX6/dHUUDCwMcFwBDGFs=",
+      "hint": "KKzVVwdMH1lOBpHk9hAJEQ0Al+78EgoGGBsJDQgAThUSHRxVQEVEAFUXRRYKTxRaFlgeVRoKBhAKBloJSB9VCAodEA4cFABeQlUkh/P9DhxaA0wFAU4JFkQNEBsQDQgQGAQdEE8AFAANCRtOFRoBHQcfRRdMEAIJFkQBl/r8TEwYrc8eAU8FGxYNDhobArDNQQ==",
       "enumeration": "(7)"
      },
      {
       "id": "chardons-3",
-      "display": "KAYWFRdDCQ==",
-      "clue": "L’animal du royaume : elle n’existe pas, et pourtant elle est partout",
-      "fragment": "NxoHWglIH1UICh0QDhwUAF5AVQIAAEQNGRsWQgIGQkUfARxVHwteCRwJCxYXT09aAUgfVQIMEAsdGx8WA0wxBwEXHU8QFEVeDRkbBFMRARBaAUhMBQcAARYKWw==",
-      "hint": "MQFVGQ1IGhQCRREIDhsZRUwaEA1FBgoKVRkKXwIQThYGFk8ZH0VLHhoAEV1EI7baSE8NBkJFHApPEBRFWwMcGkUDBR0BFRBZQg==",
-      "enumeration": "(7)"
-     },
-     {
-      "id": "chardons-4",
-      "display": "JwAHFABAGQYL",
-      "clue": "Au coin des ruelles, elle pleure et rit à la fois",
-      "fragment": "IA4bCUVBCQZOFwYBAxkfFg0dAAdFFBYGGAoAQxhVGAABF08ZG0VOBQEPARYIAxBWRVgCEE4GHBYBEBcQXglVHgkWER0UExENCQFOFxoFBgFapo1MGQ9FFQsGBlQ=",
-      "hint": "MQFVCQROTAQbDFMOAAAfRUkJVQIEUwkaBhMUWAlVHxASCgtVFQsNHxobAxUIClUeAEkNGx1LUy6N9eMEREwdGxcfp8ZVGxNID1s=",
+      "display": "JwYBGwFIABkL",
+      "clue": "Forteresse perchée qui domine une ville",
+      "fragment": "NxoHWhBDTAMBCRAFAVUfC0kDBwMMX0QaGx9FTgUBDwEWCAMQWhNIBRkCBBoQTxkbRVsFGQIAUwAKBQ8MXkwYBwkfAU8UFBYDTDYGBAIRClUQClgeWU6m00QaGx9FRQkAHABTFAYZH0kNHxoARRAFARoURVkDGwAEGhBB",
+      "hint": "IQMZH0VZHrbaCxZEHAAIRVgCVRgMFhEXVQwKQQ8UAEUWCgsaCAhEQlWt5VMRARBaDUgZBwtFAw0DEFZFXgMbTgYSCgAbWgNMBQFOJzwxIlVARUeO9fcEGkQcFA8R7sVVCgQdF08ZHxYNDgcPFlMAClUwCl8eEABL",
       "enumeration": "(9)"
      },
      {
+      "id": "chardons-4",
+      "display": "KAYDCAA=",
+      "clue": "On le lit page après page, bien calé au coin du feu",
+      "fragment": "IA4bCUVYAhBOFRYQBgEfRUEFFxwEGhYGEFoIRAAcGgQdEApZWhBDTAUGBAEBTwUfDEMYVR0QAUQDl/r8SAIGCwwUCgpZWglIH1UCDAUWCgZaBFsNHAsLB0QLEAlFQhwcAAwcChxbWiReBBStzh9EAxAJRe7FFgEQBwVPARUQWQkGQA==",
+      "hint": "IA4bCUVBDVUeAAcNGxBaCUQOBw8MAQ0KVRcMQQUBDwsHAUNVEwkNFVULC1MFGRQTEQ0IEB1FHg0DGRMAXx9ZTgAHRBsaDxYNDQMPDBYKG1UPCw0NAwcWXUQ6G1oWz+zsCxYHRAobDApBr9xOBhwJAhBaEENMGgcWFgUaVUBFRwlVAofz/Q4cWhVCGQcdEBoSBls=",
+      "enumeration": "(5)"
+     },
+     {
       "id": "chardons-5",
-      "display": "Jg4HHgBe",
-      "clue": "Ils inventent des mondes avec des dés et des voix",
-      "fragment": "IAoGWgdMHhELFlMVGpf6/EQABk6m2gcAAA4ERAkbGkUXAR8AExYNCBAdRR8RARAJSQ0AEE4WHA0dWVqmjUwBHAQFAR0GWglIGQcdRRAWBgYOBFgUW04mFkQcGhMXAUwQAEUFFg4cVA==",
-      "hint": "IAoGWgZCAgELEAEXTwQPDA0PHQ8LBwEBAVoJSB9VBgwAEAAcCABeQlUtAAYcQhm5xQ0GGhsAHRBPFAwATkwRCxZTAKzcCUs=",
+      "display": "p+YFEwZIHw==",
+      "clue": "Poivre, cannelle, cumin : elles relèvent les plats",
+      "fragment": "MQEQWghMBQYBC1MFGg1aCEQAGQtFsM0fHBkAXkBVHgkWDQEQWgZCARgLRQYKTx8VEF9MEQtFFafFAR9FF0wcAhZTHU8YGwtKr90cAB0QTx8PFlwZl+78sMRPGx9FXQAAHUUDCxoDFQxfTBcBEBQBHVs=",
+      "hint": "KAoACEVfCQYaBAYWDhsORV0etscDsM0dttNFXgkbGgQaEE8GE0VPAxtCRRkRHAQPAA0IFAAWUwgOVQgQSEBVHxAWRAWX+vxMBVWtzAcBHRsPpoRMARwKGhdPExUMXkJVKgAARKzcDgxDDxACCRYXTxEbC15MGQtFEBEdBwNFDA==",
       "enumeration": "(6)"
      },
      {
       "id": "chardons-6",
-      "display": "MgYbHRE=",
-      "clue": "Le nombre que tout aventurier espère voir sur son dé",
-      "fragment": "KApVHqaETAcBEB8FTxkVC0oYEAMVAEQcAAhFQQ1VGgQRCApVHgBeTBcPFxcBHFtaM0QCEhpLUyAKBloIRAAZBwABF08RH0VbAxwWRRAWBrbSF0gCAU4AHUQCttAISEwBCwgDF0E=",
-      "hint": "IAoAAkVLAxwdRRcNF1taKUhMFgYMFQIdEFoITAscHxAWRAsAWgHuxVVURQGnxgAJFkQYEE4GAQ0bHAsQSExU",
-      "enumeration": "(5)"
+      "display": "Jg4HHgBe",
+      "clue": "Poètes chanteurs des Gaulois et des anciens Celtes",
+      "fragment": "IAoGWgdMHhELFlMVGpf6/EQABk6m2gcAAA4ERAkbGkUXAR8AExYNCBAdRR8RARAJSQ0AEE4WHA0dWVqmjUwBHAQFAR0GWglIGQcdRRAWBgYOBFgUW041HBEdVQ8LSEwGCxAfAU8bDwxZQFUHCQBEDhkWBEQJGxpFHwEcVQwKRB5VCwtTEh0UE0s=",
+      "hint": "JwAYFwANDxACEBpECwBaFUgYHBpFBQ0DGRsCSEwSDxAfCwYGVkVcGZfu/BwKTxQOEUwPHQtFAwEBERsLWUwZC0URBQEEDwBZQlUtAAYcQhm5xQFMGgBFHwEcVbnMTgMAGgBTXk8cFhYNBRsYAB0QChsORUkJBk4IHAoLEAlFTBoQDUUXARxVHqaEH1s=",
+      "enumeration": "(6)"
      },
      {
       "id": "chardons-7",
-      "display": "KAYXCAREHhwL",
-      "clue": "Militante, ses rayonnages chuchotaient des révolutions",
-      "fragment": "IA4bCUVYAhBOFRYQBgEfRUEFFxwEGhYGEFoIRAAcGgQdEApZWglIH1UCDAUWCgZaBFsNHAsLB0QLEAlFQhwcAAwcChxbWiReBBStzh9EAxAJRe7FFgEQBwVPARUQWQkGQA==",
-      "hint": "MQFVFwRKDQYHC1MWChgKCURMEQtFHw0ZBx8WA0w/C0Udhu/sHwsNDRxOCBIKCLbTRUwZFhsLXUQ/Bx8WXBkQQA==",
-      "enumeration": "(9)"
+      "display": "NqzBFgA=",
+      "clue": "Personnage qu’un comédien interprète",
+      "fragment": "NxoHWglMTAYNptsKClUeF0gfBq3MFkQOAFoVRAkRTgEGRAwducdZCRQbSVMFGgEVEF9MEYzl6hEBEFoWRAEFAgBTEA4XFgABTBYGBAIRClUQClgJABxFBwEBFBMRDRkbThew0AMQVEV4AlUDCh0AClUfC1kFEBxFHQUeABMRDQ0ATgMaCE8RHxYNCLbHFl0=",
+      "hint": "LgoAWgFITCoxOlNeTxoURUENGw0AUwAKBloB7sUGTgAHRAAbWgFIGhwLCwdEDB0fE0wAHK3NAQFDVQwKQQkAHEUcEU8RCARKAxtART4LBllaD0hMBRwAHQAcVQ4KWAYaGxcARAMQWgFfDRIBC10=",
+      "enumeration": "(4)"
      },
      {
       "id": "chardons-8",
-      "display": "p+YFEwZIHw==",
-      "clue": "Venues d’un port lointain, elles réchauffent un soir de pluie",
-      "fragment": "MQEQWghMBQYBC1MAjfXjpoQcHA0AAEQfGR8MQwlVDQoeCQpVDwsNBhobF1MAClUcpocYEE5fUw0DBlocDQEUAAKwzB0QFBENBgAdFAaG7+y5xQ0CEE4VHxEcVQoKWBoaBxdTBgAAHQBfQg==",
-      "hint": "JwpVCxBETAUHFAYBTxAORV0NBwgQHgFPGR8WDRwZDxEASk+2/QQNAZfu/BJECRQTEQ2v3BoAAQoaEAhFWR4aBxZTAgAcCUs=",
-      "enumeration": "(6)"
+      "display": "MgYbHRE=",
+      "clue": "Deux fois dix : nos doigts et nos orteils réunis",
+      "fragment": "JRpVFwpACRsaRRenxhYTFkQKWU4QHUQFGg8AWB5VAgQdp8gUWglITBIcCgBEC7bTSw0lGU4XHBEDFFZFRa/cHQwHBY313EV7BRsJEV1EKxAJRUAFGQIMFhYcVR4ADRoaBx1TBx0cuc1fCRsaRRYKTxi5z0AJVRoAHhQcWw==",
+      "hint": "KA5VCglYH1UGBAYQClUcBE4JVQoQUwMdGglFSa/cTgEWF08fFRBIGQcdRUlEHbbTEF4fHBoAUwcdHA4MXBkQTkRTLo314wRETB0bFx+nxlUeAA0GGgcAUwUZEBlFSQkGTggaCAMcHxdeTBELRRQBAQZU",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "chardons-9",
+      "display": "p+YBucw=",
+      "clue": "Le temps des grandes vacances, entre printemps et automne",
+      "fragment": "MQFVucxZr9xCRRoIHFUKF0QeEAARUwgOVRcAX0wDCxcARBobWhdCFRQbCBZEAxoTC1kNHABJUwuszFoLREwZjOXqEQFVFAwNAJfu/BIRGwcfRUOO9fcEBQUGAVoPTAEUBxZTCQYGWglIH1UeDBYAHFs=",
+      "hint": "KA5VCQREHxoARRcBTxkfEF9MEhwEHQBPAxUcTAsQQkUQAQMZH0VJCQZOAh8FDBAJRUgYVQoAAEQJEAkRRBoUAhZdRCK20AhITBmtxV4MDgAOSQ0FGU4EUwIOHA5FTwkUG0tTIAoAAkVLAxwdSw==",
+      "enumeration": "(3)"
+     },
+     {
+      "id": "chardons-10",
+      "display": "KgAHHg==",
+      "clue": "Là où pointe toujours l’aiguille d’une boussole",
+      "fragment": "NAMACUVBCVUABAUNHRBaCEICAQ8MB0QZEAgWDQAQTgscFgtZWhVBGQZOCRYXTwYVDF8fVR2H8/0OGRYKQwsQDwwWChtVQEVBr9VDBxIXQ1UWAA0fGgIAGghPGx9FWwMAAgQaEE8FFhBeTAYLRRALGhYSAF9C",
+      "hint": "IQFVEgRYGFUKAFMIDlUZBF8YEEJFH6fPVRWmlEwaAEUeBQESH0VJCVUCBFMUDhsJAA0IEE4HAQENHAlFSw0HDQwWSk84FQwBTB+M5eoFBlUeDFlMGhsMUxAAAA5FSQlVHRAaEApbWiBYFFlOCxwKQQ==",
+      "enumeration": "(4)"
+     },
+     {
+      "id": "chardons-11",
+      "display": "NAMAEwA=",
+      "clue": "Elle tombe des nuages et mouille les passants",
+      "fragment": "MQEQWhVBGRwLRRUNARBaCUgfVQ8GEBEKHBYJRBhVHRABRAMQWhRYDRxCRRYQTwAUAA0PGhwLFgkaBh9FTBlVAgoaCkFVNqaNQRcPFl9EHxAIFkICGwtFHYbv7BUQWx4UBxFTAApVCgRfDQUCEBoBT09aCkNMGQ9FHwUGBgkERBhVCAQaFgpb",
+      "hint": "KKzVVwdMH1lOAB8IClUKBF4fEE4BGhYKVRgKQwYaGxdTEAAACUVBCQZODxwRHQZWRUCv3wMAUwEBVRAQRAAZCxFfRAK20AhITAYbF1MICgZaCEgfBgcABhYcVR8LDQYAHgBTp89VGQRfHhAPEAtKTzgfFg0cGRsIFhdPEwgMXgkbGks=",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "chardons-12",
+      "display": "JwAbDgA=",
+      "clue": "Récit merveilleux qui commence par « Il était une fois »",
+      "fragment": "NAobHgRDGFUCAFMDHRQUAQ0KEB0RGhIOGVZFQQ1VGAwfCApVHwtZBbbGFxZECxAMDEMYVRsLFkQcFrnNQwlVVEUGCk8WFQtZCVWtxVMHBxQLEEhMFgEMHUQLEFoXWAlZThAdRBwFHwZZDRYCAFMADhsJRU4EFB8QFkQMFAwAAw==",
+      "hint": "JwobHhdEABkBC1MLGlUWAA08EBoMB0QsHRsVSB4aAEUBCxoSH0VIAlUdCh0QQVU2AA0BHAsLUwcAGBcAQw8QThUSFk+30UVkAFWtzAcFBgFaEEMJVQ0XHBUaEA4RSEy31Us=",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "chardons-13",
+      "display": "KA4W",
+      "clue": "Grand plan d’eau douce, entouré de terres",
+      "fragment": "II314xBDCVUaAAEWDgYJAA0NAEMBFhccAAlFSQkGTg8SFgscFBYBTAQbDFMCGgcfC1lMHw8BGhdPABRFQQ0WQkUaCBxVDhdEAgQbptsWChsORUgCVRwAFAUdERsLWUwZC0UQDKzXDgBMGVUdh/P9DhkWEEAJB0A=",
+      "hint": "LQNVCgRfDbbAEVMVGpf6/FgCVQMKHRcbBx9FWR62xhZTEAYYEwFITAMHEVMADhsJRUGO9fcQHUQLl/r8SBkNQkUfp89YGAReQlUkAFMIjfXjBERMFB4VFgis3FoRQhkBTgmR5PYUChfuxAZDCBoABltaLEFMEB0RUzI9NDMoaCIhThEaCQYRH0s=",
+      "enumeration": "(3)"
      }
     ]
    }
@@ -737,66 +992,94 @@
   {
    "id": "enfers",
    "name": "Les Sept Enfers",
-   "progressLabel": "La lune se lève",
+   "progressLabel": "L’astre se lève",
    "puzzle": {
     "id": "enfers",
     "width": 9,
     "height": 11,
     "placements": [
      {
-      "id": "enfers-4",
-      "answer": "Jz06OSppJTkr",
-      "row": 2,
-      "col": 6,
+      "id": "enfers-11",
+      "answer": "NyonLCxoOCEr",
+      "row": 5,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "enfers-12",
+      "answer": "IT80Lylo",
+      "row": 5,
+      "col": 1,
       "dir": "down"
+     },
+     {
+      "id": "enfers-4",
+      "answer": "LyY4NSti",
+      "row": 4,
+      "col": 4,
+      "dir": "down"
+     },
+     {
+      "id": "enfers-5",
+      "answer": "Ji45OSpj",
+      "row": 7,
+      "col": 0,
+      "dir": "across"
      },
      {
       "id": "enfers-1",
       "answer": "Mi4lPzB/",
-      "row": 10,
-      "col": 3,
-      "dir": "across"
-     },
-     {
-      "id": "enfers-5",
-      "answer": "IyosKSB/",
-      "row": 5,
-      "col": 8,
-      "dir": "down"
-     },
-     {
-      "id": "enfers-6",
-      "answer": "PTo+OzFs",
-      "row": 5,
-      "col": 4,
+      "row": 0,
+      "col": 2,
       "dir": "down"
      },
      {
       "id": "enfers-2",
       "answer": "ISEzPzd+",
-      "row": 3,
-      "col": 2,
+      "row": 2,
+      "col": 8,
+      "dir": "down"
+     },
+     {
+      "id": "enfers-9",
+      "answer": "JiAgPw==",
+      "row": 9,
+      "col": 3,
       "dir": "across"
+     },
+     {
+      "id": "enfers-6",
+      "answer": "KiAwNg==",
+      "row": 3,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "enfers-10",
+      "answer": "Ji48NA==",
+      "row": 0,
+      "col": 0,
+      "dir": "down"
      },
      {
       "id": "enfers-8",
       "answer": "KDo7Pw==",
-      "row": 0,
-      "col": 2,
-      "dir": "down"
+      "row": 2,
+      "col": 5,
+      "dir": "across"
      },
      {
       "id": "enfers-3",
       "answer": "KyogPA==",
       "row": 0,
-      "col": 4,
+      "col": 6,
       "dir": "down"
      },
      {
       "id": "enfers-7",
-      "answer": "Ji45OSpj",
+      "answer": "MCA7PQ==",
       "row": 0,
-      "col": 0,
+      "col": 5,
       "dir": "across"
      }
     ],
@@ -804,66 +1087,98 @@
      {
       "id": "enfers-1",
       "display": "Mg4FHxBf",
-      "clue": "Elle monte de mille fissures, et la ville respire",
-      "fragment": "NA4HDgpYGFlOCRJEGRQKAFgeVQMKHRAOHA5FSQkGThEcDRsGVkVJCQZOBhIKBgMfBFgUWU4BFhdPHxsXSQUbHUlTBwAYFwANHxxOCRJEGRwWCUhMEAARGqfHBx9FXwkGHgwBBQYBVA==",
-      "hint": "JwpVCxBETAYBFwdECxBaCc/s7AsEBkQbB7nNXkwWBgQGAApbWqaqDVUDAFMCHRwJAA0AEB1FHgsaBg4ETgQQHUs=",
+      "clue": "Fumée blanche qui s’échappe de la casserole quand l’eau bout",
+      "fragment": "NA4HDgpYGFlOCRJEGRQKAFgeVQMKHRAOHA5FSQlVAgRTBwAZFgxDCVlOARYXTwEVDFkfWU4BFhdPFhsLRBoQDxALSE8WFQhACVUdDFMIDlUOAF8eEE4AHwgKWBemhwEQThcWFx8cCAREGFs=",
+      "hint": "IA4bCUVOCQEaAFMSBhkWAAFMAQEQB0QJABcADQ8aAwgWRBobH0VbBRAHCR8BTxkVBkIBGhoMBQFPttpFcjMqTl9TCAoGWhFCBQEdSVMICgZaEV8DARoKGhYcWVoI7sYYC0UfARxVucxKAwAaFl1EJRBaCEhMBhsMAEQMBw9FSQ0bHUUGCgpVGApYBRkCChoWCls=",
       "enumeration": "(6)"
      },
      {
       "id": "enfers-2",
       "display": "IQETHxde",
-      "clue": "Ils sont sept, et pourtant on y va en vacances",
-      "fragment": "NwoFDkVIAhMLFwBEHgATRUOO9fcAHUSs3A4ERAkbGkUDBRxVQEVPABAbRRALAhgfRUENVQMAAUhPBxUQSglVDQoeCQpVFgBeTBccBBoXCgZWRU8AFAAGUwcAGBcADQAQTgkSDRtb",
-      "hint": "KApVCglYHhwLCVMAClUWh631EAADFhZBVTMGREBVDQBTFwAbDkVHGQYaAFMACgZaB0wFGx1FBxas3QlFTgQUGwEARAoBWhFfr90dRRALAxoIpoQfWw==",
+      "clue": "Lieux brûlants où le diable attend les damnés",
+      "fragment": "NwoFDkVIAhMLFwBEHgATRUOO9fcAHUSs3A4ERAkbGkUDBRxVQEVYAlWtzAcFARJaF0IZEgtFAAUBElZFWAJVDxAHFgpVGAlIGVUNCh4JClUWBA0BEBxJUxEBVQ4XQgUGB6bbCQpVGAlMAhZOBhwJAhBaCUhMGQ8MB0o=",
+      "hint": "KAoGWjZIHAFOOiw7T09aBs/s7AsWB0QDEFoLQgFVCgBTCI3146aDABBORFMhAVUMF0wFWU4GFkQcGhQRDQgQHUURBRwGEwteTBccpsgIDhsOFgFMBwEQFAEcVRUQDQ4ZCxAASE8audwNAJfu/BwKTxsfRVkeEAMVFkQfFAlFQQ1VHgQHEApb",
       "enumeration": "(6)"
      },
      {
       "id": "enfers-3",
       "display": "of0AHA==",
-      "clue": "Cuit dans la vapeur de la terre, il sent un peu le soufre",
-      "fragment": "IAoGWqC+GRMdRRARBgEJRUkNGx1FHwVPAxsVSBkHTgEWRAMUWhFIHgcLS1MgBhEeHA0JG04XsM0MGRsITEwAAElTFBocCUVYAlUKAAYcBrbSCEhC",
-      "hint": "MQEQWhVCGRkLRR8BTwUVC0lCVS0QGhBPttpFQQ1VGAQDARoHVkVOjvX3AAAQTxgVCw0LGq3eBwEdWw==",
+      "clue": "La poule le pond ; on le mange dur ou à la coque",
+      "fragment": "IAoGWqC+GRMdRRARBgEJRUkNGx1FHwFPBhUQSwoZC0UQDA4AHkVJCVUCBFMQCgcIAANMMQcBFx1PEBRFX6/cDQkSCQ5VDwsBTAUbDABEGhtaAUgZDQem2wkKWVoVWAUGTgkWRB8UFAxIHlULCwcNCgdU",
+      "hint": "MQEQWgZCHQAHCR8BQ1UPCw0OGQ8LEEhPABRFRw0AAABdRCYWE0kNAxtOCRZEDAATEQ0NAEMBFhccAAlFSQkGThEBCxoGWgNYARQAEQBECxBaCUxMFgEJHw0BEFpfDQUZThYWChtVDwsNHBAbRR8BTwYVEEseEEJFGYbv7B8LDQ0cTggSCgi200VJCQAWSw==",
       "enumeration": "(4)"
      },
      {
       "id": "enfers-4",
-      "display": "Jx0aGQpJBRkL",
-      "clue": "Il somnole au chaud au bord d’un des enfers",
-      "fragment": "JRpVGApfCFUKh/P9GhtaAEMKEBxJUwAKBloGXwMWAQEaCAoGWhZCARsBCRINChsORUwZVQ0NEhELW1ohRAgRF0UXp8YWEwFMTBELRR0BTwUbFg0AEBsXUwAGBx9FTwMbBAoGFkE=",
-      "hint": "MQFVHRdCH1UCptoeDgceRV0AEAcLUwAKVR4AQxgGQEU5AU8ZmOW0DRxOFxYDDgcepoRMEQtFBxas3QlJDRgHrc0ARAMaEwsD",
-      "enumeration": "(9)"
+      "display": "LwYYFQtC",
+      "clue": "Long vêtement croisé à larges manches, noué d’une ceinture",
+      "fragment": "p+9VFoet9RQbBxYWCBBWRUICVQIABhZPBQimhxgUThAdRAQcFwpDA1UKAFMHAAEVCw0AtscCFhZBVTYAXkwWBgAFARoNWgBDDxocAFMMGhgTAUgfWU4MHxdPBx8CTB4Rrc0BAQEBWglMTAMHCR8BTxMPCEgeVR0KBhdPGR8QXx9VHgwWABxb",
+      "hint": "JRpVEBBJA1lODB9ECgYORU8AFAAGU19PttpFQY719wQGBgoHHQABTBoARRYKTwUIpocYEE4QHUQKG1oGQhgaAEUfp8YSHxcDTDwCRR2G7+wfHUQfAQtFAwUcVbnFDQEUThESDQMZH0UXTAYNBB0ADhkfRQw=",
+      "enumeration": "(6)"
      },
      {
       "id": "enfers-5",
-      "display": "IwoMCQBf",
-      "clue": "Il jaillit à l’heure dite, comme un dragon ponctuel",
-      "fragment": "KApVHQBUHxAcRRkFBhkWDFlMts5FH4bv7BIAWB4QTgEaEApZWgZCARgLRQYKTxEIBEoDG04RAafHBloVQgIWGhAWCEE=",
-      "hint": "MQFVEABZTBGM5eoBDgBaBkUNAAoAUxUaHFoPTAUZAgwHRAsQWglMTAELFwEBTxGY5bQZG04GHBEfW1ovz+zsDwxTFxoHCQRYGLbHSw==",
+      "display": "Jg4ZGQpD",
+      "clue": "À l’étage, on s’y accoude à la rambarde pour regarder la rue",
+      "fragment": "NxoHWglITBcPCRALAVUeAA0AEBsXUwcHFBcHXwlZThEcERtVHwsNBBQbEVMAClUWBA0PGgIJGgoKWVoQQ0wXDxYADQFVHgANHBwLFwEBTxMPCEwFAU4DEgcKVbnFDQAUTgcSDQpb",
+      "hint": "LhoZEwBZGBBOHFMXAAAKDF8NHBpFAwsaB1o3QgG2xwpdRCMQWgvu2AEcAFMFTwAUAA0OFAcCHQsGBx9FSAJVHgwWFh0QWhRYBVUIEB4BTxMbBkhMts5FHwVPGB8XDVZVJBAfDQoBDgANHBAbEVMFAxkfFw0fEE4XGwUNHBYJSB5b",
       "enumeration": "(6)"
      },
      {
       "id": "enfers-6",
-      "display": "PRoeGxFM",
-      "clue": "Léger, il se porte après le bain, ceinture nouée",
-      "fragment": "IQFVAxBGDQEPSVMICgZaBkUJAwsQC0QKGxkKXwlVBhAeDQsQCUkNBRkdRQEBCBQIAUwFEAARUwgOVQwMQQAQTgMGCQoHWhZCGQZOCRYRHQZaFUQJER1L",
-      "hint": "KApVEQxAAxsBRR+nxhIfFw0dAIzl6gsBVQoKXxgQTgQDFqzdCUVBCVUMBBoKQVUzCQ0Cl+78FhwGBg4ADRwUHUWwxE8YG0VZDRwCCRZK",
-      "enumeration": "(6)"
+      "display": "KgC20Qk=",
+      "clue": "Fête du 25 décembre, avec sapin et cadeaux",
+      "fragment": "J43146aEGBQHEVMIDlUMAEQAGQtFFwFPOxWmhgBbTisaRBwUCgxDTBsHRR0BBhIfRRdMFBtFEQsdEVoBSEwZD0UeAR1ZWhBDCVUGBAYQClUOClgeVQ0JGgMBGg4ERBhVDQoeCQpVDwsNDQcMFxZEC7bTBkIetsdL",
+      "hint": "KApVKqaFHhBOOiw7TxEfFk4JGwpFAwUdVRYEDQ8dCwgaCqzcH0sNLxBOFhwNHVlaDEFMG4zl6h1PFFoUWAlVCgBTCI314wBMGVUNDRIRCxBaXw0Gl+78FhcfttIXSEwEG4fz/QYZWhZMBQFOCxIDCgdU",
+      "enumeration": "(4)"
      },
      {
       "id": "enfers-7",
-      "display": "Jg4ZGQpD",
-      "clue": "Le leur cachait un bain de pierre face à la baie",
-      "fragment": "NxoHWglITBcPCRALAVUeAA0AEBsXUwcHFBcHXwlZThAdRA0UEwsNCBBOFRoBHQcfRUsZGA8MB0QJFBkADa/VTgkSRA0UEwAD",
-      "hint": "KwFVA0VeAwcaRQMLGgdaE0IFB04JEkQZAB9LDS8QAhAaSQO22kVMTAAARREFBhtaAUgfBhsWU0U=",
-      "enumeration": "(6)"
+      "display": "MAAbHQ==",
+      "clue": "Sandale de plage retenue entre deux orteils",
+      "fragment": "LgAHCABDTAMBEB8RG1UcBEQeEE4EAxQOBxumgxgHC0UGCk8FHxANCBBOA7DOGxBURWQAVQCH8/0KG1oWQh4BBxFTFRqX+vxYAhBOERwKCFtaMEMJVR0ABggKW1osQUwGARADDR0UWgFMAgZOCZHk9hAbEA0PHQ8QFwFB",
+      "hint": "IQMZH0VOABQfEBZEHBoPFg0AEE4REggAG1qmjUwWBgQCEQpVCgReQFUICRoUQ1UcCUIcW04pFkQcGggRDQgQTi8cFh0QFEVDjvX3AB1EDlUcBEQYVQ8VAwUdFLnLWR4QThQGhu/sDwtITE9ODxZEDB0fF04EEE4AHQcABx9FQY719wQGEB0QVA==",
+      "enumeration": "(4)"
      },
      {
       "id": "enfers-8",
       "display": "KBobHw==",
-      "clue": "Pleine, elle se lève sur la baie le soir de Noël",
-      "fragment": "KApVCQpEHlUKAFMqALbRCQFMGQ9FHxEBEFoWSEwZCxMSRB8ZHwxDCVUdEAFEAxRaB0wFEEBFPwEaBwlFTh4cHRESERdVGBdEABkPDBYKG1UZCkABEE4EBkQfBx8IRAkHTg8cER1b",
-      "hint": "IQMZH0VPHhwCCRZEAxRaC1gFAU4BEgocVRYADQ8cCwldRCWX+vxMDhoHAFMRAVUKAFhMEQsWABEcWVoVTB5VHhcaCgwcCgAD",
+      "clue": "Elle éclaire la nuit, pleine ou en croissant",
+      "fragment": "JwpVCQpEHlgCptNITxkbRUEZGwtFAAFPGR8TTEBVHgkWDQEQVkVMGVgKAAAXGgZaAUhMGQ9FEQUGEFRFYQkAHBZTBx0cCRFMGQ1OBwENAxkbDEgCAU4GHAkCEFoEWEwFHAAeDQoHWg9CGQdA",
+      "hint": "JwpVCQpEHllOAB8IClUfFllMBgEXBw0KVR4ADQAUTggWFk8BFRBZCVUcCh0ACllaBkIBGAtFBgpPFxsJQQMbQEU5hu/sGwwNDRcBHLDNTxEfFl4ZBkJFAwUdVQoXRAIWBxUWSg==",
       "enumeration": "(4)"
+     },
+     {
+      "id": "enfers-9",
+      "display": "JgAAHw==",
+      "clue": "Terre mouillée qui colle aux bottes",
+      "fragment": "NAMACUVBAxwASVMRARBaB0IZEE4CAQ0cEFoHQhkcAgkcCgEUExENr9VOAgELHAYfFg0OAAIJFhdBVT4MSQgMThMcEQMADkVejvX3HFMWAAAWAF9MTk4KHUQDEFoXSBgcABFTFA4HWglMTAQbAAYBQQ==",
+      "hint": "KAoGWgZCDx0BCwBEDhEVF0gCAU4WkeT2DFoXQhkZCxddRCIaE0VMGQYdDF9EAhQTFg0FFgdFFggDEFoHQhkBTl9TDo314wRETBYGBB0DrNxaAc/s7A8TGhdB",
+      "enumeration": "(4)"
+     },
+     {
+      "id": "enfers-10",
+      "display": "Jg4cFA==",
+      "clue": "On le prend dans la baignoire, avec de la mousse",
+      "fragment": "LQMGWhZITBICDAAXrN0IAEMYVQoEHRdPGR9FTw0cAEURFqzOFgRDGFUEEAAVGpf6/EwZVQMAHRAAG1ZFSBhVHQoGFAYHuc1fCRsaRRYKHBAXB0EJWU4RAafHBloJQgISGgAeFBxb",
+      "hint": "JwoZDwwNCBBOBhZEHBoTFw0JBhpFFgpPBRMAXx4QQkUXAQcaCBYBTBMPBhZErNVaCUxMGAsXXUQiGhNJDQYQThcWFxsQWhZYHlUCAFMWChcVF0lMT04IHBEGGRamhEBVBABTFwobCUVBCVUNDRoBAVs=",
+      "enumeration": "(4)"
+     },
+     {
+      "id": "enfers-11",
+      "display": "NwoHDAxIGAEL",
+      "clue": "En tissu éponge, elle sert à se sécher après la douche",
+      "fragment": "IAYRHhwNHhAIEAAFTxGY5bQJGxoXFhZPERsLXkwZjOXqAQ4AVEVkAFUJBAEADlUJBA0fEBwTGgEbAR9FXhkHTgkSRBu20BFITBAaRQARHQMfDEEAFE4JEkQNFBMAAUwBHKbbF08REwJDCVs=",
+      "hint": "p+9VFgQNHBkPAhZITxoURV6O9fcEHwgAGx0ADQgQHRYGF0FVNwpEQFUEh/P9ChtaFUIeAQtFBgoKVQ4KWBgQThUWEAYBH0kNHBkHptoBTwYPFw0AFE4RsM4bEFpfDRgHrc0ARAwdEwYD",
+      "enumeration": "(9)"
+     },
+     {
+      "id": "enfers-12",
+      "display": "p+YFGxBBCQ==",
+      "clue": "Partie du corps entre le cou et le bras",
+      "fragment": "JRwdG6aGAFUeCgAFTxkbRVmv3xoAUxcaB1oJz+zsrcwDBRoZH0VJCVUkCgEWChtURX0JBx0KHQoKVRQADQgcGkUBDQobWl8NDxBOC5Hk9rbTEUwFAU4VEhdPG7nMTgkGHQQaFgpb",
+      "hint": "KwFVA0VdAwcaAFMXABtaFkwPWU4KBkQAG1ocDRwaHQBTCA5VDqaHGBBARTIXBxS5zkFMFE4GGwsGBhNFQQ1VGqbZEApZWgBZTD8BFwEBAVUUh631FE4VHxEcVRUW7sVVDAoGAwoHWgHP7OwbC1MUABwWSw==",
+      "enumeration": "(6)"
      }
     ]
    }
