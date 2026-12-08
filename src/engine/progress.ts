@@ -1,3 +1,4 @@
+import { backupRead, backupWrite } from './backup.ts';
 import type { PlayState } from './puzzle.ts';
 
 const KEY = 'kaelith:v1';
@@ -30,6 +31,10 @@ export interface Stats {
   night?: boolean;
   /** chapter 11 read to its last page */
   finale?: boolean;
+  /** the title logo poked */
+  pokes?: number;
+  /** little secrets touched in the scenes */
+  secrets?: number;
 }
 
 export const NO_STATS: Stats = { words: 0, wrong: 0, hints: 0, pets: 0, bestCombo: 0 };
@@ -43,12 +48,26 @@ export function markSeen(save: Save, key: string): Save {
   return save.seen?.includes(key) ? save : { ...save, seen: [...(save.seen ?? []), key] };
 }
 
+/** A save from an older build, or one hurt in storage: every island keeps the shape the game reads. */
+function mend(s: Save): Save {
+  const islands: Record<string, IslandSave> = {};
+  for (const [id, x] of Object.entries(s.islands)) {
+    if (!x || typeof x !== 'object') continue;
+    islands[id] = {
+      ...x,
+      entries: Array.isArray(x.entries) ? x.entries.map((e) => (typeof e === 'string' ? e : '')) : [],
+      revealed: Array.isArray(x.revealed) ? x.revealed.filter((n) => Number.isInteger(n)) : [],
+    };
+  }
+  return { ...s, islands };
+}
+
 export function loadSave(): Save {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw) as Save;
-      if (s && typeof s === 'object' && s.islands) return s;
+      if (s && typeof s === 'object' && s.islands && typeof s.islands === 'object') return mend(s);
     }
   } catch {
     /* private mode or corrupted: start fresh */
@@ -57,10 +76,34 @@ export function loadSave(): Save {
 }
 
 export function writeSave(save: Save): void {
+  const raw = JSON.stringify(save);
   try {
-    localStorage.setItem(KEY, JSON.stringify(save));
+    localStorage.setItem(KEY, raw);
   } catch {
     /* storage full or unavailable: the game still works for this visit */
+  }
+  void backupWrite(KEY, raw);
+}
+
+/**
+ * Before the game starts: if the browser lost the save but the IndexedDB copy kept it, bring it back.
+ * Resolves once done, so the game opens on the voyage as it was.
+ */
+export async function restoreSave(): Promise<void> {
+  let has = false;
+  try {
+    has = !!localStorage.getItem(KEY);
+  } catch {
+    return;
+  }
+  if (has) return;
+  const copy = await backupRead(KEY);
+  if (!copy) return;
+  try {
+    const s = JSON.parse(copy) as Save;
+    if (s && typeof s === 'object' && s.islands) localStorage.setItem(KEY, copy);
+  } catch {
+    /* a broken copy: start fresh */
   }
 }
 

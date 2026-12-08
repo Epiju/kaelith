@@ -53,6 +53,9 @@ export const BADGES: Badge[] = [
   { id: 'owl', name: 'Oiseau de nuit', how: 'Trouver un mot entre minuit et cinq heures.', icon: 'moon', secret: true, test: (s) => !!st(s).night },
   { id: 'pets', name: 'Gratouilles', how: 'Caresser Diddy dix fois sur l’écran titre.', icon: 'paw', secret: true, test: (s) => st(s).pets >= 10 },
   { id: 'stubborn', name: 'Têtu comme un mage', how: 'Remplir cinq mots de travers.', icon: 'hat', secret: true, test: (s) => st(s).wrong >= 5 },
+  { id: 'logo', name: 'Fil tiré', how: 'Tirer trois fois sur le titre du livre.', icon: 'needle', secret: true, test: (s) => (st(s).pokes ?? 0) >= 3 },
+  { id: 'curious', name: 'Petite curieuse', how: 'Toucher vingt petits secrets dans les paysages.', icon: 'spark', secret: true, test: (s) => (st(s).secrets ?? 0) >= 20 },
+  { id: 'sock', name: 'Chaussette retrouvée', how: 'Lire la dernière lettre de Diddy.', icon: 'sock', secret: true, test: (s) => !!s.seen?.includes('mail-enfers') },
   { id: 'stars', name: 'Constellation', how: 'Gagner toutes les étoiles de l’archipel.', icon: 'star', test: (s) => totalStars(s) === MAX_STARS },
   { id: 'finale', name: 'Chapitre 11', how: 'Lire le chapitre 11 jusqu’à la dernière page.', icon: 'letter', test: (s) => !!st(s).finale },
 ];

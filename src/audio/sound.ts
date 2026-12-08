@@ -4,4 +4,4 @@
  */
 export { audioReady, audioWaiting, getPrefs, installUnlock, onSoundChange, setPrefs, setSound, soundOn, unlock, type Prefs } from './engine.ts';
 export { sfx } from './sfx.ts';
-export { music, useMusic, TITLE_BAR_S, TITLE_INTRO_S, type TrackId } from './music.ts';
+export { music, setVoicing, useMusic, TITLE_BAR_S, TITLE_INTRO_S, type Inst, type TrackId, type Voicing } from './music.ts';

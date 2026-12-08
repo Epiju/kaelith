@@ -4,6 +4,7 @@ import { loadSave, markSeen, resetSave, withIsland, withStats, writeSave, type S
 import { BADGES, freshBadges, MAX_STARS, totalStars } from './game/badges.ts';
 import { shareText } from './game/share.ts';
 import { applyCode, readCode, travelCode } from './game/passcode.ts';
+import { applyWaitingUpdate } from './offline.ts';
 import { HowTo } from './ui/HowTo.tsx';
 import { MapScreen } from './ui/MapScreen.tsx';
 import { PuzzleScreen, type PlayEvent } from './ui/PuzzleScreen.tsx';
@@ -40,13 +41,31 @@ export function App() {
   const [afterRules, setAfterRules] = useState<View>('intro');
   const [wipe, setWipe] = useState(0);
   const firstView = useRef(true);
+  // a new version of the book is put in place on the map, where nothing is lost by a reload
+  useEffect(() => {
+    if (view === 'carte') applyWaitingUpdate();
+  }, [view]);
   useEffect(() => {
     if (firstView.current) firstView.current = false;
     else setWipe((w) => w + 1);
   }, [view]);
 
+  // a voyage sent from another device: #voyage=MIEL-SAPIN
+  const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 3800);
+    return () => clearTimeout(t);
+  }, [notice]);
+
   useEffect(() => {
     const onHash = () => {
+      const sent = /^#voyage=(.+)$/.exec(location.hash);
+      if (sent) {
+        const n = restore(decodeURIComponent(sent[1]!));
+        setNotice(n ? `Voyage retrouvé : ${n} île${n > 1 ? 's' : ''} terminée${n > 1 ? 's' : ''}` : 'Ce lien de voyage est illisible');
+        history.replaceState(null, '', n ? '#carte' : location.pathname);
+      }
       if (location.hash === `#${ATELIER}`) {
         sessionStorageSet('atelier');
         setAtelier(true);
@@ -82,10 +101,13 @@ export function App() {
   }, [save]);
 
   const onEvent = (e: PlayEvent) =>
-    update((s) =>
+    e.type === 'gold'
+      ? update((s) => markSeen(s, 'gold'))
+      : update((s) =>
       withStats(s, (st) => {
         if (e.type === 'wrong') return { wrong: st.wrong + 1 };
         if (e.type === 'hint') return { hints: st.hints + 1 };
+        if (e.type === 'secret') return { secrets: (st.secrets ?? 0) + 1 };
         const h = new Date().getHours();
         return {
           words: st.words + 1,
@@ -110,10 +132,27 @@ export function App() {
   // remember which islands were already finished, to notice the moment one is
   const wasDone = useRef(ISLANDS.map((_, i) => done(i)));
 
+  /** A travel code (typed in the options, or brought by a link): the voyage it holds joins this one. */
+  const restore = (text: string) => {
+    const stars = readCode(text, ISLANDS.length);
+    if (!stars) return null;
+    update((s) => applyCode(s, ISLANDS, stars));
+    wasDone.current = ISLANDS.map((_, i) => i < stars.length || done(i));
+    return stars.length;
+  };
+
   const toast = toasts[0] && !(view === 'intro' && titleBusy) ? <Toast key={toasts[0]} id={toasts[0]} onDone={() => setToasts((t) => t.slice(1))} /> : null;
   const overlay = (
     <>
       {toast}
+      {notice && (
+        <div class="toast voyage-notice" role="status">
+          <span class="toast-text">
+            <span class="toast-kicker">Code de voyage</span>
+            <span class="toast-name">{notice}</span>
+          </span>
+        </div>
+      )}
       {wipe > 0 && <Wipe key={wipe} onDone={() => setWipe(0)} />}
     </>
   );
@@ -144,6 +183,7 @@ export function App() {
             update((s) => withIsland(s, island.id, st, d));
           }}
           onEvent={onEvent}
+          goldSeen={seen('gold')}
           onBack={() => go('carte')}
           onNext={() => go(next ? 'carte' : 'fin')}
           nextLabel={next ? `Cap sur ${next.name}` : 'Lire le chapitre 11'}
@@ -195,6 +235,7 @@ export function App() {
           onFinale={() => go('fin')}
           onLetter={() => go('lettre')}
           onMenu={() => go('intro')}
+          onSeen={(k) => update((s) => markSeen(s, k))}
         />
       );
     }
@@ -214,17 +255,12 @@ export function App() {
         onLetter={() => go('lettre')}
         onOpeningSeen={() => update((s) => markSeen(s, 'opening'))}
         onPet={() => update((s) => withStats(s, (st) => ({ pets: st.pets + 1 })))}
+        onPoke={() => update((s) => withStats(s, (st) => ({ pokes: (st.pokes ?? 0) + 1 })))}
         onReset={() => {
           wasDone.current = ISLANDS.map(() => false);
           setSave((s) => resetSave(s));
         }}
-        onCode={(text) => {
-          const stars = readCode(text, ISLANDS.length);
-          if (!stars) return null;
-          update((s) => applyCode(s, ISLANDS, stars));
-          wasDone.current = ISLANDS.map((_, i) => i < stars.length || done(i));
-          return stars.length;
-        }}
+        onCode={restore}
       />
     );
   }

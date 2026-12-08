@@ -10,6 +10,7 @@ import { heroes, SPOTS, TAVERNE } from '../scenes/taverne.ts';
 import { FILM_LOGO, IntroFilm, SHOTS, WALK_START, WAVE_AT } from './IntroFilm.tsx';
 import { NightSky } from './NightSky.tsx';
 import { SoundToggle } from './SoundToggle.tsx';
+import { setComfort, touchDevice, useComfort } from './prefs.ts';
 import { DESK, useMedia, WIDE } from './useMedia.ts';
 
 /**
@@ -187,6 +188,9 @@ function Options({
 }) {
   const [prefs, setP] = useState<Prefs>(getPrefs());
   const [confirm, setConfirm] = useState(false);
+  const big = useComfort('big');
+  const gentle = useComfort('gentle');
+  const haptics = useComfort('haptics');
   useEffect(() => onSoundChange(setP), []);
   return (
     <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -194,6 +198,9 @@ function Options({
         <h2 id="opt-title">Options</h2>
         <Toggle label="Musique" on={prefs.music} onChange={(v) => setPrefs({ music: v })} />
         <Toggle label="Effets sonores" on={prefs.sfx} onChange={(v) => setPrefs({ sfx: v })} />
+        <Toggle label="Grand texte" on={big} onChange={(v) => setComfort('big', v)} />
+        <Toggle label="Mode tout doux (lettres fausses signalées)" on={gentle} onChange={(v) => setComfort('gentle', v)} />
+        {touchDevice() && <Toggle label="Vibrations du clavier" on={haptics} onChange={(v) => setComfort('haptics', v)} />}
         <button type="button" class="sheet-row" onClick={onReplay}>
           Revoir l’introduction
         </button>
@@ -244,6 +251,8 @@ interface Props {
   onLetter: () => void;
   onOpeningSeen: () => void;
   onPet: () => void;
+  /** the title logo was poked */
+  onPoke: () => void;
   onReset: () => void;
   /** a travel code typed in the options: how many islands it brought back, or null if it is not a code */
   onCode: (text: string) => number | null;
@@ -258,6 +267,7 @@ export function Title(p: Props) {
   const [logo, setLogo] = useState(phase === 'menu' ? 2 : 0);
   const [caption, setCaption] = useState<string | undefined>(undefined);
   const [filmKey, setFilmKey] = useState(0);
+  const [poke, setPoke] = useState(0);
   const [options, setOptions] = useState(false);
   const [install, setInstall] = useState(false);
   const [installable] = useState(canInstall);
@@ -347,15 +357,16 @@ export function Title(p: Props) {
     const now = (performance.now() - menuStart.current) / 1000 + 30;
     const say = (who: Who) => {
       const lines = LINES[who];
-      said.current[who] = { text: lines[Math.floor(Math.random() * lines.length)]!, at: now };
+      const text = lines[Math.floor(Math.random() * lines.length)]!;
+      said.current[who] = { text, at: now };
+      return text;
     };
     if (id === 'ash') {
       sfx.wand();
-      say('ash');
+      sfx.babble('ashael', say('ash'));
     } else if (id === 'jor') {
-      sfx.voice('jorren');
       sfx.boing(0.7);
-      say('jor');
+      sfx.babble('jorren', say('jor'));
     } else if (id === 'did') {
       pets.current++;
       p.onPet();
@@ -447,9 +458,23 @@ export function Title(p: Props) {
         )}
       </div>
 
+      <h1 class="sr-only">Les Aventures des Kawaii Wizards : {BOOK.chapter}</h1>
       <header class="title-top">
         <p class={`series ${logo ? 'in' : ''}`}>Les Aventures des</p>
-        <div class="logo-slot">{logo > 0 && <StitchedLogo sew={phase === 'opening'} dur={LOGO_SEW} class={menu ? 'wave' : ''} />}</div>
+        <div
+          class={`logo-slot ${poke ? 'poke' : ''}`}
+          key={`logo${poke}`}
+          onClick={() => {
+            if (!menu) return;
+            // poke the title: its stitches hop loose and settle back, and Diddy has something to say about it
+            setPoke((n) => n + 1);
+            sfx.boing(1.1);
+            later(0.45, () => sfx.bark());
+            p.onPoke();
+          }}
+        >
+          {logo > 0 && <StitchedLogo sew={phase === 'opening'} dur={LOGO_SEW} class={menu ? 'wave' : ''} />}
+        </div>
         <div class={`ribbon ${logo > 1 ? 'in' : ''}`}>
           <span class="ribbon-band">{BOOK.chapter}</span>
           <span class="ribbon-sub">{BOOK.chapterName}</span>

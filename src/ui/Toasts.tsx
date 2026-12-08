@@ -13,7 +13,7 @@ export function Toast({ id, onDone }: { id: string; onDone: () => void }) {
   }, [id]);
   if (!b) return null;
   return (
-    <div class="toast" role="status" onClick={onDone}>
+    <div class="toast" role="status">
       <Patch icon={b.icon} earned size={48} />
       <span class="toast-text">
         <span class="toast-kicker">Badge brodé !</span>

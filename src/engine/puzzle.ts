@@ -7,6 +7,8 @@ export interface ClueWord {
   clue: string;
   /** A line of the story, shown when the word is found. */
   fragment?: string;
+  /** An easier, funnier second clue (Diddy's): the first rung of the hints. */
+  hint?: string;
   enumeration: string;
 }
 
@@ -28,6 +30,7 @@ export interface Word {
   enumeration: string;
   display: string;
   fragment: string;
+  hint: string;
 }
 
 export interface Cell {
@@ -82,6 +85,7 @@ export function buildPuzzle(data: PuzzleData): Puzzle {
       enumeration: meta?.enumeration ?? `(${p.answer.length})`,
       display: meta?.display ?? p.answer,
       fragment: meta?.fragment ?? '',
+      hint: meta?.hint ?? '',
     });
   }
 

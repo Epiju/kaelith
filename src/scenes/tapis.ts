@@ -173,10 +173,16 @@ function carpetRows(h: number): string[] {
 let base: Grid | null = null;
 const rows = () => (base ??= buildBase()).rows();
 
-function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress }: SceneState) {
+function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress, nap }: SceneState) {
   const b = brushes(ctx, s, t, taps);
   const { dots, sprite, since, glow } = b;
   b.chart(rows(), 'tapis');
+  // the finale: the bump trembles, then springs (at 1.2 s) and sends Diddy spinning up to the lanterns
+  const fin = since('finale');
+  const air = fin - 1.2;
+  const FLIGHT = 1.6;
+  const flying = air >= 0 && air < FLIGHT;
+  const cheer = fin > 1.5 && fin < 6;
 
   // ---- rain on the window, slow drops running down ----
   const gust = since('window') < 3;
@@ -211,7 +217,7 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
 
   // ---- the lanterns, hanging on their chains ----
   for (const lx of LAMPS) {
-    const sway = phase(t, 5.5, lx) < 0.5 ? 0 : 1;
+    const sway = flying ? (Math.floor(t * 8) % 2 ? -1 : 1) : phase(t, 5.5, lx) < 0.5 ? 0 : 1;
     dots(Array.from({ length: 8 }, (_, i) => [lx, i] as Pt), 'K');
     sprite(['.KKK.', 'lllll', 'lyyyl', 'lllll', '.KKK.'], 'lamp', lx - 2 + sway, 8);
     const fl = since('lamp') < 1.2 && Math.floor(t * 10) % 2 ? 0.1 : 0;
@@ -226,10 +232,10 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
 
   // ---- the two of them on the bench; the table hides their legs ----
   b.vignette(84, 66, 30, 100, 0.45, W, H);
-  const ashW = since('ashael') < 2.2;
-  const jorW = since('jorren') < 2.2;
-  drawActor(ctx, 'ash', ashW ? 'wave' : 'idle', ashW ? since('ashael') : t, ASH.x, ASH.floor, s);
-  drawActor(ctx, 'jor', jorW ? 'wave' : 'idle', jorW ? since('jorren') : t + 2.1, JOR.x, JOR.floor, s, true);
+  const ashW = since('ashael') < 2.2 || since('word') < 1.6 || cheer;
+  const jorW = since('jorren') < 2.2 || since('word') < 1.6 || cheer;
+  drawActor(ctx, 'ash', ashW ? 'wave' : 'idle', ashW ? Math.min(since('ashael'), since('word'), fin) : t, ASH.x, ASH.floor, s);
+  drawActor(ctx, 'jor', jorW ? 'wave' : 'idle', jorW ? Math.min(since('jorren'), since('word'), fin) : t + 2.1, JOR.x, JOR.floor, s, true);
   sprite(TABLE_ROWS, 'table', TABLE.x, TABLE.y);
 
   // ---- the lattés and their golden steam ----
@@ -246,7 +252,8 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
 
   // ---- the carpet and its bump; Diddy waits by it, then rides it ----
   const h = Math.round(Math.min(1, Math.max(0, progress)) * 7);
-  const wob = since('bump') < 1.2 ? (Math.floor(since('bump') / 0.15) % 2 ? 1 : 0) : 0;
+  const shake = fin < 1.2 || (air >= 0 && air < 0.6);
+  const wob = shake ? (Math.floor(t / 0.08) % 2 ? 1 : 0) : since('bump') < 1.2 ? (Math.floor(since('bump') / 0.15) % 2 ? 1 : 0) : 0;
   const crows = carpetRows(h + wob);
   sprite(crows, `carpet-${h + wob}`, CARPET.x, H - crows.length);
   const pet = since('diddy');
@@ -254,13 +261,37 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   const onTop = h >= 5;
   const dx = onTop ? CARPET.x + CARPET.w / 2 : CARPET.x + CARPET.w - 12;
   const dfloor = onTop ? H - crows.length + 2 : H - 2;
-  b.shadow(dx, dfloor, 14, 0.28);
-  drawActor(ctx, 'did', sneeze < 2 || pet < 2 ? 'sneeze' : 'idle', sneeze < 2 ? sneeze + 0.5 : pet < 2 ? pet + 0.5 : t + 0.4, dx, dfloor, s);
+  if (flying) {
+    // up, spinning (he turns every few frames), a trail of gold behind him, and down again
+    const u = air / FLIGHT;
+    const lift = Math.round(4 * 50 * u * (1 - u));
+    b.shadow(dx, dfloor, Math.max(6, 14 - lift / 4), 0.28 * (1 - lift / 60));
+    const trail: Pt[] = [];
+    for (let k = 1; k < 9; k++) {
+      const v = Math.max(0, u - k * 0.025);
+      trail.push([dx + Math.round(Math.sin(k * 2.1) * 3), dfloor - 7 - Math.round(4 * 50 * v * (1 - v)) + (u < 0.5 ? k * 2 : -k * 2)]);
+    }
+    dots(trail, 'y', 0.85);
+    drawActor(ctx, 'did', 'idle', t, dx, dfloor - lift, s, Math.floor(air / 0.14) % 2 === 1);
+    if (air < 0.3) {
+      // the spring of it: lines flying off the bump
+      const r = 4 + air * 30;
+      dots([[dx - r, dfloor - 2], [dx - r - 1, dfloor - 3], [dx + r, dfloor - 2], [dx + r + 1, dfloor - 3], [dx - r * 0.6, dfloor - 5], [dx + r * 0.6, dfloor - 5]], 'w', 1 - air / 0.3);
+    }
+  } else {
+    b.shadow(dx, dfloor, 14, 0.28);
+    // landed: a squash of dust
+    if (air >= FLIGHT && air < FLIGHT + 0.5) dots([[dx - 8, dfloor - 1], [dx - 10, dfloor - 2], [dx + 8, dfloor - 1], [dx + 10, dfloor - 2]], 'A', 1 - (air - FLIGHT) / 0.5);
+    drawActor(ctx, 'did', sneeze < 2 || pet < 2 ? 'sneeze' : nap ? 'nap' : 'idle', sneeze < 2 ? sneeze + 0.5 : pet < 2 ? pet + 0.5 : t + 0.4, dx, dfloor, s);
+    if (nap && pet >= 2 && sneeze >= 2) b.zzz(dx + 3, dfloor - 17);
+  }
   if (sneeze > 0.85 && sneeze < 1.6) {
     // sparks of gold out of his nose
     const k = Math.floor((sneeze - 0.85) / 0.1);
     for (let i = 0; i < 5; i++) dots([[dx - 6 + i * 3 + (k % 2), dfloor - 16 - k - (i % 2) * 2]], i % 2 ? 'y' : 'E', 1 - (sneeze - 0.85) / 0.75);
   }
+  // the six coals' magic: bursts of golden sparks under the beams
+  if (fin < 8) b.fireworks(fin, 2, 30, 6, 100, 26, 'yElO');
 }
 
 const HITS: Hit[] = [

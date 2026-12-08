@@ -17,3 +17,5 @@ export function useMedia(query: string) {
 export const WIDE = '(min-width: 900px) and (min-height: 560px)';
 /** ...with a real keyboard and a mouse or trackpad: no keyboard on screen, the clues listed instead. */
 export const DESK = `${WIDE} and (hover: hover) and (pointer: fine)`;
+/** A phone held sideways: too short for the grid above the keyboard, so they sit side by side. */
+export const LAND = '(orientation: landscape) and (max-height: 560px)';

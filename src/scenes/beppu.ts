@@ -231,19 +231,42 @@ export const beppuRows = () => (base ??= buildBase()).rows();
 const MOON_ROWS = fullMoon(MOON.r);
 
 /** Draws the scene: the static chart, then the moving stitches. s is pixels per stitch; t is seconds. */
-function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress }: SceneState) {
+function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress, nap }: SceneState) {
   const b = brushes(ctx, s, t, taps);
   const { dots, sprite, since, glow } = b;
   b.chart(beppuRows(), 'beppu');
 
+  // the finale: the moon ducks back under the bay (bubbles...), then (at 1.2 s) pops out and bobs like a bath duck
+  const fin = since('finale');
+  const pop = fin - 1.2;
+  const cheer = fin > 1.6 && fin < 6.5;
   // the full moon rises out of the bay: the sea hides what is still below the horizon
-  const my = moonY(progress);
+  let my = moonY(progress);
+  if (fin < 1.2) my = Math.round(my + (HORIZON + MOON.r + 1 - my) * Math.min(1, fin / 0.9));
+  else if (pop < 0.15) my = Math.round(HORIZON + MOON.r + 1 + (my - 12 - HORIZON - MOON.r - 1) * (pop / 0.15));
+  else if (pop < 4) my = Math.round(my - 12 * Math.exp(-2.2 * (pop - 0.15)) * Math.cos((pop - 0.15) * 8.5));
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, W * s, HORIZON * s);
   ctx.clip();
   sprite(MOON_ROWS, 'moon', MOON.x - MOON.r, my - MOON.r);
   ctx.restore();
+  if (fin > 0.6 && fin < 1.2) {
+    // where it went under, the bay bubbles
+    const k = Math.floor(fin * 10);
+    dots([[MOON.x - 3 + (k % 5) * 2, HORIZON + 1 - (k % 2)], [MOON.x + 2 - (k % 3) * 2, HORIZON + (k % 3 === 0 ? 0 : 1)]], 'i', 0.9);
+  }
+  if (pop >= 0 && pop < 0.8) {
+    // the splash
+    const u = pop / 0.8;
+    const drops: Pt[] = [];
+    for (let k = 0; k < 14; k++) {
+      const vx = (k - 6.5) * 2.2;
+      drops.push([MOON.x + vx * u * 2, HORIZON - 1 - 30 * u * (1 - u) * (1 - Math.abs(k - 6.5) / 9)]);
+    }
+    dots(drops, 'i', 1 - u);
+    glow(MOON.x, HORIZON, 16, '#dceaff', 0.5 * (1 - u));
+  }
   // its path on the water grows longer as it climbs
   const reach = Math.max(0, Math.min(1, (HORIZON - my + 2) / 14));
   const path = MOON_PATH.filter(([, y]) => (y - HORIZON) / (53 - HORIZON) <= reach);
@@ -320,17 +343,22 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
 
   // ---- the two of them, from behind; now and then she leans her head on his shoulder ----
   const L = phase(t, 26, 6);
-  const leaning = L > 0.35 && L < 0.8;
+  const leaning = (L > 0.35 && L < 0.8) || cheer;
   const settling = (L > 0.33 && L <= 0.35) || (L >= 0.8 && L < 0.82);
   const ash = leaning ? ASH_LEAN : settling ? lean(ASH_BACK, 12, 1, 0) : ASH_BACK;
-  const jor = leaning && L > 0.4 ? JOR_TILT : JOR_BACK;
-  const ashUp = !leaning && phase(t, 7.1) < 0.12 ? 1 : 0;
-  const jorUp = !leaning && phase(t, 8.3, 3) < 0.1 ? 1 : 0;
+  const tilt = leaning && (L > 0.4 || cheer);
+  const jor = tilt ? JOR_TILT : JOR_BACK;
+  // the moon popping out makes them jump
+  const jump = pop >= 0 && pop < 0.35 ? 2 : 0;
+  // a word found: they bob up in the water
+  const hop = since('word') < 0.25 ? 2 : since('word') < 0.5 ? 1 : 0;
+  const ashUp = (!leaning && phase(t, 7.1) < 0.12 ? 1 : 0) + jump + hop;
+  const jorUp = (!leaning && phase(t, 8.3, 3) < 0.1 ? 1 : 0) + jump + hop;
   sprite(ash, leaning ? 'ash-lean' : settling ? 'ash-lean1' : 'ash-back', 54, WATER + 2 - ASH_BACK.length - ashUp);
-  sprite(jor, leaning && L > 0.4 ? 'jor-tilt' : 'jor-back', 73, WATER + 2 - JOR_BACK.length - jorUp);
+  sprite(jor, tilt ? 'jor-tilt' : 'jor-back', 73, WATER + 2 - JOR_BACK.length - jorUp);
   // a heart rises between them while she leans
   if (leaning) {
-    const hp = (L - 0.4) / 0.4;
+    const hp = cheer ? phase(t, 1.6) : (L - 0.4) / 0.4;
     if (hp > 0 && hp < 1) {
       const hy = Math.round(60 - hp * 14);
       ctx.globalAlpha = hp > 0.75 ? 0.5 : 0.9;
@@ -340,6 +368,12 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   }
   // the water closes over their shoulders, little rings around them
   sprite(['v'.repeat(44), 'v'.repeat(44)], 'water-band', 52, WATER);
+  // and in the finale, a bath duck pops up between them, and bobs in time with the moon
+  if (pop >= 0 && pop < 9) {
+    const rise = Math.min(1, pop / 0.3);
+    const bob = Math.round(Math.exp(-1.2 * pop) * Math.cos(pop * 8.5) * 2) + (phase(t, 1.2) < 0.5 ? 0 : 1);
+    sprite(SPRITES.duck, 'duck', 70, WATER - 5 + Math.round((1 - rise) * 6) + bob);
+  }
   for (let x = 53; x < 95; x += 4) if (phase(t, 2.2, x * 0.3) < 0.5) dots([[x, WATER + (x % 8 === 1 ? 1 : 0)]], 'Q');
   const tub = since('tub');
   if (tub < 1.8) {
@@ -348,10 +382,12 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   }
 
   // ---- Diddy on the near rim, facing us, his towel on his head; he sneezes and the towel jumps ----
-  const sneeze = Math.min(phase(t, 19, 12) * 19, since('diddy'));
+  const sneeze = Math.min(phase(t, 19, 12) * 19, since('diddy'), pop >= 0.3 ? pop - 0.3 : Infinity);
   const blink = phase(t, 4.7, 2) < 0.035;
-  let diddy = blink ? DIDDY_BLINK : phase(t, 1.1) < 0.5 ? DIDDY_WAG : DIDDY_TOWEL;
-  let key = blink ? 'did-b' : diddy === DIDDY_WAG ? 'did-w' : 'did-a';
+  // asleep under his towel when nobody plays (but a sneeze still wakes him)
+  const asleep = !!nap && sneeze > 1.4;
+  let diddy = blink || asleep ? DIDDY_BLINK : phase(t, 1.1) < 0.5 ? DIDDY_WAG : DIDDY_TOWEL;
+  let key = blink || asleep ? 'did-b' : diddy === DIDDY_WAG ? 'did-w' : 'did-a';
   let towelUp = 0;
   if (sneeze < 1.4) {
     if (sneeze < 0.4) {
@@ -368,6 +404,7 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   sprite(diddy, key, dx, dy);
   if (towelUp) dots([[dx + 8, dy + 1 - towelUp], [dx + 9, dy + 1 - towelUp], [dx + 10, dy + 1 - towelUp], [dx + 11, dy + 1 - towelUp]], 'x');
   if (sneeze >= 0.4 && sneeze < 0.9) dots([[dx + 9, dy - 3], [dx + 4, dy + 2], [dx + 15, dy + 1], [dx + 13, dy - 4]], 'y');
+  if (asleep) b.zzz(dx + 16, dy - 4);
 
   // ---- steam off the bath: the main motion, slow wisps curling up over the view ----
   for (let k = 0; k < 8; k++) {
@@ -404,7 +441,8 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   const lamp = since('lantern') < 2 ? 0.42 : 0.28 + (phase(t, 3.7) < 0.08 ? 0.04 : 0);
   glow(9, 44, 30, '#ff9d42', lamp);
   glow(9, 44, 8, '#ffd27a', lamp * 0.8);
-  glow(MOON.x, my, 18, '#bcd2ff', 0.06 + 0.1 * reach);
+  glow(MOON.x, my, 18, '#bcd2ff', 0.06 + 0.1 * reach + (cheer ? 0.15 : 0));
+  if (fin < 9) b.fireworks(fin, 1.8, 24, 8, 110, 24, 'XPywY');
   glow(74, 84, 50, '#ff9d42', 0.08);
   glow(152, 50, 16, '#ff9d42', 0.1);
 }

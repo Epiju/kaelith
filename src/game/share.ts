@@ -26,17 +26,22 @@ export function shareText(save: Save, islands: Island[], title: string) {
 
 export type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed';
 
-export async function share(text: string): Promise<ShareResult> {
+/** A link that opens the game and brings the voyage with it: AirDrop it from the phone to the computer. */
+export function voyageLink(code: string): string {
+  return `${location.origin}${location.pathname}#voyage=${code.replace(/[^A-Za-zÀ-ÿ]+/g, '-')}`;
+}
+
+export async function share(text: string, url?: string): Promise<ShareResult> {
   if (typeof navigator.share === 'function') {
     try {
-      await navigator.share({ text });
+      await navigator.share(url ? { text, url } : { text });
       return 'shared';
     } catch (e) {
       if ((e as Error).name === 'AbortError') return 'cancelled';
     }
   }
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(url ?? text);
     return 'copied';
   } catch {
     return 'failed';

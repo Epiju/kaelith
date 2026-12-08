@@ -6,7 +6,7 @@ import { HERO_FRAMES } from './heroFrames.ts';
 import { flip, stitched } from './stitch.ts';
 
 export type Who = 'ash' | 'jor' | 'did';
-export type AnimName = 'idle' | 'walk' | 'wave' | 'cast' | 'sneeze';
+export type AnimName = 'idle' | 'walk' | 'wave' | 'cast' | 'sneeze' | 'nap';
 
 interface Anim {
   /** frame names and how long each one stays, in seconds */
@@ -35,6 +35,8 @@ export const ANIMS: Record<Who, Partial<Record<AnimName, Anim>>> = {
     idle: { seq: [['did.idle0', 0.18], ['did.idle1', 0.18], ['did.idle0', 0.18], ['did.idle1', 0.18], ['did.idle0', 1.6], ['did.blink', 0.14], ['did.idle0', 0.9]], loop: true },
     walk: { seq: walk('did', 'trot', 0.09), loop: true, speed: 13 },
     sneeze: { seq: [['did.idle0', 0.5], ['did.blink', 0.35], ['did.sneeze', 0.5], ['did.idle0', 0.6]], loop: true },
+    // asleep: eyes shut, a slow breath
+    nap: { seq: [['did.blink', 1.6], ['did.blink', 1.6]], loop: true },
   },
 };
 

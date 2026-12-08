@@ -70,6 +70,8 @@ Keyframes here start with k- so they never meet the scenes' own.
 /* ---------- title screen ---------- */
 .title {
   position: relative;
+  height: 100vh;
+  height: 100svh;
   height: 100dvh;
   overflow: hidden;
   display: flex;
@@ -950,7 +952,8 @@ Keyframes here start with k- so they never meet the scenes' own.
   background: #1b1f3b;
   color: #fff8e8;
   box-shadow: 0 0 0 3px #f2b21b, 0 12px 30px rgb(0 0 0 / 0.35);
-  cursor: pointer;
+  /* it never stands between a finger and the button underneath: it leaves on its own */
+  pointer-events: none;
   animation: k-toast 3.6s cubic-bezier(0.3, 1.3, 0.5, 1) both;
 }
 .toast .patch {

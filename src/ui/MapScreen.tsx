@@ -7,8 +7,74 @@ import { islandStars, MAX_STARS, totalStars } from '../game/badges.ts';
 import type { Island } from '../data.ts';
 import type { Save } from '../engine/progress.ts';
 import { SoundToggle } from './SoundToggle.tsx';
+import { DIDDY_LETTERS } from '../story/text.ts';
+import type { ThemeId } from '../data.ts';
+import { GOLD_SHOWN, goldLetters } from '../game/gold.ts';
+
+/** Diddy's letters, one after each island finished: the newest first. Opening the box marks them read. */
+function Mailbox({ ids, onClose }: { ids: ThemeId[]; onClose: () => void }) {
+  return (
+    <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div class="sheet mail-sheet" role="dialog" aria-modal="true" aria-labelledby="mail-title">
+        <h2 id="mail-title">Le courrier de Diddy</h2>
+        {ids.length === 0 && <p class="quiet">Pas encore de lettre. Diddy écrit après chaque île.</p>}
+        {[...ids].reverse().map((id) => (
+          <div class="paw-letter" key={id}>
+            {DIDDY_LETTERS[id].slice(0, -1).map((l, k) => (
+              <p key={k}>{l}</p>
+            ))}
+            <p class="paw-sign">
+              {DIDDY_LETTERS[id][DIDDY_LETTERS[id].length - 1]}
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+                <StitchG name="paw" s={2.4} />
+              </svg>
+            </p>
+          </div>
+        ))}
+        <button type="button" class="btn" onClick={onClose}>
+          Fermer
+        </button>
+      </div>
+    </div>
+  );
+}
 
 type Icon = 'parchment' | 'carpet' | 'lantern' | 'book' | 'thistle' | 'onsen';
+/**
+ * The gold thread's sampler: six slots, one gold letter for each island finished. A new letter flies in when
+ * the map opens after its island; the sixth completes the word, and the sampler shines.
+ */
+function Sampler({ islands, save, onSeen }: { islands: Island[]; save: Save; onSeen: (key: string) => void }) {
+  const done = islands.map((isl) => !!save.islands[isl.id]?.doneAt);
+  const letters = goldLetters(done);
+  const [fresh] = useState(() => islands.map((isl, i) => done[i]! && !save.seen?.includes(`gold-${isl.id}`)));
+  const count = letters.filter(Boolean).length;
+  const complete = count === letters.length;
+  useEffect(() => {
+    if (!fresh.some(Boolean)) return;
+    const t = [
+      setTimeout(() => sfx.gold(), 1500),
+      setTimeout(() => complete && sfx.tada(), 2300),
+      setTimeout(() => islands.forEach((isl, i) => fresh[i] && onSeen(`gold-${isl.id}`)), 3000),
+    ];
+    return () => t.forEach(clearTimeout);
+  }, []);
+  return (
+    <div class={`sampler ${complete ? 'complete' : ''}`} role="img" aria-label={complete ? `Le fil d’or : ${GOLD_SHOWN}` : `Le fil d’or : ${count} lettre${count > 1 ? 's' : ''} sur ${letters.length}`}>
+      <span class="sampler-label" aria-hidden="true">
+        Le fil d’or
+      </span>
+      <span class="sampler-slots" aria-hidden="true">
+        {letters.map((ch, i) => (
+          <span key={i} class={`slot ${ch ? 'on' : ''} ${fresh[i] ? 'new' : ''}`} style={{ '--k': i }}>
+            {ch ?? ''}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
 // her four islands, then, past the mist, the two far lands; labels sit beside their island, on the open-sea side
 const SPOTS: { x: number; y: number; r: number; seed: number; fill: string; rim: string; icon: Icon; side: 'left' | 'right' }[] = [
   { x: 86, y: 80, r: 8, seed: 2, fill: 'e', rim: 'I', icon: 'parchment', side: 'right' },
@@ -110,9 +176,14 @@ interface Props {
   onFinale: () => void;
   onLetter: () => void;
   onMenu: () => void;
+  /** a letter from Diddy has been read */
+  onSeen: (key: string) => void;
 }
 
-export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, onVoyageDone, onOpen, onFinale, onLetter, onMenu }: Props) {
+export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, onVoyageDone, onOpen, onFinale, onLetter, onMenu, onSeen }: Props) {
+  const [mail, setMail] = useState(false);
+  const letters = islands.filter((isl) => !!save.islands[isl.id]?.doneAt).map((isl) => isl.id);
+  const unread = letters.filter((id) => !save.seen?.includes(`mail-${id}`)).length;
   useMusic('tavern', { volume: 0.45 });
   const travelling = voyage !== undefined && voyage + 1 < islands.length ? voyage : undefined;
   const [lift, setLift] = useState(false);
@@ -152,7 +223,23 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
           </svg>
           Menu
         </button>
-        <span class="chip star-chip" aria-label={`${totalStars(save)} étoiles sur ${MAX_STARS}`}>
+        <button
+          type="button"
+          class={`chip mail-chip ${unread ? 'new' : ''}`}
+          aria-label={unread ? `Le courrier de Diddy : ${unread} nouvelle${unread > 1 ? 's' : ''} lettre${unread > 1 ? 's' : ''}` : 'Le courrier de Diddy'}
+          onClick={() => {
+            sfx.tap();
+            if (unread) sfx.bark();
+            setMail(true);
+            letters.forEach((id) => onSeen(`mail-${id}`));
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <StitchG name="mailbox" s={2} />
+          </svg>
+          {unread > 0 && <span class="mail-count">{unread}</span>}
+        </button>
+        <span class="chip star-chip" role="img" aria-label={`${totalStars(save)} étoiles sur ${MAX_STARS}`}>
           <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
             <StitchG name="star" s={2} />
           </svg>
@@ -162,6 +249,7 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
       <header class="map-head">
         <h1>L’Archipel de Kaelith</h1>
         <p>Six îles, six grilles. La suivante s’ouvre quand la précédente est terminée.</p>
+        <Sampler islands={islands} save={save} onSeen={onSeen} />
       </header>
       <div class="map-wrap">
         <svg class="map-art" viewBox={`0 0 ${VW} ${VH}`} aria-hidden="true">
@@ -213,7 +301,7 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
               <span class="island-name">{isl.name}</span>
               <span class="island-status">{status}</span>
               {done && (
-                <span class="island-stars" aria-label={`${islandStars(save, isl.id)} étoiles sur 3`}>
+                <span class="island-stars" role="img" aria-label={`${islandStars(save, isl.id)} étoiles sur 3`}>
                   {[0, 1, 2].map((k) => (
                     <svg key={k} width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
                       <StitchG name={k < islandStars(save, isl.id) ? 'star' : 'starOff'} s={2} />
@@ -239,6 +327,7 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
         </button>
         <SoundToggle inline />
       </footer>
+      {mail && <Mailbox ids={letters} onClose={() => setMail(false)} />}
     </main>
   );
 }

@@ -3,13 +3,13 @@ import { sfx } from '../audio/sound.ts';
 import { share } from '../game/share.ts';
 
 /** Sends the stars as a little text postcard; says "Copié !" when there was only the clipboard. */
-export function ShareButton({ text, label = 'Partager mes étoiles', class: cls = 'btn-patch' }: { text: () => string; label?: string; class?: string }) {
+export function ShareButton({ text, url, label = 'Partager mes étoiles', class: cls = 'btn-patch' }: { text: () => string; url?: () => string; label?: string; class?: string }) {
   const [said, setSaid] = useState<string | null>(null);
   const t = useRef(0);
   useEffect(() => () => clearTimeout(t.current), []);
   const go = async () => {
     sfx.tap();
-    const r = await share(text());
+    const r = await share(text(), url?.());
     const msg = r === 'copied' ? 'Copié !' : r === 'failed' ? 'Oups, impossible ici' : null;
     if (r === 'shared' || r === 'copied') sfx.badge();
     setSaid(msg);

@@ -19,9 +19,15 @@ import './styles/game.css';
 import './styles/dusk.css';
 import { App } from './app.tsx';
 import { installUnlock } from './audio/sound.ts';
+import { restoreSave } from './engine/progress.ts';
+import { installOffline } from './offline.ts';
+import { applyComfort } from './ui/prefs.ts';
 
 installUnlock();
+applyComfort();
+installOffline();
 // iOS only shows :active styles (the keys sinking) when a touch listener exists
 document.addEventListener('touchstart', () => {}, { passive: true });
 
-render(<App />, document.getElementById('app')!);
+// the save is checked against its IndexedDB copy first, so a voyage the browser lost comes back
+void restoreSave().finally(() => render(<App />, document.getElementById('app')!));

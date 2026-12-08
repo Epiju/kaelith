@@ -71,7 +71,8 @@ const large: string[] = [];
 
 /** An offscreen canvas with the rows stitched at s CSS pixels per stitch, for the screen's pixel ratio. */
 export function stitched(rows: Rows, s: number, threads: Record<string, string> = THREADS, key?: string): HTMLCanvasElement {
-  const dpr = Math.min(3, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1);
+  // at most 30 device pixels per stitch: a 160 × 90 scene then stays under Safari's 16.7-megapixel canvas cap
+  const dpr = Math.min(3, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1, 30 / s);
   const k = `${key ?? rows.join('|')}@${s}@${dpr}`;
   let c = cache.get(k);
   if (!c) {
@@ -86,7 +87,13 @@ export function stitched(rows: Rows, s: number, threads: Record<string, string> 
     // whole scenes are big: keep only the last few, so resizing a window does not fill the memory
     if (c.width * c.height > 1e6) {
       large.push(k);
-      if (large.length > 9) cache.delete(large.shift()!);
+      if (large.length > 9) {
+        const gone = large.shift()!;
+        const old = cache.get(gone);
+        cache.delete(gone);
+        // an emptied canvas gives its memory back at once (iOS caps the total)
+        if (old) old.width = old.height = 0;
+      }
     }
   }
   return c;

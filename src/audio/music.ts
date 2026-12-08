@@ -6,7 +6,7 @@
 import { useEffect } from 'preact/hooks';
 import { bass, crackle, kick, lute, musicOut, onSoundChange, onUnlock, pad, pluck, shaker, tine, tok, whistle } from './engine.ts';
 
-type Inst = 'tine' | 'pluck' | 'bass' | 'tok' | 'shaker' | 'kick' | 'whistle' | 'lute' | 'pad' | 'crackle';
+export type Inst = 'tine' | 'pluck' | 'bass' | 'tok' | 'shaker' | 'kick' | 'whistle' | 'lute' | 'pad' | 'crackle';
 
 interface Ev {
   /** in beats */
@@ -285,6 +285,27 @@ function play(c: AudioContext, out: AudioNode, ev: Ev, t: number) {
   }
 }
 
+/**
+ * How the ballad is played right now. Each island has its own band (the same tune, other instruments),
+ * which grows as the words are found; with one word left, a single instrument holds the tune alone.
+ * Instruments are named as written in the score: those in `drop` sit out, those in `swap` are played by
+ * another instrument, at a gain.
+ */
+export interface Voicing {
+  drop?: Inst[];
+  swap?: Partial<Record<Inst, [Inst, number]>>;
+}
+let voicing: Voicing = {};
+/** Changes the band within the next bar's notes (they are scheduled a little ahead). Null plays the score as written. */
+export function setVoicing(v: Voicing | null) {
+  voicing = v ?? {};
+}
+function voiced(ev: Ev): Ev | null {
+  if (voicing.drop?.includes(ev.inst)) return null;
+  const sw = voicing.swap?.[ev.inst];
+  return sw ? { ...ev, inst: sw[0], vol: ev.vol * sw[1] } : ev;
+}
+
 /** Plays a track: its intro once (if asked), then its loop forever. Notes are scheduled a little ahead.
  * `from` starts it that many seconds in (the notes before are skipped), to follow a film that jumps ahead. */
 function start(c: AudioContext, out: AudioNode, tr: Track, withIntro: boolean, volume: number, from = 0) {
@@ -305,7 +326,11 @@ function start(c: AudioContext, out: AudioNode, tr: Track, withIntro: boolean, v
       const beats = inIntro ? e.at : loopFrom + rep * tr.loopBeats + e.at;
       const t = t0 + beats * tr.beat;
       if (t > horizon) return;
-      if (t >= c.currentTime - 0.05) play(c, bus, e, t);
+      if (t >= c.currentTime - 0.05) {
+        // only the ballad changes its band: the other pieces are always played as written
+        const v = tr === TAVERN ? voiced(e) : e;
+        if (v) play(c, bus, v, t);
+      }
       if (++i >= list.length) {
         i = 0;
         if (inIntro) inIntro = false;
@@ -316,6 +341,9 @@ function start(c: AudioContext, out: AudioNode, tr: Track, withIntro: boolean, v
   tick();
   const id = setInterval(tick, 120);
   return {
+    t0,
+    loopFrom,
+    hadIntro: withIntro && tr.intro.length > 0,
     bus,
     stop() {
       clearInterval(id);
@@ -327,7 +355,33 @@ function start(c: AudioContext, out: AudioNode, tr: Track, withIntro: boolean, v
 }
 
 let want: { id: TrackId | null; volume: number; intro: boolean; restart?: boolean; from?: number } = { id: null, volume: 1, intro: false };
-let current: { id: TrackId; bus: GainNode; stop: () => void } | null = null;
+let current: { id: TrackId; bus: GainNode; stop: () => void; t0: number; loopFrom: number; hadIntro: boolean } | null = null;
+
+/**
+ * The chord the tavern ballad is playing right now (its notes, around middle C), or null if it is not playing:
+ * the letters typed follow it, so a word typed fast becomes a little tune over the band.
+ */
+export function harmony(): number[] | null {
+  const a = musicOut();
+  if (!a || current?.id !== 'tavern' || current.bus.context !== a.c) return null;
+  const beats = (a.c.currentTime - current.t0) / TAVERN.beat;
+  if (beats < 0) return null;
+  if (current.hadIntro && beats < TAVERN.introBeats) return TAV_CHORD[TAV_INTRO[Math.floor(beats / 3)]!]![1];
+  const bar = Math.floor((((beats - current.loopFrom) % TAVERN.loopBeats) + TAVERN.loopBeats) % TAVERN.loopBeats / 3);
+  return TAV_CHORD[bar < 8 ? TAV_A[bar]! : TAV_B[bar - 8]!]![1];
+}
+
+/** Seconds until the next sixteenth note of the music (0 when no music plays): stingers land on the beat. */
+export function untilNextSixteenth(): number {
+  const a = musicOut();
+  if (!a || !current || current.bus.context !== a.c) return 0;
+  const tr = TRACKS[current.id];
+  const step = tr.beat / 4;
+  const since = a.c.currentTime - current.t0;
+  if (since < 0) return 0;
+  const left = step - (since % step);
+  return left < 0.02 ? 0 : left;
+}
 
 function apply() {
   const a = musicOut();
@@ -336,7 +390,8 @@ function apply() {
     current = null;
     return;
   }
-  if (current?.id === want.id && !want.restart) {
+  // (a rebuilt audio context means the old piece is gone: start it again there)
+  if (current?.id === want.id && !want.restart && current.bus.context === a.c) {
     current.bus.gain.setTargetAtTime(want.volume, a.c.currentTime, 0.4);
     return;
   }

@@ -1,9 +1,11 @@
+import { ShareButton } from './ShareButton.tsx';
+import { voyageLink } from '../game/share.ts';
 import { useEffect, useState } from 'preact/hooks';
 import { StitchG } from '../art/Stitched.tsx';
 import { sfx } from '../audio/sound.ts';
 import type { Island } from '../data.ts';
 import { Scene } from '../story/scenes.tsx';
-import { CHAPTER_CARDS, OUTROS } from '../story/text.ts';
+import { CHAPTER_CARDS, OUTROS, SPELLS } from '../story/text.ts';
 
 /** Where we are in her story, shown when an island is opened. */
 export function ChapterCard({ island, onClose }: { island: Island; onClose: () => void }) {
@@ -60,8 +62,8 @@ export function IslandOutro({
     // the stars light up one by one, each a note higher
     const st = Array.from({ length: stars }, (_, k) => setTimeout(() => (setLit(k + 1), sfx.star(k)), (STARS_AT + k * 0.45) * 1000));
     if (stars === 3) st.push(setTimeout(() => sfx.tada(), (STARS_AT + 1.5) * 1000));
-    // the lines they say ring a note each: low for Jorren, high for Ashaël
-    const voices = outro.beats.flatMap((b) => (b.voice ? [setTimeout(() => sfx.voice(b.voice!), (b.at + 0.3) * 1000)] : []));
+    // the lines they say, babbled in their own voices: low for Jorren, high for Ashaël
+    const voices = outro.beats.flatMap((b) => (b.voice ? [setTimeout(() => sfx.babble(b.voice!, b.text), (b.at + 0.3) * 1000)] : []));
     return () => [t, ...st, ...voices].forEach(clearTimeout);
   }, []);
   return (
@@ -86,11 +88,20 @@ export function IslandOutro({
             {b.text}
           </p>
         ))}
+        <p class="spell" style={{ animationDelay: `${last + 1.1}s` }}>
+          <span class="spell-pop" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="40" height="40">
+              <StitchG name={SPELLS[island.id].sprite} s={4} x={2} y={4} />
+            </svg>
+          </span>
+          {SPELLS[island.id].text}
+        </p>
         {code && (
           <p class="travel-code" style={{ visibility: ready ? 'visible' : 'hidden' }}>
             <span>Code de voyage</span>
             <strong>{code}</strong>
             <small>À noter : il reprend le voyage ici, sur un autre téléphone ou un ordinateur (Options).</small>
+            <ShareButton class="btn-patch small" label="Envoyer le voyage" text={() => 'Mon voyage dans le chapitre 11'} url={() => voyageLink(code)} />
           </p>
         )}
         <div class="story-actions" style={{ visibility: ready ? 'visible' : 'hidden' }}>

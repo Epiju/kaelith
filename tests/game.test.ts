@@ -17,9 +17,9 @@ describe('stars', () => {
 });
 
 describe('badges', () => {
-  it('has fifteen, with unique ids', () => {
-    expect(BADGES).toHaveLength(15);
-    expect(new Set(BADGES.map((b) => b.id)).size).toBe(15);
+  it('has eighteen, with unique ids', () => {
+    expect(BADGES).toHaveLength(18);
+    expect(new Set(BADGES.map((b) => b.id)).size).toBe(18);
   });
   it('awards from the save, and only once', () => {
     let s: Save = withStats({ islands: {} }, () => ({ words: 1, bestCombo: 3 }));
@@ -54,7 +54,7 @@ describe('share', () => {
     expect(lines[2]).toBe(`★★★  ${ISLANDS[0]!.name}`);
     expect(lines[3]).toBe(`★☆☆  ${ISLANDS[1]!.name}`);
     expect(lines[4]).toBe(`☆☆☆  ${ISLANDS[2]!.name} (en cours)`);
-    expect(lines[ISLANDS.length + 3]).toBe(`4/18 étoiles · 1/15 badges brodés · combo ×4`);
+    expect(lines[ISLANDS.length + 3]).toBe(`4/18 étoiles · 1/18 badges brodés · combo ×4`);
   });
 });
 
@@ -98,5 +98,35 @@ describe('travel codes', () => {
     expect(back.seen).toContain('prologue');
     const { isComplete, initialState } = await import('../src/engine/puzzle.ts');
     expect(isComplete(ISLANDS[1]!.puzzle, initialState(ISLANDS[1]!.puzzle, back.islands.tapis))).toBe(true);
+  });
+});
+
+describe('travel codes merge', () => {
+  it('never takes away stars or islands this device already has', async () => {
+    const { applyCode } = await import('../src/game/passcode.ts');
+    const { ISLANDS } = await import('../src/data.ts');
+    const here: Save = { islands: { brume: isl(0), tapis: isl(0), perles: isl(0) } };
+    const back = applyCode(here, ISLANDS, [1, 2]);
+    expect(ISLANDS.slice(0, 3).map((x) => islandStars(back, x.id))).toEqual([3, 3, 3]);
+    const more = applyCode({ islands: { brume: isl(5) } }, ISLANDS, [3]);
+    expect(islandStars(more, 'brume')).toBe(3);
+  });
+});
+
+describe('the gold thread', () => {
+  it('finds its letter in every grid, in the islands’ order', async () => {
+    const { ISLANDS } = await import('../src/data.ts');
+    const { GOLD_WORD, GOLD_SHOWN, goldCell } = await import('../src/game/gold.ts');
+    expect(GOLD_WORD.length).toBe(ISLANDS.length);
+    expect(GOLD_SHOWN.normalize('NFD').replace(/[̀-ͯ]/g, '')).toBe(GOLD_WORD);
+    ISLANDS.forEach((isl, i) => {
+      const at = goldCell(isl.puzzle, i);
+      expect(at, isl.id).not.toBeNull();
+      expect(isl.puzzle.cells[at!]!.solution).toBe(GOLD_WORD[i]);
+    });
+  });
+  it('fills the sampler as the islands are finished', async () => {
+    const { goldLetters } = await import('../src/game/gold.ts');
+    expect(goldLetters([true, false, true, false, false, false])).toEqual(['É', null, 'O', null, null, null]);
   });
 });

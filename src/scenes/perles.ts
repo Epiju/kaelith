@@ -9,7 +9,7 @@
  */
 import { drawActor } from '../art/actor.ts';
 import { Grid, rng } from '../art/grid.ts';
-import { brushes, phase, type Hit, type LivingScene, type Pt, type SceneState } from './kit.ts';
+import { brushes, phase, run, type Hit, type LivingScene, type Pt, type SceneState } from './kit.ts';
 
 export const W = 160;
 export const H = 90;
@@ -137,11 +137,15 @@ function dragonPts(t: number, x0: number, y0: number): { body: Pt[]; head: Pt[] 
   return { body, head };
 }
 
-function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress }: SceneState) {
+function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress, nap }: SceneState) {
   const b = brushes(ctx, s, t, taps);
   const { dots, sprite, since, glow } = b;
   b.chart(rows(), 'perles');
   const lit = Math.round(Math.min(1, Math.max(0, progress)) * N_LANTERNS);
+  // the finale: the last lantern sputters, then (at 1.2 s) every lantern flares and a volley of sky lanterns goes up
+  const fin = since('finale');
+  const flare = fin >= 1.2 && fin < 4 ? 1 - (fin - 1.2) / 2.8 : 0;
+  const cheer = fin > 1.5 && fin < 6;
 
   // the city glows; the tower's light breathes
   glow(80, SHORE, 80, '#ff8a6a', 0.08);
@@ -176,6 +180,17 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
     dots([[x0 - 2, 17 + Math.round(Math.sin(dg) * 3) + Math.round(Math.sin(t * 5) * 2) - 1]], 'y');
   }
 
+  // ---- the city's lights on the black water: a few threads swapped on a stepped clock, like an old palette cycling ----
+  const gr = rng(29);
+  const GLINT = ['u', 'l', '7', 'l'];
+  for (let k = 0; k < 30; k++) {
+    const x = Math.floor(gr() * (W - 3));
+    const y = SHORE + 2 + Math.floor(gr() * 15);
+    const len = 1 + Math.floor(gr() * 3);
+    const step = Math.floor(t * (2 + (k % 3)) + k) % GLINT.length;
+    dots(run(x + (step % 2), y, len), GLINT[step]!, 0.5);
+  }
+
   // ---- the floating taverns, rocking; touched, their lanterns blink ----
   for (const [k, x0] of [[0, 20], [1, 98]] as const) {
     const x = Math.round(x0 + Math.sin(t * 0.12 + k * 2) * 6);
@@ -198,11 +213,13 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   dots(string, '4');
   for (let k = 0; k < N_LANTERNS; k++) {
     const { x, y } = lantern(k);
-    const on = k < lit;
+    // (the last one, in the finale's wind-up, sputters)
+    const on = k < lit || (fin < 1.2 && fin > 0.5 && k === lit && Math.floor(t * 9) % 3 === 0);
     const sway = phase(t, 4 + (k % 3) * 0.7, k) < 0.5 ? 0 : 1;
     sprite(on ? LANTERN_ON : LANTERN_OFF, on ? 'lan-on' : 'lan-off', x - 2 + sway, y + 1);
     if (on) {
-      glow(x + 0.5, y + 4, 9, '#7fe0da', 0.32);
+      glow(x + 0.5, y + 4, 9 + flare * 14, '#7fe0da', 0.32 + flare * 0.5);
+      if (flare > 0.75) dots([[x, y + 3], [x + 1, y + 3], [x, y + 4], [x + 1, y + 4]], 'w', (flare - 0.75) * 4);
       // a trembling streak on the black water
       const ry = SHORE + 8 + (k % 3) * 3;
       dots([[x, ry], [x + 1, ry + 2]], phase(t, 1.3, k) < 0.5 ? 'X' : 'U', 0.55);
@@ -213,23 +230,39 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   if (sky < 9) sprite(SKY_LANTERN, 'sky-lan', 70 + Math.round(Math.sin(sky * 0.8) * 3 + sky * 2), 30 - sky * 4, sky > 7 ? (9 - sky) / 2 : 1);
   if (sky < 9) glow(71 + Math.sin(sky * 0.8) * 3 + sky * 2, 31 - sky * 4, 5, '#ffcf7a', 0.4);
 
+  // the volley: a dozen sky lanterns rise from the terrace, wobbling, each at its own pace
+  if (fin > 1.25 && fin < 12) {
+    for (let k = 0; k < 12; k++) {
+      const u = fin - 1.25 - k * 0.14;
+      if (u < 0) continue;
+      const x = 8 + ((k * 53) % 144) + Math.round(Math.sin(u * 1.1 + k) * 3);
+      const y = RAIL - 6 - u * (8 + (k % 4) * 2.5);
+      if (y < -8) continue;
+      sprite(SKY_LANTERN, 'sky-lan', x, y);
+      glow(x + 1, y + 1, 5, '#ffcf7a', 0.42);
+    }
+  }
+  if (fin < 9) b.fireworks(fin, 1.9, 10, 8, 140, 30, 'XrylG');
+  if (flare) glow(80, SHORE + 8, 60, '#7fe0da', 0.25 * flare);
+
   // ---- the two of them at the railing, their pearl teas ----
   b.vignette(60, 70, 30, 110, 0.4, W, H);
   b.shadow(JOR.x, JOR.floor, 14);
   b.shadow(ASH.x, ASH.floor, 16);
-  const ashW = since('ashael') < 2.2;
-  const jorW = since('jorren') < 2.2;
-  drawActor(ctx, 'ash', ashW ? 'wave' : 'idle', ashW ? since('ashael') : t, ASH.x, ASH.floor, s);
-  drawActor(ctx, 'jor', jorW ? 'wave' : 'idle', jorW ? since('jorren') : t + 1.7, JOR.x, JOR.floor, s, true);
+  const ashW = since('ashael') < 2.2 || since('word') < 1.6 || cheer;
+  const jorW = since('jorren') < 2.2 || since('word') < 1.6 || cheer;
+  drawActor(ctx, 'ash', ashW ? 'wave' : 'idle', ashW ? Math.min(since('ashael'), since('word'), fin) : t, ASH.x, ASH.floor, s);
+  drawActor(ctx, 'jor', jorW ? 'wave' : 'idle', jorW ? Math.min(since('jorren'), since('word'), fin) : t + 1.7, JOR.x, JOR.floor, s, true);
   const sip = since('tea') < 2;
   sprite(sip && Math.floor(t * 4) % 2 ? TEA_B : TEA, sip && Math.floor(t * 4) % 2 ? 'tea-b' : 'tea', 75, RAIL - 6);
   sprite(TEA, 'tea', 80, RAIL - 6);
   if (sip) dots([[78, RAIL - 8 - Math.floor(since('tea') * 3)]], '6', 1 - since('tea') / 2);
   const pet = since('diddy');
-  drawActor(ctx, 'did', pet < 2 ? 'sneeze' : 'idle', pet < 2 ? pet + 0.5 : t, DID.x, DID.floor, s);
+  drawActor(ctx, 'did', pet < 2 ? 'sneeze' : nap ? 'nap' : 'idle', pet < 2 ? pet + 0.5 : t, DID.x, DID.floor, s);
+  if (nap && pet >= 2) b.zzz(DID.x + 3, DID.floor - 17);
 
   // ---- the cat on the railing: its tail swings; touched, it looks at us ----
-  const look = since('cat') < 2.5;
+  const look = since('cat') < 2.5 || cheer;
   sprite(look ? CAT_ROWS.map((row, i) => (i === 2 ? 'KwKwK' : row)) : CAT_ROWS, look ? 'cat-l' : 'cat', CAT.x, CAT.y - 2);
   const tail = phase(t, 1.8) < 0.5;
   dots(tail ? [[CAT.x + 5, CAT.y + 1], [CAT.x + 6, CAT.y], [CAT.x + 6, CAT.y - 1]] : [[CAT.x + 5, CAT.y + 2], [CAT.x + 6, CAT.y + 2], [CAT.x + 7, CAT.y + 1]], 'K');

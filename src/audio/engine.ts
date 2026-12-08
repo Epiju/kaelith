@@ -80,7 +80,17 @@ export function unlock() {
     ctx.addEventListener('statechange', () => listeners.forEach((f) => f(prefs)));
     master = ctx.createGain();
     master.gain.value = LOUDNESS;
-    master.connect(ctx.destination);
+    // for phone speakers: nothing below what they can play, and a soft limiter so nothing ever crackles
+    const low = ctx.createBiquadFilter();
+    low.type = 'highpass';
+    low.frequency.value = 95;
+    const limit = ctx.createDynamicsCompressor();
+    limit.threshold.value = -9;
+    limit.knee.value = 6;
+    limit.ratio.value = 10;
+    limit.attack.value = 0.003;
+    limit.release.value = 0.2;
+    master.connect(low).connect(limit).connect(ctx.destination);
     const room = makeRoom(ctx, master);
     musicBus = ctx.createGain();
     musicBus.gain.value = prefs.music ? 1 : 0;
@@ -95,7 +105,39 @@ export function unlock() {
     b.start();
     unlockListeners.forEach((f) => f());
   }
-  if (ctx.state !== 'running') void ctx.resume();
+  if ((ctx.state as string) !== 'running') revive();
+}
+
+/**
+ * Brings a sleeping context back: "suspended", or iOS's own "interrupted" (a call, the lock screen). If it still
+ * does not run a moment later, it is suspended and resumed once more; if even that fails, it is closed, and the next
+ * tap builds a new one (contexts stuck on "interrupted" are a known iOS problem).
+ */
+let reviving = false;
+function revive() {
+  if (!ctx || reviving) return;
+  reviving = true;
+  const c = ctx;
+  void c.resume().catch(() => {});
+  setTimeout(() => {
+    if (ctx !== c || (c.state as string) === 'running' || document.hidden) return void (reviving = false);
+    void c
+      .suspend()
+      .then(() => c.resume())
+      .catch(() => {})
+      .finally(() =>
+        setTimeout(() => {
+          reviving = false;
+          if (ctx === c && (c.state as string) !== 'running' && !document.hidden) {
+            // last resort: start again from nothing at the next tap
+            void c.close().catch(() => {});
+            ctx = null;
+            master = musicBus = sfxBus = null;
+            listeners.forEach((f) => f(prefs));
+          }
+        }, 400),
+      );
+  }, 300);
 }
 
 export function installUnlock() {
@@ -103,9 +145,23 @@ export function installUnlock() {
   for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
+    // hidden, the music stops where it is (it does not rush to catch up on return)
     if (document.hidden) void ctx.suspend();
-    else if (soundOn()) void ctx.resume();
+    else if (soundOn()) revive();
   });
+  // back from another app, the lock screen or the browser's history
+  for (const ev of ['pageshow', 'focus']) window.addEventListener(ev, () => ctx && soundOn() && !document.hidden && (ctx.state as string) !== 'running' && revive());
+}
+
+/** The music steps back for a moment, so a celebration is heard over it. */
+export function duck(depth = 0.5, len = 0.35) {
+  if (!ctx || !musicBus || !prefs.music) return;
+  const g = musicBus.gain;
+  const t = ctx.currentTime;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(g.value, t);
+  g.linearRampToValueAtTime(depth, t + 0.04);
+  g.setTargetAtTime(1, t + len, 0.15);
 }
 
 /** True once a tap has started the audio. */
@@ -217,6 +273,8 @@ export function bass(c: AudioContext, out: AudioNode, midi: number, t: number, v
 /** A wood block. */
 export function tok(c: AudioContext, out: AudioNode, t: number, vol = 0.06, pitch = 1) {
   const o = osc(c, 'sine', 1050 * pitch);
+  // (anchored at t: a note scheduled ahead must not slide before it sounds)
+  o.frequency.setValueAtTime(1050 * pitch, t);
   o.frequency.exponentialRampToValueAtTime(760 * pitch, t + 0.05);
   o.connect(env(c, t, vol, t + 0.07, 0.001)).connect(out);
   o.start(t);
@@ -237,6 +295,7 @@ export function shaker(c: AudioContext, out: AudioNode, t: number, vol = 0.03) {
 /** A felt kick, barely there. */
 export function kick(c: AudioContext, out: AudioNode, t: number, vol = 0.1) {
   const o = osc(c, 'sine', 120);
+  o.frequency.setValueAtTime(120, t);
   o.frequency.exponentialRampToValueAtTime(45, t + 0.14);
   o.connect(env(c, t, vol, t + 0.18, 0.003)).connect(out);
   o.start(t);
@@ -275,6 +334,7 @@ export function hiss(c: AudioContext, out: AudioNode, t: number, len: number, fr
 
 export function blip(c: AudioContext, out: AudioNode, t: number, from: number, to: number, len: number, vol: number, type: OscillatorType = 'triangle') {
   const o = osc(c, type, from);
+  o.frequency.setValueAtTime(from, t);
   o.frequency.exponentialRampToValueAtTime(to, t + len);
   const g = c.createGain();
   g.gain.setValueAtTime(vol, t);

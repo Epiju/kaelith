@@ -10,7 +10,7 @@
  */
 import { drawActor } from '../art/actor.ts';
 import { Grid, rng } from '../art/grid.ts';
-import { brushes, phase, type Hit, type LivingScene, type SceneState } from './kit.ts';
+import { brushes, phase, type Hit, type LivingScene, type Pt, type SceneState } from './kit.ts';
 
 export const W = 160;
 export const H = 90;
@@ -175,14 +175,20 @@ function mistRows(h: number, seed: number, density: number, c: string): string[]
   return rowsOut;
 }
 
-function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress }: SceneState) {
+function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress, nap }: SceneState) {
   const b = brushes(ctx, s, t, taps);
   const { dots, sprite, since, glow } = b;
   b.chart(rows(), 'brume');
   const fog = 1 - Math.min(1, Math.max(0, progress));
+  // the finale: Diddy winds up, sneezes (at 1.2 s), and blows the last of the mist out to sea
+  const fin = since('finale');
+  const blown = fin >= 1.15 && fin < 3 ? (fin - 1.15) / 1.85 : -1;
+  const cheer = fin > 1.6 && fin < 6;
 
   // the sun just set: a warm glow behind the promontory
   glow(140, HORIZON, 40, '#ffb27a', 0.12 + 0.1 * (1 - fog));
+  // the sky clears all at once
+  if (fin > 1.2 && fin < 5) glow(140, HORIZON, 70, '#ffb27a', 0.4 * (1 - (fin - 1.2) / 3.8));
   // the sea glints, slowly
   for (let k = 0; k < 14; k++) {
     const x = (k * 37 + 11) % W;
@@ -192,7 +198,8 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
 
   // two kites circle over the bay
   for (let k = 0; k < 2; k++) {
-    const swoop = since('kite') < 2.5 ? Math.sin((since('kite') / 2.5) * Math.PI) * 8 : 0;
+    const sk = Math.min(since('kite'), fin > 1.4 ? fin - 1.4 : Infinity);
+    const swoop = sk < 2.5 ? Math.sin((sk / 2.5) * Math.PI) * 8 : 0;
     const a = t * (0.21 + k * 0.05) + k * 2;
     const kx = 120 + Math.cos(a) * (16 + k * 6);
     const ky = 14 + Math.sin(a) * 4 + k * 5 + swoop;
@@ -242,14 +249,40 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   b.shadow(JOR.x, JOR.floor, 14);
   b.shadow(ASH.x, ASH.floor, 16);
   b.shadow(DID.x, DID.floor, 14);
-  const jorWave = since('jorren') < 2.2;
-  drawActor(ctx, 'jor', jorWave ? 'wave' : 'idle', jorWave ? since('jorren') : t, JOR.x, JOR.floor, s);
-  const ashWave = since('ashael') < 2.2;
-  drawActor(ctx, 'ash', ashWave ? 'wave' : reading ? 'cast' : 'idle', ashWave ? since('ashael') : reading ? fp - 2.6 : t + 1.3, ASH.x, ASH.floor, s);
+  const jorWave = since('jorren') < 2.2 || since('word') < 1.6 || cheer;
+  drawActor(ctx, 'jor', jorWave ? 'wave' : 'idle', jorWave ? Math.min(since('jorren'), since('word'), fin) : t, JOR.x, JOR.floor, s);
+  const ashWave = since('ashael') < 2.2 || since('word') < 1.6 || cheer;
+  drawActor(ctx, 'ash', ashWave ? 'wave' : reading ? 'cast' : 'idle', ashWave ? Math.min(since('ashael'), since('word'), fin) : reading ? fp - 2.6 : t + 1.3, ASH.x, ASH.floor, s);
   if (reading) sprite(NOTE, 'note', ASH.x - 9, ASH.floor - 14);
   const pet = since('diddy');
-  drawActor(ctx, 'did', pet < 2 ? 'sneeze' : 'idle', pet < 2 ? pet + 0.5 : t + 0.7, DID.x, DID.floor, s);
-
+  if (fin < 2.4) drawActor(ctx, 'did', 'sneeze', fin - 0.3, DID.x, DID.floor, s);
+  else drawActor(ctx, 'did', pet < 2 ? 'sneeze' : nap ? 'nap' : 'idle', pet < 2 ? pet + 0.5 : t + 0.7, DID.x, DID.floor, s);
+  if (nap && pet >= 2 && fin > 6) b.zzz(DID.x + 3, DID.floor - 17);
+  // the sneeze itself: a puff at the snout, then a cone of mist and sparkles blasted across the street, out to sea
+  if (blown >= 0 && blown < 0.85) {
+    const u = blown / 0.85;
+    const nose: Pt = [DID.x - 8, DID.floor - 9];
+    if (u < 0.3) {
+      const r = 2 + u * 14;
+      const puff: Pt[] = [];
+      for (let a = 0; a < 16; a++) puff.push([nose[0] + Math.cos(a) * r - r * 0.4, nose[1] + Math.sin(a * 1.7) * r * 0.6]);
+      dots(puff, 'w', 1 - u / 0.3);
+      glow(nose[0], nose[1], 14, '#ffffff', 0.5 * (1 - u / 0.3));
+    }
+    const sr = rng(41);
+    const mist: Pt[] = [];
+    const spark: Pt[] = [];
+    for (let k = 0; k < 70; k++) {
+      const vx = 60 + sr() * 110;
+      const vy = (sr() - 0.65) * 50;
+      const x = nose[0] - vx * u * 1.3;
+      const y = nose[1] + vy * u * 1.3 + sr() * 3;
+      if (k % 4) mist.push([x, y], [x + 1, y], [x, y + 1], [x - 1, y + 1]);
+      else spark.push([x, y], [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]);
+    }
+    dots(mist, k2(t) ? 'U' : '~', 0.9 * (1 - u));
+    dots(spark, 'y', 1 - u * u);
+  }
   // ---- lanterns, crackling ----
   for (const lx of LANTERNS) {
     const crack = since('lantern') < 1.5;
@@ -262,21 +295,33 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
 
   // ---- the mist of the opal year: thick at first, it lifts with each word ----
   // (densities come in eighths, so each is charted only once)
-  const band = (y: number, h: number, speed: number, seed: number, dens: number, c: string, alpha: number) => {
+  const band = (y: number, h: number, speed: number, seed: number, dens: number, c: string, alpha: number, push = 0) => {
     const d = Math.round(dens * 8) / 8;
     if (d <= 0) return;
     const chart = mistRows(h, seed, d, c);
-    const off = (((Math.floor(t * speed) % W) + W) % W);
+    const off = (((Math.floor(t * speed) % W) + W) % W) - Math.round(push);
     sprite(chart, `mist:${h}:${seed}:${d}:${c}`, off, y, alpha);
     sprite(chart, `mist:${h}:${seed}:${d}:${c}`, off - W, y, alpha);
   };
   if (fog > 0.02) {
-    band(20, 8, 0.9, 1, 0.55 * fog, '~', 0.32);
+    // the bands go one by one as the mist lifts (fewer to draw, too: this was the heaviest scene)
+    if (fog > 0.5) band(20, 8, 0.9, 1, 0.55 * fog, '~', 0.32);
     band(40, 10, -0.7, 2, 0.6 * fog, 'U', 0.3);
     band(58, 9, 0.5, 3, 0.55 * fog, '~', 0.3 * fog + 0.08);
-    band(74, 8, -0.4, 4, 0.5 * fog, 'U', 0.26);
+    if (fog > 0.25) band(74, 8, -0.4, 4, 0.5 * fog, 'U', 0.26);
+  } else if (blown >= 0) {
+    // the last mist, blown away to the left, faster and fainter
+    const push = blown * blown * 150;
+    band(40, 10, -0.7, 2, 0.18, 'U', 0.34 * (1 - blown), push);
+    band(58, 9, 0.5, 3, 0.18, '~', 0.3 * (1 - blown), push * 1.2);
   } else band(44, 4, -0.5, 5, 0.25, '~', 0.18);
+
+  // fireworks of stitches over the bay
+  if (fin < 8) b.fireworks(fin, 1.7, 12, 2, 130, 30, 'yXlwG');
 }
+
+/** every other twelfth of a second: the mist's threads swap as it flies */
+const k2 = (t: number) => Math.floor(t * 12) % 2 === 0;
 
 const HITS: Hit[] = [
   { id: 'bread', x: 6, y: 28, w: 26, h: 32, label: 'Les pains qui chantent' },

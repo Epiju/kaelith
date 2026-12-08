@@ -13,6 +13,9 @@ import { GRIMOIRE } from '../scenes/grimoire.ts';
 import { LivingView } from '../scenes/LivingView.tsx';
 import { PERLES } from '../scenes/perles.ts';
 import { TAPIS } from '../scenes/tapis.ts';
+import { heroes, SPOTS, TAVERNE } from '../scenes/taverne.ts';
+import { brushes } from '../scenes/kit.ts';
+import { SPRITES } from '../art/sprites.ts';
 
 /** Scenes drawn as little SVG embroideries; the far lands are living canvas scenes (src/scenes). */
 type SvgSceneId =
@@ -32,7 +35,20 @@ type SvgSceneId =
   | 'noel';
 
 /** The six places of the book, alive: Oriandre in the mist, the Six Coals, the port of Pearls, the promontory, the citadel, the hills of the hells. */
-const LIVING = { oriandre: BRUME, charbons: TAPIS, port: PERLES, promontoire: GRIMOIRE, chardons: CHARDONS, enfers: BEPPU } as const;
+const LIVING = { oriandre: BRUME, charbons: TAPIS, port: PERLES, promontoire: GRIMOIRE, chardons: CHARDONS, enfers: BEPPU, taverne: TAVERNE } as const;
+
+/** Back in the tavern for the very last page: the three of them by the fire, and the spell that finally worked. */
+function tavernEnd(ctx: CanvasRenderingContext2D, t: number, s: number) {
+  heroes(ctx, s, [
+    { who: 'ash', x: SPOTS.ash.x, anim: 'idle', t },
+    { who: 'jor', x: SPOTS.jor.x, anim: 'cast', t },
+    { who: 'did', x: SPOTS.did.x, anim: Math.floor(t / 4) % 3 === 2 ? 'sneeze' : 'idle', t: t % 4 },
+  ]);
+  const b = brushes(ctx, s, t, []);
+  const bob = Math.floor(t * 2) % 2;
+  b.sprite(SPRITES.bouquet, 'bouquet', SPOTS.jor.x + 4, SPOTS.jor.floor - 34 - bob);
+  b.glow(SPOTS.jor.x + 8, SPOTS.jor.floor - 30, 10, '#ffd27a', 0.35);
+}
 export type SceneId = SvgSceneId | keyof typeof LIVING;
 
 type Fx = 'appear' | 'vanish' | 'bob' | 'spin' | 'pulse' | 'shiver' | 'sway' | 'twinkle';
@@ -491,7 +507,7 @@ export function Scene({ id, label, progress = 1, start = 4 }: { id: SceneId; lab
   if (id in LIVING) {
     return (
       <div class={`scene scene-living scene-${id}`}>
-        <LivingView scene={LIVING[id as keyof typeof LIVING]} progress={progress} start={start} />
+        <LivingView scene={LIVING[id as keyof typeof LIVING]} progress={progress} start={start} overlay={id === 'taverne' ? tavernEnd : undefined} />
       </div>
     );
   }

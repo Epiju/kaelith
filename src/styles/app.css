@@ -184,6 +184,8 @@ button:focus-visible {
 
 /* ---------- puzzle screen ---------- */
 .puzzle {
+  height: 100vh;
+  height: 100svh;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -967,6 +969,20 @@ button:focus-visible {
   font-size: 22px;
   font-weight: 700;
   color: #0b5d63;
+}
+/* the gold thread's word, at the foot of the last letter */
+.missive .missive-ps {
+  margin: 12px 0 0;
+  font-size: 0.92em;
+  color: #6b4a2a;
+}
+.missive .gold-word {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #fff1c4;
+  box-shadow: inset 0 0 0 1.5px #e3b04b, 0 0 10px rgb(255 211 122 / 0.8);
+  color: #b07a12;
+  letter-spacing: 0.06em;
 }
 .prologue,
 .finale {

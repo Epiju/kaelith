@@ -168,10 +168,28 @@ function bookRows(n: number, turned: number): string[] {
   return g.rows();
 }
 
-function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress }: SceneState) {
+/** the grimoire shut: its leather cover and gold corners */
+const BOOK_SHUT = ['.nnnnnnnnnnnnnnnnnnnn.', 'nEnnnnnnnnnnnnnnnnnnEn', 'nnnnnnnnEEEEEEnnnnnnnn', 'nnnnnnnnnnnnnnnnnnnnnn', 'nEnnnnnnnnnnnnnnnnnnEn', '.xxxxxxxxxxxxxxxxxxxx.'];
+/** tiny letters, puffed out of the book when it slams */
+const GLYPHS = [
+  ['.K.', 'K.K', 'KKK', 'K.K'],
+  ['KKK', 'KK.', 'K..', 'KKK'],
+  ['K..', 'K..', 'K..', 'KKK'],
+  ['KKK', 'K.K', 'K.K', 'KKK'],
+  ['.KK', 'K..', '..K', 'KK.'],
+  ['KKK', '.K.', '.K.', '.K.'],
+  ['K.K', 'KKK', 'K.K', 'K.K'],
+];
+
+function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress, nap }: SceneState) {
   const b = brushes(ctx, s, t, taps);
   const { dots, sprite, since, glow } = b;
   b.chart(rows(), 'grimoire');
+  // the finale: the pages riffle faster and faster, the book rises... and slams shut (at 1.2 s) in a puff of letters
+  const fin = since('finale');
+  const slam = fin - 1.2;
+  const shut = slam >= 0 && slam < 2.2;
+  const cheer = fin > 1.6 && fin < 6;
 
   // the sun's warmth over everything
   glow(SUN.x, SUN.y, 46, '#ffb35c', 0.22);
@@ -223,11 +241,21 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   // ---- the two of them on the edge; she leans her head on his shoulder now and then ----
   b.vignette(86, 74, 34, 112, 0.36, W, H);
   const L = phase(t, 24, 3);
-  const leaning = (L > 0.5 && L < 0.8) || since('ashael') < 5 || since('jorren') < 5;
+  const leaning = (L > 0.5 && L < 0.8) || since('ashael') < 5 || since('jorren') < 5 || cheer;
+  // the slam makes them jump
+  const jump = slam >= 0 && slam < 0.3 ? 2 : 0;
+  // a word found: they hop
+  const hop = since('word') < 0.25 ? 2 : since('word') < 0.5 ? 1 : 0;
   const breath = phase(t, 5.1) < 0.1 ? 1 : 0;
-  sprite(leaning ? ASH_LEAN : ASH_SIT, leaning ? 'ash-sit-lean' : 'ash-sit', 64, EDGE - ASH_SIT.length + 2 - breath);
-  sprite(JOR_SIT, 'jor-sit', 83, EDGE - JOR_SIT.length + 2);
-  if (leaning) {
+  sprite(leaning ? ASH_LEAN : ASH_SIT, leaning ? 'ash-sit-lean' : 'ash-sit', 64, EDGE - ASH_SIT.length + 2 - breath - jump - hop);
+  sprite(JOR_SIT, 'jor-sit', 83, EDGE - JOR_SIT.length + 2 - jump - hop);
+  if (cheer) {
+    // hearts, lots of them
+    for (let k = 0; k < 5; k++) {
+      const hp = phase(t, 2.2, k * 0.45);
+      sprite(['P.P', 'PPP', '.P.'], 'heart-small', 70 + k * 6 + Math.round(Math.sin(hp * 6 + k) * 2), Math.round(EDGE - 24 - hp * 14), hp > 0.7 ? 0.5 : 0.9);
+    }
+  } else if (leaning) {
     const hp = phase(t, 3);
     sprite(['P.P', 'PPP', '.P.'], 'heart-small', 81, Math.round(EDGE - 26 - hp * 6), hp > 0.7 ? 0.5 : 0.9);
   }
@@ -235,9 +263,36 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   // ---- the grimoire on the grass, its lines; the quill beside it ----
   const lines = Math.round(Math.min(1, Math.max(0, progress)) * LINES);
   const turn = since('book');
-  const turned = turn < 1.2 ? 1 + (Math.floor(turn / 0.3) % 3) : 0;
-  sprite(bookRows(lines, turned), `book-${lines}-${turned}`, BOOK.x, BOOK.y);
-  glow(BOOK.x + 11, BOOK.y + 4, 10, '#ffe8a8', 0.12 + lines * 0.02);
+  const riffle = fin < 1.2;
+  const turned = riffle ? 1 + (Math.floor(t / Math.max(0.05, 0.2 - fin * 0.13)) % 3) : turn < 1.2 ? 1 + (Math.floor(turn / 0.3) % 3) : 0;
+  const hover = riffle ? Math.round(fin * 3) : 0;
+  if (shut) {
+    sprite(BOOK_SHUT, 'book-shut', BOOK.x, BOOK.y + 3);
+    if (slam < 0.4) {
+      // the thump: a ring of dust in the grass
+      const r = 6 + slam * 40;
+      const ring: Pt[] = [];
+      for (let a = 0; a < 18; a++) ring.push([BOOK.x + 11 + Math.cos(a / 2.86) * r, BOOK.y + 6 + Math.sin(a / 2.86) * r * 0.3]);
+      dots(ring, 'A', 1 - slam / 0.4);
+    }
+  } else sprite(bookRows(lines, turned), `book-${lines}-${turned}`, BOOK.x, BOOK.y - hover);
+  glow(BOOK.x + 11, BOOK.y + 4, 10 + hover * 3, '#ffe8a8', 0.12 + lines * 0.02 + hover * 0.08);
+  // the puff of letters, tumbling up and away
+  if (slam >= 0 && slam < 2.4) {
+    for (let k = 0; k < 16; k++) {
+      const u = slam / 2.4;
+      const ang = -Math.PI / 2 + ((k / 15) - 0.5) * 2.4;
+      const sp = 26 + (k % 4) * 9;
+      const x = BOOK.x + 10 + Math.cos(ang) * sp * u * 1.6;
+      const y = BOOK.y + 2 + Math.sin(ang) * sp * u * 1.3 + u * u * 22;
+      const g = (k + Math.floor(slam * 6)) % GLYPHS.length;
+      // gold letters and teal ones, so they show on the grass, the sea and the sky alike
+      const ink = k % 2 ? 'T' : 'y';
+      sprite(GLYPHS[g]!.map((r) => r.replaceAll('K', ink)), `glyph-${g}-${ink}`, x, y, u < 0.7 ? 1 : (1 - u) / 0.3);
+    }
+    if (slam < 0.5) glow(BOOK.x + 11, BOOK.y + 2, 18, '#fff3c8', 0.6 * (1 - slam / 0.5));
+  }
+  if (fin < 9) b.fireworks(fin, 1.8, 50, 6, 100, 30, 'yPwT');
   const quill = since('quill') < 2;
   sprite(['....w', '...ii', '..ii.', '.ii..', 'K....'], 'quill-f', BOOK.x + 23, BOOK.y + 2 - (quill ? 1 : 0));
   if (quill) dots([[BOOK.x + 24 + (Math.floor(t * 8) % 3), BOOK.y + 1 - (Math.floor(t * 8) % 2)]], 'y');
@@ -245,7 +300,8 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   // ---- Diddy, in the flowers, looking at us as always ----
   const pet = since('diddy');
   b.shadow(108, 88, 14, 0.28);
-  drawActor(ctx, 'did', pet < 2 ? 'sneeze' : 'idle', pet < 2 ? pet + 0.5 : t, 108, 88, s);
+  drawActor(ctx, 'did', pet < 2 ? 'sneeze' : nap ? 'nap' : 'idle', pet < 2 ? pet + 0.5 : t, 108, 88, s);
+  if (nap && pet >= 2) b.zzz(111, 71);
 }
 
 const HITS: Hit[] = [

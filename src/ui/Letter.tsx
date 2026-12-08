@@ -1,7 +1,8 @@
+import type { ComponentChildren } from 'preact';
 import type { Letter } from '../story/text.ts';
 
 /** A handwritten parchment; its lines appear one after the other, as if being read. */
-export function LetterPaper({ letter, start = 0.7, step = 1.3 }: { letter: Letter; start?: number; step?: number }) {
+export function LetterPaper({ letter, start = 0.7, step = 1.3, ps }: { letter: Letter; start?: number; step?: number; ps?: ComponentChildren }) {
   return (
     <div class="missive">
       <p style={{ animationDelay: `${start - 0.3}s` }}>{letter.greeting}</p>
@@ -13,6 +14,11 @@ export function LetterPaper({ letter, start = 0.7, step = 1.3 }: { letter: Lette
       <p class="missive-sign" style={{ animationDelay: `${start + letter.lines.length * step}s` }}>
         {letter.signature}
       </p>
+      {ps && (
+        <p class="missive-ps" style={{ animationDelay: `${start + (letter.lines.length + 1.2) * step}s` }}>
+          {ps}
+        </p>
+      )}
     </div>
   );
 }

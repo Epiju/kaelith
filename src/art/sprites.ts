@@ -92,7 +92,17 @@ export type SpriteName =
   | 'makihead'
   | 'die'
   | 'thistle'
-  | 'onsen';
+  | 'onsen'
+  | 'turnip'
+  | 'umbrella'
+  | 'teapot'
+  | 'duck'
+  | 'haggis'
+  | 'flipflop'
+  | 'bouquet'
+  | 'sock'
+  | 'mailbox'
+  | 'balloon';
 
 export const SPRITES: Record<SpriteName, string[]> = {
   ashael: [
@@ -528,6 +538,113 @@ export const SPRITES: Record<SpriteName, string[]> = {
     'IsssssssI',
     'IsXsssXsI',
     'IIIIIIIII',
+  ],
+  // what Jorren's party spell conjures instead of what he meant, one island after the other
+  turnip: [
+    '...f.f...',
+    '....fF...',
+    '...fFf...',
+    '..@@@@@..',
+    '.@@@@@@@.',
+    '.@@WW@@@.',
+    '..WWWWW..',
+    '...WWW...',
+    '....W....',
+  ],
+  umbrella: [
+    '....K....',
+    '..rrrrr..',
+    '.rrqrrqr.',
+    'rrrrrrrrr',
+    'q.q.K.q.q',
+    '....K....',
+    '....K....',
+    '..K.K....',
+    '...K.....',
+  ],
+  teapot: [
+    '....K....',
+    '...XXX...',
+    '.XXXXXXX.',
+    'XXXwXXXXX',
+    'XXXXXXXXXX',
+    '.XXXXXXXX.',
+    '..XXXXXX..',
+  ],
+  duck: [
+    '...YYY...',
+    '..YYKYO..',
+    '..YYYYOO.',
+    'Y..YYY...',
+    'YYYYYYYY.',
+    'YYYYYYYY.',
+    '.YYYYYY..',
+  ],
+  haggis: [
+    '...k.k...',
+    '..ccccc..',
+    '.ccckccc.',
+    'cckcccckc',
+    'ccccckccc',
+    '.ccccccc.',
+    '..ccccc..',
+  ],
+  flipflop: [
+    '..BBBB...',
+    '.BBrrBB..',
+    '.BrBBrB..',
+    '.BBBBBB..',
+    '.BBBBBB..',
+    '..BBBB...',
+  ],
+  bouquet: [
+    '.Y.r.P.Y.',
+    'YyYrrPPYy',
+    '.Y.r.P.Y.',
+    '..f.f.f..',
+    '...fff...',
+    '...rrr...',
+    '...fff...',
+    '....f....',
+  ],
+  // Diddy's favourite striped sock, lost and found again
+  sock: [
+    '..WWW',
+    '..rrr',
+    '..WWW',
+    '..rrr',
+    '.WWWW',
+    'WWWWW',
+    'WWWW.',
+  ],
+  balloon: [
+    '...8888...',
+    '..888888..',
+    '.8w88888r.',
+    '.8w88888r.',
+    '.8888888r.',
+    '.888888rr.',
+    '..8888rr..',
+    '...88rr...',
+    '....rr....',
+    '....K.....',
+    '.....K....',
+    '....K.....',
+    '..BBYBB...',
+    '..YYYYY...',
+    '..BBYBB...',
+    '..BBYBB...',
+  ],
+  mailbox: [
+    '..rrrrr..',
+    '.rrrrrrr.',
+    '.rWWWWWr.',
+    '.rrrrrrr.',
+    '.rrrrrrrE',
+    '.rrrrrrrE',
+    '....p....',
+    '....p....',
+    '...ppp...',
   ],
   makihead: [
     '....R..........R....',

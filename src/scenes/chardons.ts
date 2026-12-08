@@ -376,10 +376,13 @@ const rows = () => (base ??= buildBase()).rows();
 
 /* ---------- what moves ---------- */
 
-function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress }: SceneState) {
+function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progress, nap }: SceneState) {
   const b = brushes(ctx, s, t, taps);
   const { dots, sprite, since, glow } = b;
   b.chart(rows(), 'chardons');
+  // the finale: the die rolls high... and lands (at 1.2 s) on a natural twenty. The crowd goes wild, the gun goes off
+  const fin = since('finale');
+  const roar = fin > 1.25 && fin < 6.5;
 
   // the last of the sun behind the citadel; the sky deepens slowly
   glow(158, 52, 70, '#ff9d6b', 0.12);
@@ -407,8 +410,8 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
     ['X', 0.27, 2.1, 17],
   ];
   for (const [c, speed, off, bx] of beams) {
-    const a = -Math.PI / 2 + (bx ? 0.45 : -0.45) + Math.sin(t * speed + off) * 0.35;
-    for (let d = 2; d < 30; d += 2) dots([[STAGE.x + bx + Math.cos(a) * d, STAGE.y - 1 + Math.sin(a) * d]], c, 0.26 * (1 - d / 32));
+    const a = -Math.PI / 2 + (bx ? 0.45 : -0.45) + Math.sin(t * speed * (roar ? 6 : 1) + off) * 0.35;
+    for (let d = 2; d < 30; d += 2) dots([[STAGE.x + bx + Math.cos(a) * d, STAGE.y - 1 + Math.sin(a) * d]], roar ? 'y' : c, (roar ? 0.5 : 0.26) * (1 - d / 32));
   }
   glow(STAGE.x + 9, STAGE.y + 6, 12, '#ffc070', 0.22);
   // the bards lean over their table: one of them stands up now and then to tell
@@ -420,8 +423,11 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
     const x = 46 + Math.floor(cr() * 27);
     const y = 36 + Math.floor(cr() * 2);
     const head = ['1', '2', '0', '3'][Math.floor(cr() * 4)]!;
-    dots([[x, y]], head);
-    if (phase(t, 3 + cr() * 4, k * 0.7) < 0.2) dots([[x, y - 1]], cr() < 0.5 ? 'w' : 'y', 0.9);
+    // (in the roar, they jump, and every crystal is held up)
+    const hop = roar && (k + Math.floor(t * 6)) % 2 ? 1 : 0;
+    dots([[x, y - hop]], head);
+    const lit = cr() < 0.5 ? 'w' : 'y';
+    if (roar || phase(t, 3 + cr() * 4, k * 0.7) < 0.2) dots([[x, y - 1 - hop]], lit, 0.9);
   }
 
   // depth: the summer night between the terrace and the citadel (the bards' die stays bright: it is magic)
@@ -429,15 +435,23 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
 
   // ---- the die over the esplanade: it bobs, its facets catch the light; each word turns it one face closer to twenty ----
   const roll = since('die');
-  const rolling = roll < 1.3;
+  const rolling = roll < 1.3 || fin < 1.2;
   const bob = phase(t, 3.4) < 0.5 ? 0 : 1;
   const resting = Math.max(1, Math.min(20, 1 + Math.round(progress * 19)));
   // when touched it rolls and lands on a number of its own; at the end of the island it always shows twenty
   const landed = roll < 6 ? 1 + (Math.floor(taps.length * 7.3 + (taps[taps.length - 1]?.at ?? 0) * 13) % 20) : resting;
-  const shown = rolling ? 1 + (Math.floor(t * 17) % 20) : progress >= 1 && roll >= 6 ? 20 : landed;
+  const shown = rolling ? 1 + (Math.floor(t * 17) % 20) : fin < 9 || (progress >= 1 && roll >= 6) ? 20 : landed;
   const gold = shown === 20 && !rolling;
   const shade = rolling ? Math.floor(t * 14) % 6 : Math.floor(t / 1.7) % 6;
-  const dy = DIE.y + bob - (rolling ? Math.round(Math.sin((roll / 1.3) * Math.PI) * 4) : 0);
+  const dy = DIE.y + bob - (fin < 1.2 ? Math.round(Math.sin((fin / 1.2) * Math.PI) * 3) : rolling ? Math.round(Math.sin((roll / 1.3) * Math.PI) * 4) : 0);
+  if (fin >= 1.2 && fin < 1.9) {
+    // the landing: a flash of gold and a ring of light
+    const u = (fin - 1.2) / 0.7;
+    glow(DIE.x + 8.5, dy + 8.5, 40, '#ffd27a', 0.8 * (1 - u));
+    const ring: Pt[] = [];
+    for (let a = 0; a < 24; a++) ring.push([DIE.x + 8.5 + Math.cos(a / 3.82) * (10 + u * 30), dy + 8.5 + Math.sin(a / 3.82) * (10 + u * 30) * 0.8]);
+    dots(ring, 'y', 1 - u);
+  }
   glow(DIE.x + 8.5, dy + 8.5, 18, gold ? '#ffd27a' : '#b78cff', gold ? 0.38 : 0.2);
   sprite(dieRows(shade, gold), `die-${shade}-${gold}`, DIE.x, dy);
   dots(numberPts(shown, DIE.x + 8, dy + 7), gold ? 'O' : '0');
@@ -461,7 +475,7 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
       const onCross = i === Math.round(j * 1.6) || i === 5 - Math.round(j * 1.6);
       dots([[FLAG.x + 1 + i, y]], onCross ? 'x' : 'v');
     }
-  const gun = since('gun');
+  const gun = Math.min(since('gun'), fin > 1.9 ? fin - 1.9 : Infinity);
   if (gun < 3) {
     // BOOM: a flash, then a puff of smoke drifting off
     if (gun < 0.25) glow(GUN.x - 1, GUN.y, 6, '#fff1c0', 0.9);
@@ -473,7 +487,7 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
 
   // ---- the gardens: lamps, the piper ----
   for (const lx of [22, 58, 96, 124]) glow(lx, 65, 6, '#ffcf7a', 0.18 + (phase(t, 4.1, lx) < 0.06 ? 0.06 : 0));
-  const pipe = since('piper');
+  const pipe = Math.min(since('piper'), fin > 1.3 ? fin - 1.3 : Infinity);
   const playing = pipe < 4;
   sprite(playing && phase(t, 0.5) < 0.5 ? PIPER_B : PIPER, playing && phase(t, 0.5) < 0.5 ? 'piper-b' : 'piper', 27, 60);
   if (playing) {
@@ -485,13 +499,15 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   b.vignette(84, 70, 32, 112, 0.4, W, H);
   b.shadow(114, LEDGE, 14, 0.25);
   const L = phase(t, 22, 4);
-  const facing = L > 0.55 && L < 0.75; // now and then they turn to each other
-  const ashUp = phase(t, 6.3) < 0.1 ? 1 : 0;
-  const jorUp = phase(t, 7.7, 2) < 0.1 ? 1 : 0;
+  const facing = (L > 0.55 && L < 0.75) || (fin > 1.6 && fin < 6.5); // now and then they turn to each other
+  // a word found: they hop
+  const hop = since('word') < 0.25 ? 2 : since('word') < 0.5 ? 1 : 0;
+  const ashUp = (phase(t, 6.3) < 0.1 ? 1 : 0) + hop;
+  const jorUp = (phase(t, 7.7, 2) < 0.1 ? 1 : 0) + hop;
   sprite(facing ? ASH_TURN : ASH_BACK, facing ? 'ash-turn' : 'ash-back-st', 64, LEDGE - ASH_BACK.length - ashUp);
   sprite(facing ? JOR_TURN : JOR_BACK, facing ? 'jor-turn' : 'jor-back-st', 83, LEDGE - JOR_BACK.length - jorUp);
   if (facing) {
-    const hp = (L - 0.55) / 0.2;
+    const hp = fin < 6.5 ? phase(t, 1.6) : (L - 0.55) / 0.2;
     sprite(['P.P', 'PPP', '.P.'], 'heart-small', 81, Math.round(LEDGE - 27 - hp * 8), hp > 0.7 ? 0.5 : 0.9);
   }
   // the ledge in front of them, again, so they stand behind it
@@ -504,12 +520,15 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
     glow(59.5, LEDGE - 6, 4, '#fff6c8', 0.5 * (1 - clink));
   }
   // Diddy on the ledge, facing us; he wags, blinks, and barks when touched
-  const pet = since('diddy');
-  const blink = phase(t, 5.3, 1) < 0.04 || (pet < 0.5 && pet > 0.2);
-  const wag = phase(t, 0.9) < 0.5 || pet < 1.5;
+  // (in the roar he hops, again and again)
+  const pet = Math.min(since('diddy'), fin > 1.3 && fin < 5.5 ? (fin - 1.3) % 0.9 : Infinity);
+  const asleep = !!nap && pet > 2 && fin > 9;
+  const blink = asleep || phase(t, 5.3, 1) < 0.04 || (pet < 0.5 && pet > 0.2);
+  const wag = !asleep && (phase(t, 0.9) < 0.5 || pet < 1.5);
   const d = blink ? DIDDY_BLINK : wag ? DIDDY_WAG : DIDDY;
   sprite(d, blink ? 'did-b' : wag ? 'did-w' : 'did', 104, LEDGE + 1 - DIDDY.length - (pet < 0.3 ? 2 : 0));
   if (pet < 1) dots([[108, LEDGE - 18], [116, LEDGE - 19], [112, LEDGE - 21]], 'y', 1 - pet);
+  if (asleep) b.zzz(118, LEDGE - 20);
 
   // ---- the unicorn, the bookshop ----
   const uni = since('unicorn');
@@ -552,6 +571,8 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
       dots(drops, 'U', 0.55);
     }
   }
+
+  if (fin < 9) b.fireworks(fin, 1.7, 70, 4, 85, 28, 'yX@wB');
 }
 
 const HITS: Hit[] = [

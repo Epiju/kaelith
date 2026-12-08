@@ -14,6 +14,8 @@ interface ContentWord {
   clue: string;
   /** a line of the story, shown when the word is found (it often names the answer, so it is scrambled too) */
   fragment?: string;
+  /** an easier, funnier second clue, told by Diddy: the first, free rung of the hints */
+  hint?: string;
 }
 interface ContentIsland {
   id: string;
@@ -46,6 +48,7 @@ const islands = content.islands.map((isl) => {
     display: w.answer,
     clue: w.clue,
     fragment: w.fragment ?? '',
+    hint: w.hint ?? '',
     enumeration: enumeration(w.answer),
   }));
   const dupes = words.filter((w, i) => words.findIndex((x) => x.answer === w.answer) !== i);
@@ -82,6 +85,7 @@ const islands = content.islands.map((isl) => {
         display: encode(w.display),
         clue: w.clue,
         fragment: encode(w.fragment),
+        hint: encode(w.hint),
         enumeration: w.enumeration,
       })),
     },

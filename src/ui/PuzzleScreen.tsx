@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Island } from '../data.ts';
+import { ISLANDS, type Island } from '../data.ts';
+import { goldCell } from '../game/gold.ts';
 import {
   backspace,
   currentWord,
@@ -18,12 +19,17 @@ import { normalizeKey } from '../engine/normalize.ts';
 import type { IslandSave } from '../engine/progress.ts';
 import { ProgressPicture } from './pictures.tsx';
 import { ChapterCard, IslandOutro } from './StoryCards.tsx';
-import { sfx } from '../audio/sound.ts';
+import { setVoicing, sfx } from '../audio/sound.ts';
+import { bandFor } from '../audio/bands.ts';
+import { IslandFinale } from './IslandFinale.tsx';
+import { Balloon } from './Balloon.tsx';
 import { StitchG } from '../art/Stitched.tsx';
 import { starsFor } from '../game/badges.ts';
 import { CHAPTER_SCENES } from '../scenes/index.ts';
 import { LivingView } from '../scenes/LivingView.tsx';
-import { DESK, useMedia, WIDE } from './useMedia.ts';
+import { DESK, LAND, useMedia, WIDE } from './useMedia.ts';
+import { useComfort } from './prefs.ts';
+import { Confetti } from './Confetti.tsx';
 
 const ROWS = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'];
 
@@ -36,30 +42,40 @@ const HINT: Record<Island['id'], { label: string; title: string }> = {
   enfers: { label: 'Un œuf', title: 'Un œuf cuit à la vapeur contre une lettre' },
 };
 
-export type PlayEvent = { type: 'word'; combo: number } | { type: 'wrong' } | { type: 'hint' };
+export type PlayEvent = { type: 'word'; combo: number } | { type: 'wrong' } | { type: 'hint' } | { type: 'secret' } | { type: 'gold' };
 
 const NUDGES = ['Presque ! Une lettre fait la timide.', 'Hmm… le fil s’est emmêlé.', 'Pas tout à fait. Diddy penche la tête.', 'Une maille a sauté quelque part.'];
 
-/** A key of the on-screen keyboard. It is a label around a hidden switch: on iPhone, tapping a switch
- * gives a small haptic tick, the only one a web page can get. The letter is typed on pointerdown, at once. */
-function Key({ wide, label, onPress, children }: { wide?: boolean; label?: string; onPress: () => void; children: ComponentChildren }) {
+/**
+ * A key of the on-screen keyboard: a plain button (for the keyboard and screen readers), with a transparent pad over
+ * it that holds a hidden switch. On iPhone, a finger tapping a switch gives a small haptic tick, the only one a web
+ * page can get (since iOS 26.5, only from a real tap like this one). The letter is typed on touch-down, at once;
+ * the pad reaches into the gaps between keys, so a slightly-off tap still lands, and a bubble shows the letter.
+ */
+function Key({ wide, label, onPress, children, k }: { wide?: boolean; label?: string; onPress: () => void; children: ComponentChildren; k?: string }) {
+  const wrap = useRef<HTMLSpanElement>(null);
+  const tick = useComfort('haptics');
+  const up = () => wrap.current?.classList.remove('down');
   return (
-    <label
-      class={wide ? 'key wide' : 'key'}
-      {...({ role: 'button' } as object)}
-      tabIndex={0}
-      aria-label={label}
-      onPointerDown={(e) => e.button === 0 && onPress()}
-      onKeyDown={(e) => {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
-        e.preventDefault();
-        e.stopPropagation();
-        onPress();
-      }}
-    >
-      <input type="checkbox" class="haptic" {...{ switch: true }} tabIndex={-1} aria-hidden="true" />
-      {children}
-    </label>
+    <span class={wide ? 'keywrap wide' : 'keywrap'} ref={wrap} data-k={k}>
+      <label
+        class="hpad"
+        aria-hidden="true"
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          wrap.current?.classList.add('down');
+          onPress();
+        }}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onPointerLeave={up}
+      >
+        {tick && <input type="checkbox" class="haptic" {...{ switch: true }} tabIndex={-1} />}
+      </label>
+      <button type="button" class="key" tabIndex={-1} aria-label={label} onClick={(e) => e.detail === 0 && onPress()}>
+        {children}
+      </button>
+    </span>
   );
 }
 
@@ -78,6 +94,8 @@ interface Props {
   /** the travel code for the voyage so far, shown when the island is finished */
   code?: string | null;
   onIntroSeen: () => void;
+  /** the gold thread has been pointed out before */
+  goldSeen?: boolean;
 }
 
 /** A found word: its line of the story, and the island's picture taking one step forward. */
@@ -100,7 +118,8 @@ function Moment({
   picture: boolean;
 }) {
   const w = island.puzzle.wordById.get(wordId)!;
-  const [praise] = useState(() => PRAISE[Math.floor(Math.random() * PRAISE.length)]!);
+  // the more words in a row, the sillier it gets, up to the bards' best roll
+  const [praise] = useState(() => (combo >= 5 ? 'Vingt naturel !!' : combo === 4 ? 'Coup critique !' : combo === 3 ? 'Enchanté !' : combo === 2 ? 'Joli !' : PRAISE[Math.floor(Math.random() * PRAISE.length)]!));
   const [n, setN] = useState(solved - 1);
   useEffect(() => {
     const t = setTimeout(() => setN(solved), 450);
@@ -108,7 +127,7 @@ function Moment({
   }, []);
   return (
     <button type="button" class={leaving ? 'moment leaving' : 'moment'} onClick={onClose} aria-live="polite">
-      <span class="praise" aria-hidden="true">
+      <span class={`praise c${Math.min(5, combo)}`} aria-hidden="true">
         {praise}
         {combo >= 2 && <span class="combo">Combo ×{combo}</span>}
       </span>
@@ -160,43 +179,60 @@ function ClueList({ pz, st, current, onPick }: { pz: Island['puzzle']; st: PlayS
 }
 
 /** Stitches fly out of a word just found. */
-function Confetti({ x, y }: { x: number; y: number }) {
-  const bits = useMemo(
-    () =>
-      Array.from({ length: 16 }, (_, i) => {
-        const a = (i / 16) * Math.PI * 2 + Math.random() * 0.4;
-        const r = 50 + Math.random() * 60;
-        return { dx: Math.cos(a) * r, dy: Math.sin(a) * r - 30, c: ['#F2B21B', '#0E7C7B', '#9E1F1A', '#E98A86', '#2C6FB7', '#FFE38A'][i % 6]!, rot: Math.random() * 360 };
-      }),
-    [],
-  );
-  return (
-    <span class="confetti" style={{ left: `${x}px`, top: `${y}px` }} aria-hidden="true">
-      {bits.map((b, i) => (
-        <i key={i} style={{ '--dx': `${b.dx}px`, '--dy': `${b.dy}px`, '--c': b.c, '--rot': `${b.rot}deg` }} />
-      ))}
-    </span>
-  );
-}
 
-export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel, seenIntro, onIntroSeen, onEvent, code }: Props) {
+export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel, seenIntro, onIntroSeen, onEvent, code, goldSeen }: Props) {
   const pz = island.puzzle;
+  // the cell stitched in gold: its letter goes to the sampler on the map
+  const gold = useMemo(() => goldCell(pz, ISLANDS.findIndex((x) => x.id === island.id)), [pz]);
   const [st, setSt] = useState<PlayState>(() => initialState(pz, saved));
   const [popped, setPopped] = useState<string[]>([]);
   const done = isComplete(pz, st);
   const [showDone, setShowDone] = useState(false);
+  // the island's last letter: its scene plays its finale before the ending card
+  const [finale, setFinale] = useState(false);
+  // a balloon with a present drifts by once per visit, after a few words (each island its own moment)
+  const [balloon, setBalloon] = useState(0);
+  const balloonAt = useMemo(() => 2 + ([...island.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 4), [island.id]);
+  const balloonSent = useRef(false);
+  // the scene reacts: the heroes cheer at each word; Diddy dozes off when nobody has played for a while
+  const [pulse, setPulse] = useState<{ id: string; n: number }>();
+  const [nap, setNap] = useState(false);
+  // on screens too short to keep the scene above the grid, it comes up as a postcard for each word found
+  const [postcard, setPostcard] = useState(0);
+  useEffect(() => {
+    let last = Date.now();
+    const poke = () => {
+      last = Date.now();
+      setNap(false);
+    };
+    const id = window.setInterval(() => Date.now() - last > 40000 && setNap(true), 4000);
+    window.addEventListener('pointerdown', poke);
+    window.addEventListener('keydown', poke);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('pointerdown', poke);
+      window.removeEventListener('keydown', poke);
+    };
+  }, []);
   const [showCard, setShowCard] = useState(!seenIntro && !done);
   const [moment, setMoment] = useState<{ id: string; leaving: boolean; combo: number } | null>(null);
   const word = currentWord(pz, st);
   // words found in a row with no hint and no wrong word in between
   const combo = useRef(0);
-  const [burst, setBurst] = useState<{ n: number; word: string } | null>(null);
+  const [burst, setBurst] = useState<{ n: number; word: string; combo: number } | null>(null);
+  const [wobble, setWobble] = useState(0);
   const [stamp, setStamp] = useState<{ i: number; n: number } | null>(null);
   const stars = starsFor(st.revealed.length);
   const [lostStar, setLostStar] = useState<number | null>(null);
   const [nudge, setNudge] = useState<{ n: number; text: string } | null>(null);
   const stRef = useRef(st);
   stRef.current = st;
+  // the hint ladder, per word: 1 = Diddy's second clue shown, 2 = the word checked; then letters are revealed
+  const [ladder, setLadder] = useState<Record<string, number>>({});
+  // letters marked as wrong ("frayed"): by a check, on a second miss, or as you type in the gentle mode
+  const [frayed, setFrayed] = useState<number[]>([]);
+  const misses = useRef<Record<string, number>>({});
+  const gentle = useComfort('gentle');
 
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -215,17 +251,38 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     const fresh = st.solved.filter((id) => !prevSolved.current.includes(id));
     prevSolved.current = st.solved;
     if (!fresh.length) return;
-    setPopped(fresh);
     combo.current++;
     for (let k = 0; k < fresh.length; k++) onEvent?.({ type: 'word', combo: combo.current });
-    setBurst({ n: Date.now(), word: fresh[fresh.length - 1]! });
-    if (done) sfx.island();
-    else sfx.word(combo.current);
+    const c = combo.current;
+    // a breath of stillness after the last letter, then the word clicks shut: stitches tighten, the hoop wobbles
+    later(0.06, () => {
+      setPopped(fresh);
+      setPulse({ id: 'word', n: Date.now() });
+      if (!done) setPostcard(Date.now());
+      setBurst({ n: Date.now(), word: fresh[fresh.length - 1]!, combo: c });
+      setWobble((w) => w + 1);
+      sfx.word(c);
+    });
     // these timers must outlive the next key press: she keeps typing while the word celebrates
     later(0.8, () => setPopped((p) => (p === fresh ? [] : p)));
+    // the gold cell just got sewn in: it shimmers, and the first time, Diddy points it out
+    if (gold !== null && fresh.some((id) => pz.wordById.get(id)!.cells.includes(gold))) {
+      later(0.35, () => sfx.gold());
+      if (!goldSeen) {
+        onEvent?.({ type: 'gold' });
+        const n = Date.now();
+        later(1.1, () => setNudge({ n, text: 'Diddy : « Tiens… ce fil doré, garde-le. »' }));
+        later(5.5, () => setNudge((v) => (v?.n === n ? null : v)));
+      }
+    }
+    if (!done && !balloonSent.current && st.solved.length === balloonAt) {
+      balloonSent.current = true;
+      later(6.5, () => setBalloon(Date.now()));
+    }
     if (done) {
       setMoment(null);
-      later(1, () => setShowDone(true));
+      setBalloon(0);
+      later(0.55, () => setFinale(true));
     } else {
       const id = fresh[fresh.length - 1]!;
       setMoment({ id, leaving: false, combo: combo.current });
@@ -233,13 +290,32 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     }
   }, [st]);
 
+  // the island's own band plays the ballad, and grows with the words found
+  useEffect(() => {
+    setVoicing(bandFor(island.id, st.solved.length, pz.words.length, finale));
+  }, [st.solved.length, finale]);
+  useEffect(() => () => setVoicing(null), []);
+
   useEffect(() => {
     if (!st.wrong) return;
     sfx.wrong();
+    // the last word, wrong: the tavern crowd, offstage, goes "ohhh"
+    if (pz.words.length - st.solved.length === 1) sfx.groan();
     combo.current = 0;
     onEvent?.({ type: 'wrong' });
     const n = Date.now();
-    setNudge((v) => ({ n, text: NUDGES.filter((t) => t !== v?.text)[Math.floor(Math.random() * (NUDGES.length - 1))]! }));
+    const w = pz.wordById.get(st.wrong)!;
+    const off = w.cells.filter((i) => st.entries[i] !== pz.cells[i]!.solution);
+    const tries = (misses.current[w.id] = (misses.current[w.id] ?? 0) + 1);
+    // a second miss on the same word shows which letters are wrong
+    if (tries >= 2) setFrayed((f) => [...new Set([...f, ...off])]);
+    const text =
+      off.length === 1
+        ? 'Presque ! Une seule lettre à recoudre.'
+        : tries >= 2
+          ? 'Les lettres effilochées sont à recoudre.'
+          : NUDGES.filter((t) => t !== nudge?.text)[Math.floor(Math.random() * (NUDGES.length - 1))]!;
+    setNudge({ n, text });
     later(2.9, () => setNudge((v) => (v?.n === n ? null : v)));
   }, [st.wrong]);
 
@@ -269,6 +345,8 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   // the letter just typed is stamped into its cell
   const prevEntries = useRef(st.entries);
   useEffect(() => {
+    // a letter changed is no longer frayed
+    setFrayed((f) => (f.some((k) => st.entries[k] !== prevEntries.current[k]) ? f.filter((k) => st.entries[k] === prevEntries.current[k]) : f));
     const i = st.entries.findIndex((e, k) => e && e !== prevEntries.current[k]);
     prevEntries.current = st.entries;
     if (i >= 0) setStamp((s) => ({ i, n: (s?.n ?? 0) + 1 }));
@@ -286,8 +364,25 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     prevStars.current = stars;
   }, [stars]);
 
+  const rung = st.solved.includes(word.id) ? 2 : (ladder[word.id] ?? (word.hint ? 0 : 2));
   const hint = () => {
     if (done) return;
+    // first, free: Diddy's easier clue; then, free: check the word; only then a letter, which costs stars
+    if (rung === 0) {
+      setLadder((l) => ({ ...l, [word.id]: 1 }));
+      sfx.bark();
+      return;
+    }
+    if (rung === 1) {
+      setLadder((l) => ({ ...l, [word.id]: 2 }));
+      const off = word.cells.filter((i) => st.entries[i] && st.entries[i] !== pz.cells[i]!.solution);
+      setFrayed((f) => [...new Set([...f, ...off])]);
+      const n = Date.now();
+      setNudge({ n, text: off.length ? (off.length === 1 ? 'Une lettre est effilochée.' : `${off.length} lettres sont effilochées.`) : 'Tout est juste pour l’instant !' });
+      later(2.6, () => setNudge((v) => (v?.n === n ? null : v)));
+      off.length ? sfx.wrong() : sfx.pop(1.2);
+      return;
+    }
     const next = revealLetter(pz, st);
     if (next === st) return;
     sfx.hint(island.id);
@@ -300,7 +395,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   // each letter of a word plays the next note of a little scale
   const type = (ch: string) => {
     const s = stRef.current;
-    sfx.key(Math.max(0, currentWord(pz, s).cells.indexOf(s.cursor)));
+    sfx.key(Math.max(0, currentWord(pz, s).cells.indexOf(s.cursor)), island.id);
     act((s) => typeLetter(pz, s, ch));
   };
   // previous / next clue, by the arrows or a swipe on the clue
@@ -356,6 +451,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   const scene = CHAPTER_SCENES[island.id];
   const wide = useMedia(WIDE);
   const desk = useMedia(DESK);
+  const land = useMedia(LAND);
   const [fit, setFit] = useState({ cell: 36, pic: 0, top: 60 });
   useLayoutEffect(() => {
     const el = stage.current;
@@ -367,7 +463,8 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       const gap = 10;
       // a living scene takes what the grid leaves, generously; the embroidered pictures stay small
       // on a computer the scene has its own side of the window: the grid takes the whole panel
-      let pic = matchMedia(WIDE).matches ? 0 : Math.min(240, W * 0.62, H - pz.height * 32 - gap);
+      // (sideways on a phone, the grid has the whole left half, the scene stays behind the title)
+      let pic = matchMedia(WIDE).matches || matchMedia(LAND).matches ? 0 : Math.min(240, W * 0.62, H - pz.height * 32 - gap);
       if (pic < 56) pic = 0;
       const cell = Math.floor(Math.min(matchMedia(WIDE).matches ? 54 : 50, W / pz.width, (H - (pic ? pic + gap : 0)) / pz.height));
       setFit({ cell: Math.max(cell, 22), pic: Math.floor(pic), top: el.offsetTop });
@@ -376,7 +473,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [pz, wide, desk]);
+  }, [pz, wide, desk, land]);
 
   const activeCells = useMemo(() => new Set(word.cells), [word]);
   const solvedCells = useMemo(() => {
@@ -401,7 +498,9 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     <main class={`screen puzzle theme-${island.id} dusk isl-${island.id}`}>
       {scene && (
         <div class="top-scene" style={{ height: `${fit.top + 4 + fit.pic + 8}px` }}>
-          <LivingView key={wide ? 'wide' : 'band'} scene={scene} fit={wide ? 'cover' : 'focus'} progress={st.solved.length / pz.words.length} onTouch={(id) => sfx.secret(id)} />
+          {/* (it is stitched in from its chart once the chapter card is closed: so the card does not hide it) */}
+          <LivingView key={`${wide ? 'wide' : 'band'}${showCard ? '-card' : ''}`} reveal={showCard ? 0 : 1.5} scene={scene} fit={wide ? 'cover' : 'focus'} progress={st.solved.length / pz.words.length} pulse={pulse} nap={nap} onTouch={(id) => (sfx.secret(id), onEvent?.({ type: 'secret' }))} />
+          {balloon > 0 && <Balloon key={balloon} island={island.id} onGone={() => setBalloon(0)} />}
         </div>
       )}
       <header class="bar">
@@ -410,10 +509,10 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
             <path d="M14 4l-7 7 7 7" />
           </svg>
         </button>
-        <button type="button" class="bar-title" onClick={() => setShowCard(true)} aria-label={`${island.name}, relire le début du chapitre`}>
+        <button type="button" class="bar-title" onClick={() => setShowCard(true)} title="Relire le début du chapitre">
           <h1>{island.name}</h1>
           <p>
-            <span class="bar-stars" aria-label={`${stars} étoiles sur 3`}>
+            <span class="bar-stars" role="img" aria-label={`${stars} étoiles sur 3`}>
               {[0, 1, 2].map((k) => (
                 <svg key={k === lostStar ? `lost${st.revealed.length}` : k} class={k === lostStar ? 'bar-star lost' : 'bar-star'} width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
                   <StitchG name={k < stars ? 'star' : 'starOff'} s={2} />
@@ -425,11 +524,17 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
             </span>
           </p>
         </button>
-        <button type="button" class="hint-btn" title={HINT[island.id].title} onClick={hint} disabled={done}>
+        <button
+          type="button"
+          class={`hint-btn rung-${rung}`}
+          title={rung === 0 ? 'Diddy souffle une autre définition (gratuit)' : rung === 1 ? 'Vérifier les lettres du mot (gratuit)' : HINT[island.id].title}
+          onClick={hint}
+          disabled={done}
+        >
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M8 1v4M8 11v4M1 8h4M11 8h4M3 3l2.2 2.2M10.8 10.8L13 13M13 3l-2.2 2.2M5.2 10.8L3 13" />
           </svg>
-          {HINT[island.id].label}
+          {rung === 0 ? 'Indice' : rung === 1 ? 'Vérifier' : HINT[island.id].label}
         </button>
       </header>
 
@@ -446,6 +551,11 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
             picture={!scene}
           />
         )}
+        {scene && fit.pic === 0 && !wide && !land && postcard > 0 && (
+          <div class="postcard" key={postcard} aria-hidden="true" onAnimationEnd={() => setPostcard(0)}>
+            <LivingView scene={scene} fit="focus" progress={st.solved.length / pz.words.length} cue="word" cueLength={3} interactive={false} />
+          </div>
+        )}
         {fit.pic > 0 &&
           (scene ? (
             <div class="band" style={{ height: `${fit.pic}px` }} />
@@ -455,42 +565,56 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
             </div>
           ))}
         <div
-          class="board"
+          key={`b${wobble}`}
+          class={wobble ? 'board wobble' : 'board'}
           role="grid"
           aria-label="Grille de mots croisés"
           style={{ '--cell': `${fit.cell}px`, gridTemplateColumns: `repeat(${pz.width}, var(--cell))`, gridAutoRows: 'var(--cell)' }}
         >
-          {burst && burstAt && <Confetti key={burst.n} x={burstAt.x} y={burstAt.y} />}
-          {pz.cells.map((cell, i) => {
-            if (!cell) return <div key={i} class="void" aria-hidden="true" />;
-            const cls = ['cell'];
-            if (solvedCells.has(i)) cls.push('solved');
-            if (activeCells.has(i)) cls.push('active');
-            if (i === st.cursor) cls.push('cursor');
-            if (poppedCells.has(i)) cls.push('pop');
-            if (wrongCells.has(i)) cls.push('wrong');
-            if (st.revealed.includes(i)) cls.push('revealed');
-            const wave = poppedCells.get(i);
-            return (
-              <button
-                key={i}
-                type="button"
-                role="gridcell"
-                class={cls.join(' ')}
-                style={wave !== undefined ? { '--k': wave } : undefined}
-                aria-label={`Case ${cell.row + 1}, ${cell.col + 1}${st.entries[i] ? `, ${st.entries[i]}` : ''}`}
-                onClick={() => act((s) => selectCell(pz, s, i))}
-              >
-                {cell.number && <span class="num">{cell.number}</span>}
-                <span key={stamp?.i === i ? stamp.n : 0} class={stamp?.i === i ? 'letter stamp' : 'letter'}>
-                  {st.entries[i]}
-                </span>
-              </button>
-            );
-          })}
+          {burst && burstAt && <Confetti key={burst.n} x={burstAt.x} y={burstAt.y} n={16 + Math.min(4, burst.combo - 1) * 8} />}
+          {/* one row of cells per line of the grid (the rows themselves take no room) */}
+          {Array.from({ length: pz.height }, (_, r) => (
+            <div key={`r${r}`} role="row" class="grid-row">
+              {pz.cells.slice(r * pz.width, (r + 1) * pz.width).map((cell, c) => {
+                const i = r * pz.width + c;
+                if (!cell) return <div key={i} class="void" aria-hidden="true" />;
+                const cls = ['cell'];
+                if (solvedCells.has(i)) cls.push('solved');
+                if (activeCells.has(i)) cls.push('active');
+                if (i === st.cursor) cls.push('cursor');
+                if (poppedCells.has(i)) cls.push('pop');
+                if (wrongCells.has(i)) cls.push('wrong');
+                if (st.revealed.includes(i)) cls.push('revealed');
+                if (i === gold) cls.push('gold');
+                if (st.entries[i] && st.entries[i] !== cell.solution && (gentle || frayed.includes(i))) cls.push('frayed');
+                const wave = poppedCells.get(i);
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    role="gridcell"
+                    data-i={i}
+                    class={cls.join(' ')}
+                    style={wave !== undefined ? { '--k': wave } : undefined}
+                    aria-label={`${cell.number ?? ''}${st.entries[i] ?? ''}${cell.number || st.entries[i] ? ', ' : ''}ligne ${cell.row + 1}, colonne ${cell.col + 1}${i === gold ? ', fil d’or' : ''}`}
+                    onClick={() => act((s) => selectCell(pz, s, i))}
+                  >
+                    {cell.number && <span class="num">{cell.number}</span>}
+                    <span key={stamp?.i === i ? stamp.n : 0} class={stamp?.i === i ? 'letter stamp' : 'letter'}>
+                      {st.entries[i]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
 
+      {/* the clue being played, read out by screen readers when it changes */}
+      <div class="sr-only" aria-live="polite">
+        {word.number} {word.dir === 'across' ? 'horizontal' : 'vertical'} : {word.clue} {word.enumeration}
+      </div>
       <div class="clue">
         {nudge && (
           <div class="nudge" key={nudge.n} role="status">
@@ -505,7 +629,6 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
         <button
           type="button"
           class="clue-text"
-          aria-label="Changer de sens"
           onPointerDown={(e) => (swipe.current = { x: e.clientX, y: e.clientY, done: false })}
           onPointerUp={(e) => {
             const s = swipe.current;
@@ -530,7 +653,9 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
             <span class="clue-body">
               {word.clue} <span class="enum">{word.enumeration}</span>
             </span>
+            {rung >= 1 && word.hint && !st.solved.includes(word.id) && <span class="clue-hint">Diddy : « {word.hint} »</span>}
           </span>
+          <span class="sr-only"> (touche pour changer de sens)</span>
         </button>
         <button type="button" class="icon-btn" aria-label="Définition suivante" onClick={() => go(1)}>
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
@@ -553,7 +678,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
               </Key>
             )}
             {[...row].map((k) => (
-              <Key key={k} onPress={() => type(k)}>
+              <Key key={k} k={k} onPress={() => type(k)}>
                 {k}
               </Key>
             ))}
@@ -569,6 +694,16 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       </div>
       )}
 
+      {finale && (
+        <IslandFinale
+          island={island}
+          total={pz.words.length}
+          onEnd={() => {
+            setFinale(false);
+            setShowDone(true);
+          }}
+        />
+      )}
       {showDone && <IslandOutro island={island} stars={stars} nextLabel={nextLabel} onNext={onNext} onReview={() => setShowDone(false)} code={code} />}
       {showCard && (
         <ChapterCard

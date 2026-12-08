@@ -25,6 +25,8 @@ export interface SceneState {
   taps: Tap[];
   /** how far the island has come, from 0 to 1: each scene shows it its own way */
   progress: number;
+  /** nobody has touched anything for a while: Diddy dozes off */
+  nap?: boolean;
 }
 
 export interface LivingScene {
@@ -55,6 +57,19 @@ export function brushes(ctx: CanvasRenderingContext2D, s: number, t: number, tap
     for (const [x, y] of pts) ctx.drawImage(img, Math.round(x) * s, Math.round(y) * s, s, s);
     ctx.globalAlpha = 1;
   };
+  /** a soft light, added on top: warm lamps against the cool night */
+  const glow = (x: number, y: number, rad: number, colour: string, alpha: number) => {
+    if (alpha <= 0) return;
+    const gr = ctx.createRadialGradient(x * s, y * s, 0, x * s, y * s, rad * s);
+    gr.addColorStop(0, colour);
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = Math.min(1, alpha);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = gr;
+    ctx.fillRect((x - rad) * s, (y - rad) * s, rad * 2 * s, rad * 2 * s);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  };
   return {
     /** the static chart */
     chart(rows: Rows, key: string) {
@@ -73,19 +88,7 @@ export function brushes(ctx: CanvasRenderingContext2D, s: number, t: number, tap
       for (let i = taps.length - 1; i >= 0; i--) if (taps[i]!.id === id) return t - taps[i]!.at;
       return Infinity;
     },
-    /** a soft light, added on top: warm lamps against the cool night */
-    glow(x: number, y: number, rad: number, colour: string, alpha: number) {
-      if (alpha <= 0) return;
-      const gr = ctx.createRadialGradient(x * s, y * s, 0, x * s, y * s, rad * s);
-      gr.addColorStop(0, colour);
-      gr.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalAlpha = Math.min(1, alpha);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.fillStyle = gr;
-      ctx.fillRect((x - rad) * s, (y - rad) * s, rad * 2 * s, rad * 2 * s);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
-    },
+    glow,
     /**
      * Depth: the air between us and the far things. A veil of the scene's ambient colour over a region,
      * strongest at its top (the far distance) and gone at its bottom (where the heroes stand).
@@ -120,6 +123,51 @@ export function brushes(ctx: CanvasRenderingContext2D, s: number, t: number, tap
       for (let i = -half; i <= half; i++) pts.push([x + i, floor]);
       for (let i = -half + 3; i <= half - 3; i++) pts.push([x + i, floor + 1]);
       dots(pts, '0', alpha);
+    },
+    /**
+     * Fireworks of stitches for a finale: bursts of crosses in the island's threads, popping one after another
+     * from `from` seconds on, over the box (x, y, w, h). f is the seconds since the finale began.
+     */
+    fireworks(f: number, from: number, x: number, y: number, w: number, h: number, threads: string, n = 9) {
+      for (let k = 0; k < n; k++) {
+        const u = (f - from - k * 0.38) / 1.6;
+        if (u < 0 || u > 1) continue;
+        // where it bursts: scattered, but the same every time
+        const cx = x + ((k * 47 + 13) % w);
+        const cy = y + ((k * 29 + 7) % h);
+        const c = threads[k % threads.length]!;
+        const c2 = threads[(k + 2) % threads.length]!;
+        const r = 2 + Math.sqrt(u) * 13;
+        const outer: Pt[] = [];
+        const inner: Pt[] = [];
+        for (let a = 0; a < 14; a++) {
+          const th = (a / 14) * Math.PI * 2 + k;
+          const fall = u * u * 5;
+          outer.push([cx + Math.cos(th) * r, cy + Math.sin(th) * r * 0.85 + fall]);
+          outer.push([cx + Math.cos(th) * (r - 1.2), cy + Math.sin(th) * (r - 1.2) * 0.85 + fall]);
+          if (u > 0.2) inner.push([cx + Math.cos(th + 0.2) * r * 0.55, cy + Math.sin(th + 0.2) * r * 0.5 + fall]);
+        }
+        const fade = u < 0.55 ? 1 : 1 - (u - 0.55) / 0.45;
+        dots(outer, c, fade);
+        dots(inner, c2, fade * 0.9);
+        if (u < 0.3) dots([[cx, cy], [cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]], 'w', 1 - u / 0.3);
+        if (u < 0.5) glow(cx, cy, 14, '#fff3c8', 0.45 * (1 - u / 0.5));
+      }
+    },
+    /** Zzz, rising from a sleeper's head at (x, y): three z's, each on its own clock, fading as they climb. */
+    zzz(x: number, y: number) {
+      const BIG: Pt[] = [[0, 0], [1, 0], [2, 0], [3, 0], [2, 1], [1, 2], [0, 3], [1, 3], [2, 3], [3, 3]];
+      const SMALL: Pt[] = [[0, 0], [1, 0], [2, 0], [1, 1], [0, 2], [1, 2], [2, 2]];
+      for (let k = 0; k < 3; k++) {
+        const u = phase(t, 3, k);
+        const ox = x + Math.round(u * 6 + Math.sin(u * 5 + k) * 1.5);
+        const oy = y - Math.round(u * 12);
+        const pts = (k === 1 ? BIG : SMALL).map(([a, b]): Pt => [ox + a, oy + b]);
+        const a = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85;
+        // a dark stitch under each, so they read on a bright sky as on the night
+        dots(pts.map(([px, py]): Pt => [px + 1, py + 1]), 'K', a * 0.6);
+        dots(pts, 'w', a);
+      }
     },
     /** a veil of colour over a band of the scene (mist, dusk), as a plain fill */
     veil(x: number, y: number, w: number, h: number, colour: string, alpha: number) {

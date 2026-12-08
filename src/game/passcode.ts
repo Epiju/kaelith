@@ -8,7 +8,7 @@
 import type { Island } from '../data.ts';
 import type { Save } from '../engine/progress.ts';
 import { initialState, type Puzzle } from '../engine/puzzle.ts';
-import { islandStars } from './badges.ts';
+import { islandStars, starsFor } from './badges.ts';
 
 export const CODE_WORDS = [
   'MIEL', 'NEIGE', 'SAPIN', 'NUAGE', 'FLAMME', 'HIBOU', 'RENARD', 'BISCUIT', 'BOUGIE', 'CANNELLE', 'CERISE', 'CITRON',
@@ -63,21 +63,25 @@ export function readCode(text: string, islandCount: number): number[] | null {
 
 /**
  * The voyage brought back by a code: the islands it covers are finished (their grids filled in), with as many hints
- * taken as their stars say. Islands beyond are left as they were; badges and souvenirs are kept.
+ * taken as their stars say. It only ever adds: an island this device already finished with more stars stays as it
+ * is, islands beyond the code are left as they were, badges and souvenirs are kept.
  */
 export function applyCode(save: Save, islands: { id: string; puzzle: Puzzle }[], stars: number[]): Save {
   const next: Save = { ...save, islands: { ...save.islands }, seen: [...new Set([...(save.seen ?? []), 'prologue', 'howto'])] };
   const when = new Date().toString();
   stars.forEach((st, i) => {
     const isl = islands[i]!;
+    if (!next.seen!.includes(isl.id)) next.seen!.push(isl.id);
     const pz = isl.puzzle;
     const entries = pz.cells.map((c) => c?.solution ?? '');
     const lettered = pz.cells.flatMap((c, k) => (c ? [k] : []));
     // stars from hints: three for none, two for one, one for three
     const revealed = lettered.slice(0, st === 3 ? 0 : st === 2 ? 1 : 3);
+    // already finished here with as many stars or more: keep this device's own (the code only ever adds)
+    const mine = save.islands[isl.id];
+    if (mine?.doneAt && starsFor(mine.revealed.length) >= st) return;
     const state = initialState(pz, { entries, revealed });
-    next.islands[isl.id] = { entries: state.entries, revealed, doneAt: save.islands[isl.id]?.doneAt ?? when };
-    if (!next.seen!.includes(isl.id)) next.seen!.push(isl.id);
+    next.islands[isl.id] = { entries: state.entries, revealed, doneAt: mine?.doneAt ?? when };
   });
   return next;
 }

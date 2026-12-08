@@ -36,6 +36,9 @@ export const CHRISTMAS: Letter = {
   signature: 'Julien',
 };
 
+/** The gold thread's word, at the foot of the last letter: before it, and after it. */
+export const GOLD_PS = ['P.-S. Le fil d’or de tes six îles disait ', '. Je crois qu’il parlait de toi.'] as const;
+
 export interface StoryCard {
   scene: SceneId;
   kicker: string;
@@ -187,4 +190,30 @@ export const FINALE: FinaleScene[] = [
   { scene: 'chardons', progress: 1, text: 'Un été, au Royaume des Chardons, des bardes lancèrent un dé au pied d’une citadelle. Vingt. Ils crièrent avec des milliers d’autres.' },
   { scene: 'enfers', progress: 0.5, text: 'Puis la cité aux mille vapeurs, ses sept enfers, et un bain de pierre sous la lune, pour recharger les cristaux.' },
   { scene: 'enfers', progress: 1, text: 'Le vingt-cinquième jour des douze lunes, pour la première fois, ce fut Jorren qui prit la plume.', hold: 8 },
+  { scene: 'taverne', progress: 1, text: 'Et pour la première fois, son sort de fête a marché : un bouquet, couleur safran. Diddy a éternué dedans.', hold: 8 },
 ];
+
+/**
+ * Jorren's party spell, at the end of each island: it never conjures what he meant. Until chapter 11.
+ * (One running gag; the other is Diddy's sock, in his letters.)
+ */
+export const SPELLS: Record<ThemeId, { sprite: 'turnip' | 'umbrella' | 'teapot' | 'duck' | 'haggis' | 'flipflop'; text: string }> = {
+  brume: { sprite: 'turnip', text: 'Jorren lance un sort de fête… et fait apparaître un navet.' },
+  tapis: { sprite: 'umbrella', text: 'Nouveau sort de fête. Un parapluie. Il ne pleut même pas.' },
+  perles: { sprite: 'teapot', text: 'Jorren se concentre très fort. Une théière. « Presque », dit-il.' },
+  grimoire: { sprite: 'duck', text: 'Cette fois, c’est un canard en plastique. Diddy l’adopte aussitôt.' },
+  chardons: { sprite: 'haggis', text: 'Le sort produit un haggis. Les bardes applaudissent quand même.' },
+  enfers: { sprite: 'flipflop', text: 'Une tong. Une seule. Jorren soupire dans son bain.' },
+};
+/** ...and at the very end, the spell finally works. */
+export const LAST_SPELL = 'Et pour la première fois, le sort de fête de Jorren a marché : un bouquet, couleur safran.';
+
+/** Diddy writes after each island. He has lost his striped sock. */
+export const DIDDY_LETTERS: Record<ThemeId, string[]> = {
+  brume: ['Wouf.', 'J’ai perdu ma chaussette préférée, celle à rayures rouges. Si tu la vois, aboie.', 'Bisous, Diddy'],
+  tapis: ['Wouf !', 'Elle n’est pas sous le tapis. J’ai vérifié. Plusieurs fois. Il est un peu bosselé maintenant, pardon.', 'Diddy'],
+  perles: ['Toujours pas de chaussette.', 'Par contre, j’ai trouvé une perle de thé sous mon coussin. Je la garde. C’est la mienne.', 'Diddy (enrhumé)'],
+  grimoire: ['J’ai cherché dans le grimoire.', 'Il n’y a que des mots. Pas une seule chaussette. Quel livre bizarre.', 'Diddy'],
+  chardons: ['Là-bas, les gens portent des jupes et pas de chaussettes ! Mystère total.', 'J’ai fait un vingt naturel en éternuant. Personne n’a vu.', 'Diddy'],
+  enfers: ['JE L’AI RETROUVÉE !!!', 'Elle était dans la serviette du bain. Elle sent un peu le soufre. Je l’adore.', 'Joyeux Noël. Wouf. Diddy'],
+};
