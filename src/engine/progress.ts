@@ -7,6 +7,8 @@ export interface IslandSave {
   entries: string[];
   revealed: number[];
   doneAt?: string;
+  /** the fingerprint of the grid this was played on (see regrid.ts): a changed grid does not inherit old letters */
+  grid?: string;
 }
 
 export interface Save {
@@ -107,7 +109,7 @@ export async function restoreSave(): Promise<void> {
   }
 }
 
-export function withIsland(save: Save, id: string, st: PlayState, done: boolean): Save {
+export function withIsland(save: Save, id: string, st: PlayState, done: boolean, grid?: string): Save {
   const prev = save.islands[id];
   return {
     ...save,
@@ -117,6 +119,7 @@ export function withIsland(save: Save, id: string, st: PlayState, done: boolean)
         entries: st.entries,
         revealed: st.revealed,
         doneAt: done ? (prev?.doneAt ?? new Date().toString()) : undefined,
+        ...(grid ? { grid } : {}),
       },
     },
   };

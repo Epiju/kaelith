@@ -130,3 +130,38 @@ describe('the gold thread', () => {
     expect(goldLetters([true, false, true, false, false, false])).toEqual(['É', null, 'O', null, null, null]);
   });
 });
+
+describe('saves made on an older version of a grid', () => {
+  it('keep a finished island finished, with its stars, and restart an unfinished one', async () => {
+    const { ISLANDS } = await import('../src/data.ts');
+    const { fitSaves, fitsGrid, gridSig } = await import('../src/engine/regrid.ts');
+    const { initialState, isComplete } = await import('../src/engine/puzzle.ts');
+    const { islandStars } = await import('../src/game/badges.ts');
+    const [a, b] = ISLANDS;
+    // letters of another grid's size: they do not belong here
+    const old = Array.from({ length: a!.puzzle.cells.length + 9 }, () => 'Z');
+    const save = {
+      islands: {
+        [a!.id]: { entries: old, revealed: [0, 1], doneAt: 'hier' },
+        [b!.id]: { entries: old, revealed: [] },
+      },
+    };
+    const fitted = fitSaves(save, ISLANDS);
+    const done = fitted.islands[a!.id]!;
+    expect(done.doneAt).toBe('hier');
+    expect(isComplete(a!.puzzle, initialState(a!.puzzle, done))).toBe(true);
+    expect(islandStars(fitted, a!.id)).toBe(islandStars(save, a!.id));
+    expect(fitted.islands[b!.id]!.entries).toEqual([]);
+    expect(fitted.islands[b!.id]!.grid).toBe(gridSig(b!.puzzle));
+    // a save that belongs to its grid is left alone
+    expect(fitsGrid(a!.puzzle, done)).toBe(true);
+    expect(fitSaves(fitted, ISLANDS)).toBe(fitted);
+  });
+  it('the fingerprint changes with the grid and does not spell the answers', async () => {
+    const { ISLANDS } = await import('../src/data.ts');
+    const { gridSig } = await import('../src/engine/regrid.ts');
+    const sigs = ISLANDS.map((i) => gridSig(i.puzzle));
+    expect(new Set(sigs).size).toBe(ISLANDS.length);
+    for (const s of sigs) expect(s.length).toBeLessThan(10);
+  });
+});

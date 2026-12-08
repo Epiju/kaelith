@@ -11,129 +11,189 @@
    "puzzle": {
     "id": "brume",
     "width": 9,
-    "height": 10,
+    "height": 11,
     "placements": [
      {
-      "id": "brume-3",
-      "answer": "NC4nOS1oITwg",
-      "row": 1,
-      "col": 5,
-      "dir": "down"
-     },
-     {
       "id": "brume-1",
-      "answer": "IiYmKTB/KQ==",
-      "row": 3,
+      "answer": "NC4nOS1oITwg",
+      "row": 4,
       "col": 0,
       "dir": "across"
      },
      {
-      "id": "brume-2",
-      "answer": "Ny4zKCRj",
-      "row": 3,
-      "col": 2,
+      "id": "brume-8",
+      "answer": "Jz08KTFsIA==",
+      "row": 4,
+      "col": 3,
       "dir": "down"
      },
      {
-      "id": "brume-6",
-      "answer": "Jj0gNyA=",
-      "row": 6,
+      "id": "brume-12",
+      "answer": "NioyOzdp",
+      "row": 1,
       "col": 1,
-      "dir": "across"
+      "dir": "down"
      },
      {
       "id": "brume-7",
-      "answer": "Kz80NiA=",
-      "row": 1,
-      "col": 4,
-      "dir": "across"
-     },
-     {
-      "id": "brume-4",
-      "answer": "Mio7Lg==",
-      "row": 9,
+      "answer": "Ny4zKCRj",
+      "row": 7,
       "col": 3,
       "dir": "across"
      },
      {
-      "id": "brume-8",
-      "answer": "Kzo8",
-      "row": 1,
-      "col": 1,
+      "id": "brume-4",
+      "answer": "KCojOyxj",
+      "row": 2,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "brume-11",
+      "answer": "NCMgNyA=",
+      "row": 10,
+      "col": 2,
+      "dir": "across"
+     },
+     {
+      "id": "brume-2",
+      "answer": "Jj0gNyA=",
+      "row": 6,
+      "col": 6,
       "dir": "down"
      },
      {
       "id": "brume-5",
-      "answer": "KCojOyxj",
-      "row": 0,
-      "col": 8,
+      "answer": "Mio7Lg==",
+      "row": 8,
+      "col": 0,
+      "dir": "across"
+     },
+     {
+      "id": "brume-9",
+      "answer": "NC48NA==",
+      "row": 2,
+      "col": 7,
       "dir": "down"
+     },
+     {
+      "id": "brume-6",
+      "answer": "Kzo8",
+      "row": 0,
+      "col": 4,
+      "dir": "down"
+     },
+     {
+      "id": "brume-10",
+      "answer": "KSon",
+      "row": 9,
+      "col": 6,
+      "dir": "across"
+     },
+     {
+      "id": "brume-3",
+      "answer": "Kz80NiA=",
+      "row": 0,
+      "col": 4,
+      "dir": "across"
      }
     ],
     "words": [
      {
       "id": "brume-1",
-      "display": "IgYGCRBfCQ==",
-      "clue": "Elle s’allonge quand on soigne tout le monde, sauf soi",
-      "fragment": "IAoAAkVeAwcNDBYWHFULEERMBgEMFAoOHB8LWUwBARAHRAMQWghCAhELh/PCTwYbEEtMEBsdXgms3xcAXkJVKxFTCAoACBYNDwcHFgcFGg1aFkhMFgEQBRYOHB8LWUwRC0UVDQEQCUVBBRIAAABK",
-      "hint": "MQEQWhVIGBwaAFMIBhIUAA0fABxFBgpPFggMXhgUAkUVBRscHRDuxVtOKgZEHAAIRUADG04KAESs1VoI7s4WBgABSg==",
-      "enumeration": "(7)"
+      "display": "NA4HGQ1IARwA",
+      "clue": "Vieux papier roulé, pour écrire un message",
+      "fragment": "LgAHCABDTLbHBgENGRwORVwZEAIUBgEcVRYMSgIQHUlTBh220hNIH1lOFQEBHAQPAA0YHAMMFwEcWVoAWUwZCxZTBQwWCApOBBROBAZEAgAIRUkJBk41EhYMHR8IRAIGTjYSChxVPgBeGBwABAcFBgcfSw==",
+      "hint": "JwoZDwwNCBBOLxwWHRAURV6O9fcAABBPEBQTQgC2x0UXEU8YDxcNCBBOCZHk9hQPB0geEgtFAwsaB1oEWRgQHBcaFk8GDxcNGRsLRRkLGhBURWcJVQIAUxYOBQoKXxgQThEcEQUaDxdeQFUDptkJClULEEwCEU4KHUQBEFoJSEwZDwsQAU8FGxYD",
+      "enumeration": "(9)"
      },
      {
       "id": "brume-2",
+      "display": "Jh0AFwA=",
+      "clue": "Fine vapeur qui voile le paysage au petit matin",
+      "fragment": "JwoBDgANDRsAptoBQhm5xQFMGQ9FERYaGB9FTBoUAgQaEE8ZHxYNARAdFhIDCgZapo1MBQsMHQFPBhkAQQC2xxZd",
+      "hint": "NAobHgRDGFUaCgYQClUPC0hMFAALsM0KWVoAQQAQTgRTBRkUFqaETBkLFlMJCgYJBEoJBkBFOQFPGJjltBVVHgABABxZWhVYBQZODxZEHRAOF0IZAwtFHwFPFhIAQAUbTqbTRAOX+vxCCBAbF10=",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "brume-3",
+      "display": "Kx8UFgA=",
+      "clue": "Pierre laiteuse qui a donné son nom à une côte de la Manche",
+      "fragment": "KAoGWghMCxAdRRIUHxAWBEQJGxpFsMMOVQ8LSEwUAAuwzQpVHoet9RoeBB8BT09aCUhMFxwKBg0DGRsXSUwYDxcaCk8GmOW0DQEaBAEADhwORV0AAB1FAhEKVR4ADR4UBxYcCkE=",
+      "hint": "KAoGWghMCxAdRRwKG1UeCkMCtsdFAAsBVRQKQEy2zkUfhu/sGwtDr9wLRRyn1lUIDEgCVQCH8/0OBwgMWw1bTiAfCApVGBdEABkLSVMJDhwJRUgAGQtFHQFPBh9FQA0bCQBTFA4GWl8NBpfu/BINTwO5zF8FEwem2ko=",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "brume-4",
+      "display": "KAoDGwxD",
+      "clue": "Pâte fermentée qui fait lever la miche, à l’ancienne",
+      "fragment": "KA5VGApYABQAAhYWBhBaB0wFEgAEGhBPERsLXkwAAABTCwsQDxcNCBBOFbDGGxBaCUgatscAUwEbVR4ADQEcCwlTBwcUDwED",
+      "hint": "JRpVJTpyTAQbDFMnBxQUEUhAVa3CEkQcEBQRDQAUTgcBDQAWEgANCQFOCRZEAhwfCQ0PHQ8QF0pPP5jltA0cTgmwzQwducwNABROExoQHRwUAAM=",
+      "enumeration": "(6)"
+     },
+     {
+      "id": "brume-5",
+      "display": "MgobDg==",
+      "clue": "Il souffle et fait s’envoler les chapeaux",
+      "fragment": "MQFVCQpYChMCAFMACgYZAEMIHBpFFwEcVRIEWBgQGxcASE8UCBdMDx0PRR8BTxMfEEQAGQsRUwAaVRcQX0wQGkUfAU8FFRZMTAYbF1MIDlUQClgJVQqH8/0uBhIE7scZQkUQCwIYH0VYAlUeBAMNAxkVCw2v3B4QGhes3FQ=",
+      "hint": "JwoZDwwNCJfu/DwWBhQUAV8JVQ9FGQsattNFQQkGTgMSBxsQDxdeTE9ODB9EDlUepoQcGh2m2kQaG1oISB8GDwIWRBwACEVYAhBODxwRCltaKEIFWU4MH0QCEFoXSBgaGxcdAU8ZHxYNAwcLDB8ICgZU",
+      "enumeration": "(4)"
+     },
+     {
+      "id": "brume-6",
+      "display": "Kxoc",
+      "clue": "Le contraire de non",
+      "fragment": "LQNVFAANHhAdERING1ULEM/s7BsLFkQfGhMCQ6/cC0UXAU8YFRFeQlU7C1MLGhxaDe7FBgcREgobW1owQ0waGwxTEAAADkVJCVUDptkJCls=",
+      "hint": "LKzcCQxZDRsaSVMJDhwJRVgCVTE6LEQbGg8RDQgQTgiwzgIQVEVgAxtOCBwQTwUIpoQKtscXsM1PFAoX7sQGTqfYRA0UFgRJCVWs3l0=",
+      "enumeration": "(3)"
+     },
+     {
+      "id": "brume-7",
       "display": "Nw4TCARD",
-      "clue": "La couleur de son souffle, et de son promontoire",
+      "clue": "Épice orangée qui colore la paella",
       "fragment": "JRwdG6aGAFUYDAUFBgFaFlgeVRsLUxQdGhcKQxgaBxcWRBwUHBdMAllOCrDdTxkfFg0BFAcWHAocVQ4MSAIbCwsHRAobWqaEHQAHCRoGHRBaBFhMFwEXF0QLEAlFSw0ZDwwAARxb",
       "hint": "KA5VGQpYABAbF1MAGlUZDUwcEA8QUwCN9eMkXgQUrc4fSk8/GxBDCVgBFxIKCBBWRU4DGAMAUwkKBloGXwMEGwAHEAoGWhVfr9wIptoWrNwfFgM=",
       "enumeration": "(6)"
      },
      {
-      "id": "brume-3",
-      "display": "NA4HGQ1IARwA",
-      "clue": "Sans destinataire, il a fini sur une joue",
-      "fragment": "LgAHCABDTLbHBgENGRwORVwZEAIUBgEcVRYMSgIQHUlTBh220hNIH1lOFQEBHAQPAA0YHAMMFwEcWVoAWUwZCxZTBQwWCApOBBROBAZEAgAIRUkJBk41EhYMHR8IRAIGTjYSChxVPgBeGBwABAcFBgcfSw==",
-      "hint": "MQFVDAxIGQ1OFRIUBhAIRUgCBwEQH6fGW1ovSEwZC0UBBR8FFRdZCVUaCgYOAAAIFgFMGK3PHgFPBA8EQwhVAQtTCgpVFgANABQABhZEHxQJSw==",
-      "enumeration": "(9)"
+      "id": "brume-8",
+      "display": "Jx0cCRFMAA==",
+      "clue": "Pierre transparente qui brille comme du verre",
+      "fragment": "IAoAAkVeAwcNDBYWHFULEERMBgEMFAoOHB8LWUwBARAHRAMQWghCAhELh/PCTwYbEEtMEBsdXgms3xcAXkJVKxFTCAoACBYNDwcHFgcFGg1aFkhMFgEQBRYOHB8LWUwRC0UVDQEQCUVBBRIAAABK",
+      "hint": "JwcUCxBITAYBFxANCgdaAUhMPg8AHw0bHVoAQ0wFARcHAU8AFEkNHBkLDB1ECxBaCEwLHAtLUzUaFBQBDQMbThYWRAkUDgxKGRBOEQELH1laDEFMBgtFFQ0cBg8XSEI=",
+      "enumeration": "(7)"
      },
      {
-      "id": "brume-4",
-      "display": "MgobDg==",
-      "clue": "Celui d’Oriandre a joué les facteurs",
-      "fragment": "MQFVCQpYChMCAFMACgYZAEMIHBpFFwEcVRIEWBgQGxcASE8UCBdMDx0PRR8BTwUbF04EEAMMHUQLAFoIWB5VCxFTCApVCgpeDVUdEAFEAxRaD0IZEE4BkeT2NAkNTK/eAklTBwAYFwANGRtOFRIUBhkWCkNMtscVBg0cttNL",
-      "hint": "p+gUWhZCGRMICRZIT7bdBA0ItscGHA0JEx9JDa/SD0UVBQYBWhNCABAcRR8BHFUZDUwcEA8QC0pPMA5FQAkGTgoBAQYZFgBeQg==",
+      "id": "brume-9",
+      "display": "NA4cFA==",
+      "clue": "En baguette ou en miche, chez le boulanger",
+      "fragment": "JwpVCQpEHlgCptNITxmY5bQNAAwAAQMKVbnMWQ0cGkUDCAocFAANVlUCAABEHxkbEV5MFgcXEBEDFBMAQxhZTgkWF08FGwxDH1UNFxIVGhQTAEMYVR0KBhdPGR8WDQgaBwIHF0E=",
+      "hint": "Jx0aud5ZCVUfEBpEDAcbFFgJWU4IGgFPARUQWQlVCgoGBwpbWixBH1ULC1MLAQFaFUweAQ8CsM1PABRFXg0bHUUAAU8HHwJMHhELF11EIhoTSQ0GEE4JkeT2FA8XTAUGTggSCgi200s=",
       "enumeration": "(4)"
      },
      {
-      "id": "brume-5",
-      "display": "KAoDGwxD",
-      "clue": "Il chantait, dans l’auberge du premier soir",
-      "fragment": "JRpVNgBbDRwARQIRBlU5DUwCAQtJUw0DBloVTB4BDwKwzB0QFBENGRtOFRINAVUJBEMfVR4EARAOEh8XDRkbThcWAw4HHks=",
-      "hint": "JwpVCxBETBMPDAdEAxAMAF9MGQtFAwUGG1RFZ4719wAdRA4cWghMAhKtzFMRAVUYClgYW04mGxEbWw==",
-      "enumeration": "(6)"
-     },
-     {
-      "id": "brume-6",
-      "display": "Jh0AFwA=",
-      "clue": "Une année entière, elle a mangé les messages",
-      "fragment": "JwoBDgANDRsAptoBQhm5xQFMGQ9FERYaGB9FTBoUAgQaEE8ZHxYNHBQcBhsBAhwUFg2v1U4VFg0BEFoWTgkZAqbaF0E=",
-      "hint": "MQFVGBdCGRwCCRIWC1UOClgYVQoKBhxBVTAADQGX7vwKRB8QCAFeQFUeEBoXTx8fRV8JARwKBhIKVRYADQ8dCwgaCk+22kVBjvX3ChcBGgdU",
-      "enumeration": "(5)"
-     },
-     {
-      "id": "brume-7",
-      "display": "Kx8UFgA=",
-      "clue": "Pierre laiteuse qui a donné son nom à l’année où rien n’arriva",
-      "fragment": "KAoGWghMCxAdRRIUHxAWBEQJGxpFsMMOVQ8LSEwUAAuwzQpVHoet9RoeBB8BT09aCUgfVQwXBgkKBloITB4cAAAARByX+vxMGAEPFxcFBhAUEQ0cGRsWUxUaEFoBSEwHDwwACwFb",
-      "hint": "MQEQWhVECQccAFMGAxQUBkUJVQsRUwgOHA4AWB8QThQGDU8XCAxBABBOEB1EHxAPSw08FB1FEAsCEAkRRA4ZC0lTDo314wRETAOtzAENCRy5zAM=",
-      "enumeration": "(5)"
-     },
-     {
-      "id": "brume-8",
-      "display": "Kxoc",
-      "clue": "Hésitant, mais tout de même",
-      "fragment": "LQNVFAANHhAdERING1ULEM/s7BsLFkQfGhMCQ6/cC0UXAU8YFRFeQlU7C1MLGhxaDe7FBgcREgobW1owQ0waGwxTEAAADkVJCVUDptkJCls=",
-      "hint": "KApVGQpDGAcPDAEBTxEfRUMDG0BFPgsBVRcKWUwFHKbaAqzcCKaETBQeF7DMHFW4zg0OFAIEFwFPt8FL",
+      "id": "brume-10",
+      "display": "KQoH",
+      "clue": "Grande étendue d’eau salée",
+      "fragment": "NRoQFhRYCQZOCBYXHBQdAF5MExsXFgobVbnMTh4cGhZfRBscFwxJCRgLCwdITxYVCEAJVQELUw4KAQ4ADRkbC0URCxoBHwxBABBOptNEAxRaCEgeWw==",
+      "hint": "MAAADkVIAlUMBABECxAJRUsNGQ8MAAEcW1oqQ0wMTg8WEBsQWgFIH1UMCgYQChwWCUgfVQ8TFgdPER8WDQEQHRYSAwoGWgFICBQAFl1EKhkWAA0JBhpFAAUDttMADVZVBIfz/Q4cWgJCr84aptpK",
       "enumeration": "(3)"
+     },
+     {
+      "id": "brume-11",
+      "display": "NAMAFwA=",
+      "clue": "Elle couvre l’oiseau, et servait à écrire",
+      "fragment": "JwpVFAANCgAaRQIRClUWAA0fGgcXUxIKGw9FXBmX7vwWCAMQWhVfBQFOCRJEHxkPCEhMBQEQAUQdttMVQgIRHABd",
+      "hint": "Lo314wBDTBQHRQMIChwURUEJVQoKAEhPER8WDQgaHKbaARxVHxENCBAdRREICgAfFgNMNB0NEqfEGVoAQ0wFHAAdAE8AFAANHBobF1MWrNwKCkMIBwtJUwgKVQkKRB5b",
+      "enumeration": "(5)"
+     },
+     {
+      "id": "brume-12",
+      "display": "NgoSGxdJ",
+      "clue": "On l’échange les yeux dans les yeux",
+      "fragment": "LQMGWhVMHgEPArDMHRAUEQ0AEB1FHqfFGB8WDRwZDxEASE8HExdIAgFOBAYcTxi5z0AJBk4NGhcbGhMXSB9ZTggSDRxVFgBYHgZOFxYDDgceFg0fEE4IEgoeALnNXwkbGks=",
+      "hint": "JRpVChdIARwLF1MArNsUAF9AVQ8WAA0cVRwETglVrcVTAg4WH0kNBRkdRR2G7+wfCw0DGxpFAwUcVbnMTgQUAAKwzU8AFEVeCQACS1MpABxWRUcJVQgMCwFPARUQWUwZC0UeCwERH0s=",
+      "enumeration": "(6)"
      }
     ]
    }

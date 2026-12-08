@@ -42,7 +42,9 @@ The words and clues all live in `content/islands.json`:
 - `hint` is Diddy's second clue, easier and sillier: the first, free rung of the hint button (see below). It is also shown in the Carnet once the word is found.
 - `answer` is written naturally. Accents are ignored in the grid, `Œ` becomes `OE`, and spaces and hyphens are dropped.
   The clue shows the length, such as `(5)` or `(5, 4)` for two words.
-- Aim for 8 words per island, of at most 9 letters. Grids are at most 9 columns wide so they fit a phone.
+- Aim for 12 words per island, of at most 9 letters: about 8 words of the story and 4 everyday words from the chapter's world. Grids are at most 9 columns by 11 rows so they fit a phone, and today's generator places about 12 words in that space (some lists of 12 fail: shorter words help, and `npm run layout` says so).
+- **Clues** (from the research on French crosswords): the main clue is a plain, everyday definition with the grammar of the answer (a masculine answer gets a masculine clue, a plural one a plural clue), with no trivia, abbreviations or hidden puns. The story references and the jokes go in Diddy's `hint`, which should come at the word from another angle, not reword the clue. No clue or hint should contain another answer of the same grid.
+- **Changing a grid that has been played.** Each saved island remembers a fingerprint of its grid (`src/engine/regrid.ts`). After a change, a finished island stays finished (shown complete, with its stars), and an unfinished one starts that grid over.
 - **The gold thread.** Each grid has one cell stitched in gold, and the six gold letters, in the islands' order, spell a secret word (`GOLD_WORD` in `src/game/gold.ts`, now `ETOILE`). The i-th letter must appear somewhere in the i-th island's grid; `npm test` checks it. The word signs the P.S. of the Christmas letter (`GOLD_PS` in `src/story/text.ts`).
 
 After any change, run:

@@ -4,6 +4,7 @@ import { loadSave, markSeen, resetSave, withIsland, withStats, writeSave, type S
 import { BADGES, freshBadges, MAX_STARS, totalStars } from './game/badges.ts';
 import { shareText } from './game/share.ts';
 import { applyCode, readCode, travelCode } from './game/passcode.ts';
+import { fitSaves, gridSig } from './engine/regrid.ts';
 import { applyWaitingUpdate } from './offline.ts';
 import { HowTo } from './ui/HowTo.tsx';
 import { MapScreen } from './ui/MapScreen.tsx';
@@ -28,7 +29,8 @@ function readView(): View {
 }
 
 export function App() {
-  const [save, setSave] = useState<Save>(() => loadSave());
+  // (a save made on an older version of a grid is fitted to the grid of today: see engine/regrid.ts)
+  const [save, setSave] = useState<Save>(() => fitSaves(loadSave(), ISLANDS));
   const [view, setView] = useState<View>(readView);
   // #atelier opens every island (for testing); it lasts until the tab is closed
   const [atelier, setAtelier] = useState(() => location.hash === `#${ATELIER}` || sessionStorageGet('atelier'));
@@ -180,7 +182,7 @@ export function App() {
               wasDone.current[idx] = true;
               setVoyage(idx);
             }
-            update((s) => withIsland(s, island.id, st, d));
+            update((s) => withIsland(s, island.id, st, d, gridSig(island.puzzle)));
           }}
           onEvent={onEvent}
           goldSeen={seen('gold')}
