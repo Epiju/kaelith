@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeAnswer, normalizeKey, enumeration } from '../src/engine/normalize.ts';
+import { normalizeAnswer, normalizeKey, enumeration, wordBreaks } from '../src/engine/normalize.ts';
 import { generateLayout, type Layout } from '../src/engine/layout.ts';
 import {
   buildPuzzle,
@@ -295,5 +295,18 @@ describe('play', () => {
     const again = initialState(pz, { entries: st.entries, revealed: [] });
     expect(again.solved).toEqual(['cristal']);
     expect(currentWord(pz, again).id).toBe('cafe');
+  });
+});
+
+describe('word breaks in the grid', () => {
+  it('finds where an answer of several words breaks, counted in grid letters', () => {
+    expect(wordBreaks('Moi aussi')).toEqual([{ at: 2, kind: 'space' }]);
+    expect(wordBreaks('Arc-en-ciel')).toEqual([
+      { at: 2, kind: 'hyphen' },
+      { at: 4, kind: 'hyphen' },
+    ]);
+    expect(wordBreaks('Latté doré')).toEqual([{ at: 4, kind: 'space' }]);
+    expect(wordBreaks('Aujourd’hui')).toEqual([]);
+    expect(wordBreaks('Parchemin')).toEqual([]);
   });
 });

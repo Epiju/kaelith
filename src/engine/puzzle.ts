@@ -1,4 +1,5 @@
 import type { Dir, Placement } from './layout.ts';
+import { wordBreaks } from './normalize.ts';
 
 export interface ClueWord {
   id: string;
@@ -31,6 +32,8 @@ export interface Word {
   display: string;
   fragment: string;
   hint: string;
+  /** where the answer breaks into words: after which of its letters, a space or a hyphen */
+  breaks: { at: number; kind: 'space' | 'hyphen' }[];
 }
 
 export interface Cell {
@@ -91,6 +94,7 @@ export function buildPuzzle(data: PuzzleData): Puzzle {
       display: meta?.display ?? p.answer,
       fragment: meta?.fragment ?? '',
       hint: meta?.hint ?? '',
+      breaks: meta?.display ? wordBreaks(meta.display) : [],
     });
   }
 

@@ -223,6 +223,17 @@ function ClueList({ pz, st, current, onPick }: { pz: Island['puzzle']; st: PlayS
 
 export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel, seenIntro, onIntroSeen, onEvent, code, goldSeen }: Props) {
   const pz = island.puzzle;
+  // where an answer of several words breaks ("Moi aussi"): a seam of stitches on the edge between its two words
+  const seams = useMemo(() => {
+    const m = new Map<number, string[]>();
+    for (const w of pz.words)
+      for (const b of w.breaks) {
+        const i = w.cells[b.at];
+        if (i === undefined) continue;
+        m.set(i, [...(m.get(i) ?? []), `${w.dir === 'across' ? 'r' : 'b'} ${b.kind}`]);
+      }
+    return m;
+  }, [pz]);
   // the cell stitched in gold: its letter goes to the sampler on the map
   const gold = useMemo(
     () =>
@@ -822,6 +833,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
                     onClick={() => act((s) => selectCell(pz, s, i))}
                   >
                     {cell.number && <span class="num">{cell.number}</span>}
+                    {seams.get(i)?.map((k) => <span key={k} class={`seam ${k}`} aria-hidden="true" />)}
                     <span key={stamp?.i === i ? stamp.n : 0} class={stamp?.i === i ? 'letter stamp' : 'letter'}>
                       {st.entries[i]}
                     </span>
