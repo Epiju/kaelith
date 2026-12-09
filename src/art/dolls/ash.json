@@ -1,0 +1,509 @@
+{
+ "id": "ash",
+ "name": "Ashaël",
+ "w": 42,
+ "h": 52,
+ "pieces": {
+  "staff": {
+   "rows": [
+    "..wX.",
+    ".XiX.",
+    "XXiX.",
+    "XXXX.",
+    ".nn..",
+    ".nn..",
+    ".nn..",
+    ".cn..",
+    ".nn..",
+    ".nn..",
+    ".nn..",
+    ".cn..",
+    ".nn..",
+    ".nn..",
+    ".nn..",
+    ".cn..",
+    ".nn..",
+    ".nn..",
+    ".nn..",
+    ".cn..",
+    ".nn..",
+    ".nn..",
+    ".nn..",
+    ".cn.."
+   ],
+   "x": 34,
+   "y": 26,
+   "z": 6
+  },
+  "glasses": {
+   "rows": [
+    ".gggg......gggg.",
+    "g....gggggg....g",
+    "g....g....g....g",
+    "g....g....g....g",
+    "g....g....g....g",
+    ".gggg......gggg."
+   ],
+   "x": 14,
+   "y": 19,
+   "z": 12,
+   "acc": true
+  },
+  "eyes": {
+   "rows": [
+    ".KK........KK.",
+    "KwKK......KwKK",
+    "KKKK......KKKK",
+    ".KK........KK."
+   ],
+   "x": 15,
+   "y": 20,
+   "z": 11
+  },
+  "mouth": {
+   "rows": [
+    "m....m",
+    ".mmmm."
+   ],
+   "x": 19,
+   "y": 26,
+   "z": 11
+  },
+  "hoops": {
+   "rows": [
+    "..E..................E..",
+    ".E.E................E.E.",
+    "..E..................E.."
+   ],
+   "x": 10,
+   "y": 25,
+   "z": 12,
+   "acc": true
+  },
+  "hat": {
+   "rows": [
+    ".........................OO...............",
+    "........................OOOO..............",
+    ".......................YYOOO..............",
+    ".....................YYYYYOO..............",
+    ".....................YYYYYYO..............",
+    "...................YYYYYYYOO..............",
+    "...................YYYYYYYYO..............",
+    ".................YYYYYYYYYYOO.............",
+    ".................YYYyyYYYYYOO.............",
+    "...............YYYYYywYYYYYYOO............",
+    "...............YYYYYYYYYYYYYYO............",
+    "..............YYYYYYYYYYYYYYYOO...........",
+    "...........OOOEOOOOOOEOOOOOOOEOOO.........",
+    "..........OOOOOOOOOOOOOOOOOOOOOOOO........",
+    "........YYYYYYYYYYYYYYYYYYYYYYYYYYYY......",
+    ".........OOOOOOOOOOOOOOOOOOOOOOOOOO......."
+   ],
+   "x": 0,
+   "y": 0,
+   "z": 13
+  },
+  "pendant": {
+   "rows": [
+    "XX",
+    "Xw"
+   ],
+   "x": 21,
+   "y": 34,
+   "z": 8,
+   "acc": true
+  },
+  "armL": {
+   "rows": [
+    "YYY",
+    "YYY",
+    "YYY",
+    "YYY",
+    "YYY",
+    "YYY",
+    "YYY",
+    "SSS",
+    "SSS"
+   ],
+   "x": 10,
+   "y": 35,
+   "z": 5
+  },
+  "armR": {
+   "rows": [
+    "YYY.",
+    "YYY.",
+    "YYY.",
+    "YYY.",
+    "YYY.",
+    "YYSS",
+    "YYSS"
+   ],
+   "x": 31,
+   "y": 35,
+   "z": 7
+  },
+  "legs": {
+   "rows": [
+    ".................KK.....KK................",
+    "...............MKKKK..MKKKK...............",
+    "................nnn....nnn................"
+   ],
+   "x": 0,
+   "y": 49,
+   "z": 1
+  },
+  "head": {
+   "rows": [
+    ".........HHHHhHHSSSSSSSSSSSSHHhHHHH.......",
+    "........HhHHHSHhHHHhHHHHhHHHhHSHHHhH......",
+    "........HHHhHSSHHHSSSSSSSSHHHSSHhHHH......",
+    "........HHHHHSSSSSSSSSSSSSSSSSSHHHHH......",
+    "........HhHHHSSSSSSSSSSSSSSSSSSHHHhH......",
+    "........HHHhHSSSSSSSSSSSSSSSSSSHhHHH......",
+    "........HHHHHSSSSSSSSSSSSSSSSSSHHHHH......",
+    "........HhHHHSSSSSSSSSSSSSSSSSSHHHhH......",
+    "........HHHhHSSSSSSSSSSSSSSSSSSHhHHH......",
+    "........HHHHHSPPSSSSSSSSSSSSPPSHHHHH......",
+    "........HHhHHHPSSSSSSSSSSSSSSPHHHhHH......",
+    ".........HHHHHSSSSSSSSSSSSSSSSHHHHH.......",
+    ".........HHhHHHSSSSSSSSSSSSSSHHHhH........",
+    "..........HHHHHHSSSSSSSSSSSSHHHHHH........",
+    "..........HhHHHHHHSSSSSSSSHHHHHhHH........",
+    "...........HHHHHHHHSSSSSSHHHHHHHH.........",
+    "...................SSSSSS................."
+   ],
+   "x": 0,
+   "y": 16,
+   "z": 10
+  },
+  "body": {
+   "rows": [
+    "................OOOOOOOOOOOO..............",
+    "...............YYYYYYYYYYYYYY.............",
+    ".............OYYYYYYYYYYYYYYYYO...........",
+    ".............OYYYYYYYYYYYYYYYYO...........",
+    ".............OYYYyYYYYYYYYYYYYO...........",
+    ".............OYYYYYYYYYYYYYyYYO...........",
+    ".............OYYYYYYYYYYYYYYYYO...........",
+    ".............OYYYYYYYYYYYyYYYYO...........",
+    ".............OYYYYYYYYYYYYYYYYO...........",
+    ".............YYYYYYYYYYYYYYYYYY...........",
+    ".............YYYYYyYYYYYYYYYYYY...........",
+    ".............YYYYYYYYYYYYYYYYYY...........",
+    ".............YYYYYYYYYYYYYyYYYY...........",
+    ".............YYYYYYYYYYYYYYYYYY...........",
+    ".............OOOOOOOOOOOOOOOOOO...........",
+    ".............OEEOOEEOOEEOOEEOOE..........."
+   ],
+   "x": 0,
+   "y": 33,
+   "z": 4
+  },
+  "eyes.shut": {
+   "rows": [
+    "..............",
+    "K..K......K..K",
+    ".KK........KK.",
+    ".............."
+   ],
+   "x": 15,
+   "y": 20,
+   "z": 11,
+   "of": "eyes",
+   "acc": false
+  },
+  "mouth.talk": {
+   "rows": [
+    "..mm..",
+    ".mmmm."
+   ],
+   "x": 19,
+   "y": 26,
+   "z": 11,
+   "of": "mouth",
+   "acc": false
+  },
+  "armL.wave0": {
+   "rows": [
+    "SSS....",
+    "SSS....",
+    ".YYY...",
+    ".YYY...",
+    "..YYY..",
+    "..YYY..",
+    "...YYY.",
+    "....YYY"
+   ],
+   "x": 4,
+   "y": 28,
+   "z": 5,
+   "of": "armL",
+   "acc": false
+  },
+  "armL.wave1": {
+   "rows": [
+    "SSS.....",
+    "SSS.....",
+    ".YYY....",
+    ".YYY....",
+    "..YYY...",
+    "..YYY...",
+    "...YYY..",
+    "...YYY..",
+    "....YYY.",
+    ".....YYY"
+   ],
+   "x": 3,
+   "y": 26,
+   "z": 5,
+   "of": "armL",
+   "acc": false
+  },
+  "legs.stepL": {
+   "rows": [
+    ".................KK.....KK................",
+    "...............MKKKK....KK................",
+    "................nnn...MKKKK...............",
+    ".......................nnn................"
+   ],
+   "x": 0,
+   "y": 48,
+   "z": 1,
+   "of": "legs"
+  },
+  "legs.stepR": {
+   "rows": [
+    ".................KK.....KK................",
+    ".................KK...MKKKK...............",
+    "...............MKKKK...nnn................",
+    "................nnn......................."
+   ],
+   "x": 0,
+   "y": 48,
+   "z": 1,
+   "of": "legs"
+  }
+ },
+ "poses": {
+  "idle": {},
+  "breathe": {
+   "move": {
+    "hat": [
+     0,
+     -1
+    ],
+    "head": [
+     0,
+     -1
+    ],
+    "glasses": [
+     0,
+     -1
+    ],
+    "eyes": [
+     0,
+     -1
+    ],
+    "mouth": [
+     0,
+     -1
+    ],
+    "hoops": [
+     0,
+     -1
+    ],
+    "body": [
+     0,
+     -1
+    ],
+    "pendant": [
+     0,
+     -1
+    ],
+    "armL": [
+     0,
+     -1
+    ],
+    "armR": [
+     0,
+     -1
+    ],
+    "staff": [
+     0,
+     -1
+    ]
+   }
+  },
+  "blink": {
+   "swap": {
+    "eyes": "eyes.shut"
+   }
+  },
+  "talk": {
+   "swap": {
+    "mouth": "mouth.talk"
+   }
+  },
+  "wave0": {
+   "swap": {
+    "armL": "armL.wave0"
+   }
+  },
+  "wave1": {
+   "swap": {
+    "armL": "armL.wave1"
+   },
+   "move": {
+    "hat": [
+     0,
+     -1
+    ],
+    "head": [
+     0,
+     -1
+    ],
+    "glasses": [
+     0,
+     -1
+    ],
+    "eyes": [
+     0,
+     -1
+    ],
+    "mouth": [
+     0,
+     -1
+    ],
+    "hoops": [
+     0,
+     -1
+    ],
+    "body": [
+     0,
+     -1
+    ],
+    "pendant": [
+     0,
+     -1
+    ],
+    "armL": [
+     0,
+     -1
+    ],
+    "armR": [
+     0,
+     -1
+    ],
+    "staff": [
+     0,
+     -1
+    ]
+   }
+  },
+  "stepL": {
+   "swap": {
+    "legs": "legs.stepL"
+   },
+   "move": {
+    "hat": [
+     0,
+     -1
+    ],
+    "head": [
+     0,
+     -1
+    ],
+    "glasses": [
+     0,
+     -1
+    ],
+    "eyes": [
+     0,
+     -1
+    ],
+    "mouth": [
+     0,
+     -1
+    ],
+    "hoops": [
+     0,
+     -1
+    ],
+    "body": [
+     0,
+     -1
+    ],
+    "pendant": [
+     0,
+     -1
+    ],
+    "armL": [
+     0,
+     -1
+    ],
+    "armR": [
+     0,
+     -1
+    ],
+    "staff": [
+     0,
+     -1
+    ]
+   }
+  },
+  "stepR": {
+   "swap": {
+    "legs": "legs.stepR"
+   },
+   "move": {
+    "hat": [
+     0,
+     -1
+    ],
+    "head": [
+     0,
+     -1
+    ],
+    "glasses": [
+     0,
+     -1
+    ],
+    "eyes": [
+     0,
+     -1
+    ],
+    "mouth": [
+     0,
+     -1
+    ],
+    "hoops": [
+     0,
+     -1
+    ],
+    "body": [
+     0,
+     -1
+    ],
+    "pendant": [
+     0,
+     -1
+    ],
+    "armL": [
+     0,
+     -1
+    ],
+    "armR": [
+     0,
+     -1
+    ],
+    "staff": [
+     0,
+     -1
+    ]
+   }
+  }
+ },
+ "colours": {},
+ "off": []
+}

@@ -1,0 +1,358 @@
+{
+ "id": "did",
+ "name": "Diddy",
+ "w": 40,
+ "h": 30,
+ "pieces": {
+  "tail": {
+   "rows": [
+    "CC...",
+    "RCC..",
+    "RRRR.",
+    "RRRR.",
+    "RRRR.",
+    "RRR..",
+    "RR..."
+   ],
+   "x": 33,
+   "y": 18,
+   "z": 1
+  },
+  "eyes": {
+   "rows": [
+    ".KK............KK.",
+    "KwKK..........KwKK",
+    "KKKK..........KKKK",
+    ".KK............KK."
+   ],
+   "x": 11,
+   "y": 10,
+   "z": 11
+  },
+  "mouth": {
+   "rows": [
+    "K..K",
+    ".KK."
+   ],
+   "x": 18,
+   "y": 17,
+   "z": 11
+  },
+  "collar": {
+   "rows": [
+    "BBBBBBBBBBBBBBBBBBBB",
+    ".BBBBBBBBEEBBBBBBBB.",
+    ".........EE........."
+   ],
+   "x": 10,
+   "y": 20,
+   "z": 8,
+   "acc": true
+  },
+  "head": {
+   "rows": [
+    "........RR....................RR........",
+    "........RRR..................RRR........",
+    "........RPPR................RPPR........",
+    "........RPPPR..............RPPPR........",
+    "........RRPPPR............RPPPRR........",
+    "........RRPPPRR..........RRPPPRR........",
+    ".......RRRRRRRRRRRRRRRRRRRRRRRRRR.......",
+    ".......RRRRRRRRRRRRRRRRRRRRRRRRRR.......",
+    "......RRRRRRRRRRRRRRRRRRRRRRRRRRRR......",
+    "......RRRRRRCCRRRRRRRRRRRRCCRRRRRR......",
+    ".....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....",
+    ".....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....",
+    ".....RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.....",
+    ".....RRRRRRRRRRRCCCCCCCCRRRRRRRRRRR.....",
+    ".....RRRRRCCCCCCCCKKKKCCCCCCCCRRRRR.....",
+    ".....RRRRPPCCCCCCCCKKCCCCCCCCPPRRRR.....",
+    "......RRRCCCCCCCCCCCCCCCCCCCCCCRRR......",
+    "......RRRRCCCCCCCCCCCCCCCCCCCCRRRR......",
+    ".......RRRRRCCCCCCCCCCCCCCCCRRRRR.......",
+    ".........RRRRRCCCCCCCCCCCCRRRRR.R......."
+   ],
+   "x": 0,
+   "y": 0,
+   "z": 10
+  },
+  "legs": {
+   "rows": [
+    ".............CCCC.....CCCC..............",
+    ".............C..C.....C..C.............."
+   ],
+   "x": 0,
+   "y": 28,
+   "z": 3
+  },
+  "body": {
+   "rows": [
+    "..........RRRRRRRRRRRRRRRRRRRR.RR.......",
+    "...........RRRRRRRRRRRRRRRRRR...R.......",
+    "...........RRRRRRRRRRRRRRRRRR...........",
+    "...........RRRRCCCCCCCCCCRRRR..RR.......",
+    "...........RRRRCCCCCCCCCCRRRRRRRR.......",
+    "...........RRRRCCCRRRRCCCRRRR...........",
+    "...........RRRRCCCRRRRCCCRRRR...........",
+    "...........RRRRCCCRRRRCCCRRRR..........."
+   ],
+   "x": 0,
+   "y": 20,
+   "z": 4
+  },
+  "eyes.shut": {
+   "rows": [
+    "..................",
+    "K..K..........K..K",
+    ".KK............KK.",
+    ".................."
+   ],
+   "x": 11,
+   "y": 10,
+   "z": 11,
+   "of": "eyes",
+   "acc": false
+  },
+  "mouth.talk": {
+   "rows": [
+    "K..K",
+    ".tt."
+   ],
+   "x": 18,
+   "y": 17,
+   "z": 11,
+   "of": "mouth",
+   "acc": false
+  },
+  "sparks": {
+   "rows": [],
+   "x": 34,
+   "y": 10,
+   "z": 14,
+   "acc": false
+  },
+  "sparks.on": {
+   "rows": [
+    "..y..",
+    "y...y",
+    "..y..",
+    ".y..y",
+    "y...."
+   ],
+   "x": 34,
+   "y": 10,
+   "z": 14,
+   "of": "sparks",
+   "acc": false
+  },
+  "xmas": {
+   "rows": [
+    ".....rrrrr........",
+    "....rrrrrrrrr.....",
+    "....rrrrrrrrrrq...",
+    "...rrrrrrq...qqWW.",
+    "...rrrrrrq....WWWi",
+    "..rrrrrrrrq...WWWi",
+    "..rrrrrrrrq....ii.",
+    ".rrrrrrrrrrq......",
+    "WWWWWWWWWWWWW.....",
+    "iWWWWWWWWWWWWi...."
+   ],
+   "x": 12,
+   "y": -3,
+   "z": 13,
+   "acc": true
+  },
+  "legs.stepL": {
+   "rows": [
+    ".............CCCC.....CCCC..............",
+    ".............C..C.....CCCC..............",
+    "......................C..C.............."
+   ],
+   "x": 0,
+   "y": 27,
+   "z": 3,
+   "of": "legs"
+  },
+  "legs.stepR": {
+   "rows": [
+    ".............CCCC.....CCCC..............",
+    ".............CCCC.....C..C..............",
+    ".............C..C......................."
+   ],
+   "x": 0,
+   "y": 27,
+   "z": 3,
+   "of": "legs"
+  }
+ },
+ "poses": {
+  "idle": {},
+  "breathe": {
+   "move": {
+    "head": [
+     0,
+     -1
+    ],
+    "eyes": [
+     0,
+     -1
+    ],
+    "mouth": [
+     0,
+     -1
+    ],
+    "body": [
+     0,
+     -1
+    ],
+    "collar": [
+     0,
+     -1
+    ],
+    "xmas": [
+     0,
+     -1
+    ],
+    "sparks": [
+     0,
+     -1
+    ]
+   }
+  },
+  "wag": {
+   "move": {
+    "tail": [
+     1,
+     -1
+    ]
+   }
+  },
+  "blink": {
+   "swap": {
+    "eyes": "eyes.shut"
+   }
+  },
+  "talk": {
+   "swap": {
+    "mouth": "mouth.talk"
+   }
+  },
+  "sneeze": {
+   "swap": {
+    "eyes": "eyes.shut",
+    "sparks": "sparks.on",
+    "mouth": "mouth.talk"
+   }
+  },
+  "nap": {
+   "swap": {
+    "eyes": "eyes.shut"
+   },
+   "move": {
+    "head": [
+     0,
+     -1
+    ],
+    "eyes": [
+     0,
+     -1
+    ],
+    "mouth": [
+     0,
+     -1
+    ],
+    "body": [
+     0,
+     -1
+    ],
+    "collar": [
+     0,
+     -1
+    ],
+    "xmas": [
+     0,
+     -1
+    ],
+    "sparks": [
+     0,
+     -1
+    ]
+   }
+  },
+  "stepL": {
+   "swap": {
+    "legs": "legs.stepL"
+   },
+   "move": {
+    "head": [
+     0,
+     -1
+    ],
+    "eyes": [
+     0,
+     -1
+    ],
+    "mouth": [
+     0,
+     -1
+    ],
+    "body": [
+     0,
+     -1
+    ],
+    "collar": [
+     0,
+     -1
+    ],
+    "xmas": [
+     0,
+     -1
+    ],
+    "sparks": [
+     0,
+     -1
+    ]
+   }
+  },
+  "stepR": {
+   "swap": {
+    "legs": "legs.stepR"
+   },
+   "move": {
+    "head": [
+     0,
+     -1
+    ],
+    "eyes": [
+     0,
+     -1
+    ],
+    "mouth": [
+     0,
+     -1
+    ],
+    "body": [
+     0,
+     -1
+    ],
+    "collar": [
+     0,
+     -1
+    ],
+    "xmas": [
+     0,
+     -1
+    ],
+    "sparks": [
+     0,
+     -1
+    ]
+   }
+  }
+ },
+ "colours": {},
+ "off": [
+  "xmas"
+ ]
+}

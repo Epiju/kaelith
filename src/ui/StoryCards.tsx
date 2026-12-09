@@ -3,6 +3,7 @@ import { voyageLink } from '../game/share.ts';
 import { useEffect, useState } from 'preact/hooks';
 import { StitchG } from '../art/Stitched.tsx';
 import { sfx } from '../audio/sound.ts';
+import { say as speak, sayAll, stopVoice, type Speaker } from '../audio/voice.ts';
 import type { Island } from '../data.ts';
 import { Scene } from '../story/scenes.tsx';
 import { CHAPTER_CARDS, OUTROS, SPELLS } from '../story/text.ts';
@@ -10,7 +11,12 @@ import { CHAPTER_CARDS, OUTROS, SPELLS } from '../story/text.ts';
 /** Where we are in her story, shown when an island is opened. */
 export function ChapterCard({ island, onClose, onRestart }: { island: Island; onClose: () => void; onRestart?: () => void }) {
   const card = CHAPTER_CARDS[island.id];
-  useEffect(() => sfx.page(), []);
+  useEffect(() => {
+    sfx.page();
+    // Ashaël reads the chapter's opening, a moment after the page turns
+    const t = setTimeout(() => void sayAll('ashael', card.lines), 600);
+    return () => (clearTimeout(t), stopVoice());
+  }, []);
   return (
     <div class="story-card" role="dialog" aria-modal="true" aria-labelledby="chapter-title">
       <div class="story-inner">
@@ -67,9 +73,25 @@ export function IslandOutro({
     // the stars light up one by one, each a note higher
     const st = Array.from({ length: stars }, (_, k) => setTimeout(() => (setLit(k + 1), sfx.star(k)), (STARS_AT + k * 0.45) * 1000));
     if (stars === 3) st.push(setTimeout(() => sfx.tada(), (STARS_AT + 1.5) * 1000));
-    // the lines they say, babbled in their own voices: low for Jorren, high for Ashaël
-    const voices = outro.beats.flatMap((b) => (b.voice ? [setTimeout(() => sfx.babble(b.voice!, b.text), (b.at + 0.3) * 1000)] : []));
-    return () => [t, ...st, ...voices].forEach(clearTimeout);
+    // the lines, read in their own voices as they appear (Ashaël tells, Jorren and she speak), then the spell;
+    // a line waits for the one before it to end
+    let alive = true;
+    const t0 = performance.now();
+    void (async () => {
+      const lines: [Speaker, string, number][] = [...outro.beats.map((b) => [b.voice ?? 'ashael', b.text, b.at + 0.3] as [Speaker, string, number]), ['ashael', SPELLS[island.id].text, last + 1.6]];
+      for (const [who, text, at] of lines) {
+        const wait = at * 1000 - (performance.now() - t0);
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+        if (!alive) return;
+        await speak(who, text);
+        if (!alive) return;
+      }
+    })();
+    return () => {
+      alive = false;
+      stopVoice();
+      [t, ...st].forEach(clearTimeout);
+    };
   }, []);
   return (
     <div class="story-card outro" role="dialog" aria-modal="true" aria-label={`${island.name} : île terminée`}>

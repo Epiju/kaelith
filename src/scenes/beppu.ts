@@ -9,6 +9,7 @@
  */
 import { Grid, rng } from '../art/grid.ts';
 import { SPRITES } from '../art/sprites.ts';
+import { DOLLS, drawFine, drawPose, mouthOpen, pieceAlone } from '../art/dolls/index.ts';
 import { brushes, phase, run, type Hit, type LivingScene, type Pt, type SceneState } from './kit.ts';
 
 export const W = 160;
@@ -69,18 +70,13 @@ const lean = (rows: string[], headRows: number, dx: number, dy: number) =>
 const ASH_LEAN = lean(ASH_BACK, 12, 2, 1);
 const JOR_TILT = lean(JOR_BACK, 8, -1, 0);
 
-/** Diddy on the rim with a little folded towel between his ears */
-const DIDDY_TOWEL = (() => {
-  const d = SPRITES.diddy.map((r) => [...r]);
-  for (let x = 7; x <= 12; x++) d[2]![x] = 'x';
-  for (let x = 8; x <= 11; x++) d[1]![x] = 'x';
-  return d.map((r) => r.join(''));
-})();
-const DIDDY_WAG = DIDDY_TOWEL.map((r, i) => (i === 9 ? r.slice(0, 17) + 'RR.' : i === 10 ? r.slice(0, 16) + '.R..' : i === 11 ? r.slice(0, 16) + 'RRCR' : r));
-const DIDDY_BLINK = DIDDY_TOWEL.map((r, i) => (i === 6 ? r.replace(/K/g, 'R') : r));
+/** Diddy on the rim (his doll, stitched twice as finely) with a little folded towel between his ears */
+const DIDDY_H = DOLLS.did.h / 2;
+const TOWEL = ['..xxxxxxxx..', '.xxxxxxxxxx.', 'xxxxxxxxxxxx', 'xxxxxxxxxxxx'];
 
-const HAT_ASH = SPRITES.ashael.slice(0, 8);
-const HAT_JOR = SPRITES.jorren.slice(0, 9);
+/** their hats, taken off and hung on the pegs */
+const HAT_ASH = pieceAlone('ash', 'hat');
+const HAT_JOR = pieceAlone('jor', 'hat');
 
 /** The full moon: a disc of pale thread, its seas a shade darker. */
 function fullMoon(r: number) {
@@ -386,22 +382,21 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   const blink = phase(t, 4.7, 2) < 0.035;
   // asleep under his towel when nobody plays (but a sneeze still wakes him)
   const asleep = !!nap && sneeze > 1.4;
-  let diddy = blink || asleep ? DIDDY_BLINK : phase(t, 1.1) < 0.5 ? DIDDY_WAG : DIDDY_TOWEL;
-  let key = blink || asleep ? 'did-b' : diddy === DIDDY_WAG ? 'did-w' : 'did-a';
+  let pose = blink || asleep ? 'blink' : phase(t, 1.1) < 0.5 ? 'wag' : 'idle';
+  let towel = true;
   let towelUp = 0;
   if (sneeze < 1.4) {
-    if (sneeze < 0.4) {
-      diddy = DIDDY_BLINK;
-      key = 'did-b';
-    } else {
-      diddy = DIDDY_TOWEL.map((row, i) => (i <= 2 ? row.replace(/x/g, '.') : row));
-      key = 'did-t';
+    if (sneeze < 0.4) pose = 'blink';
+    else {
+      pose = sneeze < 0.9 ? 'sneeze' : 'idle';
+      towel = false;
       towelUp = sneeze < 1.1 ? (sneeze < 0.7 ? 4 : 3) : 0;
     }
   }
   const dx = 31;
-  const dy = RIM + 1 - diddy.length;
-  sprite(diddy, key, dx, dy);
+  const dy = RIM + 1 - DIDDY_H;
+  drawPose(ctx, 'did', pose, dx, dy, s, false, mouthOpen('did'));
+  if (towel) drawFine(ctx, TOWEL, 'towel', dx + 7, dy + 1, s);
   if (towelUp) dots([[dx + 8, dy + 1 - towelUp], [dx + 9, dy + 1 - towelUp], [dx + 10, dy + 1 - towelUp], [dx + 11, dy + 1 - towelUp]], 'x');
   if (sneeze >= 0.4 && sneeze < 0.9) dots([[dx + 9, dy - 3], [dx + 4, dy + 2], [dx + 15, dy + 1], [dx + 13, dy - 4]], 'y');
   if (asleep) b.zzz(dx + 16, dy - 4);
@@ -431,7 +426,9 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   for (const [id, x, rows] of [['hat-ash', 0, HAT_ASH], ['hat-jor', 142, HAT_JOR]] as const) {
     const h = since(id);
     const off = h < 1.2 ? ([1, -1, 1, 0][Math.floor(h / 0.3)] ?? 0) : 0;
-    sprite([...rows], id, x + off, 13 - (off ? 1 : 0));
+    // fine stitches: two of theirs for one of the room's; Jorren's hangs from the right-hand peg
+    const w = (rows[0]?.length ?? 0) / 2;
+    drawFine(ctx, rows, id, (x ? 160 - w : 0) + off, 13 - (off ? 1 : 0), s);
   }
   // onsen eggs: one cracks open, a golden yolk
   const eggs = since('eggs');
@@ -465,7 +462,7 @@ export const BEPPU: LivingScene = {
   // on a phone: the two of them, Diddy and the moon
   focus: { x: 26, y: 18, w: 104, h: 70 },
   hits: HITS,
-  diddy: () => ({ x: 31 + 10, y: RIM + 1 - DIDDY_TOWEL.length + 9.5 }),
+  diddy: () => ({ x: 31 + 10, y: RIM + 1 - DIDDY_H + 9.5 }),
   label: 'Ashaël et Jorren dans le bain de pierre de leur balcon, de dos, face à la baie qui fume. Diddy, une serviette sur la tête, est assis sur le rebord.',
   draw,
 };

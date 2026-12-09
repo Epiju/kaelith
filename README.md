@@ -1,7 +1,7 @@
 # Chapitre 11
 
 Crosswords for Christmas, from the world of *Les Aventures des Kawaii Wizards*.
-There are six islands, each with its own grid. The first four follow her novel (chapters 1 to 3, 4 to 8, 9, then 10 and the epilogue); the last two are new pages, the far lands of chapter 11: the Citadel of Thistles (a summer night at the castle, with the bards and their die) and the Seven Hells (the steaming city, Christmas Eve, the stone bath on the balcony). After the last one comes chapter 11 itself: the page Jorren writes (the summer up north, Christmas in the land of steam), fourteen short pages turned by a tap, the words found in the grids stitched in gold, then the letter.
+There are six islands, each with its own grid. The first four follow her novel (chapters 1 to 3, 4 to 8, 9, then 10 and the epilogue); the last two are new pages, the far lands of chapter 11: the Citadel of Thistles (a summer night at the castle, with the bards and their die) and the Seven Hells (the steaming city, Christmas Eve, the stone bath on the balcony). After the last one comes chapter 11 itself: the page Jorren writes (the summer up north, Christmas in the land of steam), fourteen short pages embroidered as one long tapestry that the camera travels along at each tap while Jorren reads them, the words found in the grids stitched in gold, then the letter.
 
 Everything is in French. The app is built for phones and also plays on a computer. Once opened, it works offline (a service worker keeps the whole book), and progress is kept in the browser, with a second copy in IndexedDB in case Safari clears the first.
 
@@ -67,7 +67,7 @@ Everything is cross-stitched, and everything moves a whole stitch at a time, lik
 
 - **Living scenes** (`src/scenes/`): one place per island, plus the tavern of the opening and the menu. Each is a chart of stitches painted once (`Grid` in `src/art/grid.ts`), then a few things that move on clocks that never line up. Each shows its island's progress in its own way: the mist lifts, the carpet's bump grows, the lanterns light up, the grimoire fills, the die turns towards twenty, the moon rises. Each has little secrets to touch (the `hits` list at the bottom of each file).
 - `src/scenes/LivingView.tsx` frames a scene in any box: on a phone it comes close on the heroes (`focus`), on a computer it shows the whole place. It rests when hidden, and holds still for people who asked their device for less motion.
-- **The heroes** are animated frame by frame (`src/art/heroFrames.ts`, `src/art/actor.ts`): walk, idle, blink, wave, cast; Diddy trots, wags and sneezes. Seen from behind: `src/art/backs.ts`.
+- **The heroes** are paper dolls of stitches (`src/art/dolls/`), embroidered twice as finely as the world around them. Each hero is a file (`jor.json`, `ash.json`, `did.json`) of pieces: hat, head, eyes, mouth, arms, robe, feet, staff, and accessories that can be switched off (Ashaël's glasses and hoops, Diddy's collar, and two waiting in the wings: Jorren's scarf and Diddy's Christmas hat). A pose swaps or moves pieces (eyes shut, a mouth talking, an arm up, a foot lifted, a breath), so a piece changed once changes in every pose; colours go through each hero's own table. `src/art/dolls/index.ts` plays the animations (idle, walk, wave, cast; Diddy wags, sneezes and naps) and opens the mouth while a hero speaks. The files are what the **stitch editor** of the mock-up page exports: paint a piece there, copy the hero as text, and it replaces the file here. Seen from behind: `src/art/backs.ts`.
 - **The art board** (`lab.html`, built with `LAB=1`) shows every scene with a progress slider, the animations and the thread kit.
 - **The scenes react.** When an island opens, its scene first shows as its printed chart, then is stitched in. The heroes cheer (or hop, seen from behind) at every word found. When nobody plays for 40 seconds, Diddy falls asleep (Zzz). Now and then a balloon with a present drifts across: a tap pops it (a little gift or a joke, `src/ui/Balloon.tsx`). On screens too short to keep the scene above the grid, it slides up as a postcard for each word.
 - **Island finales** (`src/ui/IslandFinale.tsx`): with one word left, the band thins to a lone tune. On the last letter the scene comes forward in an embroidery hoop and plays its own over-the-top gag, with a fanfare and fireworks of stitches: Diddy sneezes the last mist out to sea, the carpet's bump launches him to the shelves, every lantern of the port flies off, the grimoire slams shut in a puff of letters, the bards' die lands on a natural twenty, the moon pops out of the bay like a bath duck. A tap skips it. The gags are drawn in each scene under `since('finale')`.
@@ -108,6 +108,8 @@ The three heroes in the tavern can be tapped (they wave and talk in their own ba
 
 **Starting a grid over**: from the chapter card (a tap on the chapter's name) or, on a finished grid, the « Recommencer » button in the clue card, after a confirmation. A finished island stays finished and keeps its best stars.
 
+**Starting everything over**: Options has two ways. « Recommencer le voyage » starts the islands and the story again and keeps the souvenirs. « Tout effacer, comme au premier jour » (held two seconds) clears everything this copy of the book keeps: the voyage, badges, postcards and settings, and the IndexedDB copy of the save, which would otherwise bring the old voyage back (`wipeAll` in `src/engine/progress.ts`). It shows the travel code first, as a way back.
+
 **Souvenirs** also holds each island's **Carnet**: a tap on an island lists the words found with their lines of the story and Diddy's clues, and, once the island is finished, sends its scene as a stitched **postcard** (a PNG, through the share sheet or downloaded). The last page has the **back of the embroidery**, with the credits.
 
 **Travel codes** (`src/game/passcode.ts`): at the end of each island, two words to write down (like `NEIGE · HIBOU`). Typed in Options (« J’ai un code de voyage ») on another phone or computer, they bring the voyage back: the islands finished so far, with their stars. A code never takes away what a device already has. The words are never crossword answers. *Envoyer le voyage*, under the code, sends a link with the code in it (`…/kaelith/#voyage=NEIGE-HIBOU`): AirDropped from the phone, it opens the game on the Mac with the voyage restored.
@@ -132,14 +134,16 @@ From 900 pixels wide, the puzzle shows its chapter's scene framed on the left an
 
 ## Sound
 
-All the sound is made in the browser (`src/audio/`), so there are no audio files:
+The music and effects are made in the browser (`src/audio/`); the only audio files are the heroes' recorded lines:
 
 - `engine.ts`: the audio context, two buses (music, effects) and the instruments;
 - `music.ts`: the tavern ballad (tin whistle and lute over a harmonium, an old record crackling under it, in three-four; the opening film is cut on its bars, and it plays on in the menu and the map), the lullaby of the letters and chapter 11, and the older bouncy title theme;
 - `sfx.ts`: the effects, named after what happens (keys, words found, hints, stars, badges, Diddy's bark and sneeze, the heroes' babble, the islands' finales and fanfares, the tavern crowd's « ohhh » at a wrong last word…);
 - `bands.ts`: each island plays the same ballad with its own band (a music box in the mist, the inn's fireside band, porcelain bells in the port, a harp for the grimoire, the whole session with drums for the bards, chimes over the hot springs). The band grows with the words found, and the letters typed follow the ballad's chords.
 
-On iPhone it starts after the first tap and plays even when the phone is on silent. Music and effects can be turned off separately in Options, and the choice is remembered.
+- `voice.ts`: **the heroes' voices**. Every scripted line is read aloud in French: Diddy gives his hints and reads his letters, Ashaël (who writes their adventures) reads the story lines, the chapter cards and the island endings, Jorren tells the opening film and reads chapter 11. The lines are recorded in advance by `npm run voices` (`scripts/voices.ts`: eSpeak NG with the MBROLA fr1 and fr4 voices, then ffmpeg pitches them for each hero and crunches them like an old game) into `public/voix/`, with their loudness in `src/audio/voices.json`, so mouths open and close with the words. A line without a recording (a rewritten one, until the script runs again) is babbled instead: one little sung vowel per French syllable. Options › Voix: *Lues*, *Babillage* or *Muettes*. After changing any text, run `npm run voices` (it only records what changed; a test fails until it has run).
+
+On iPhone it starts after the first tap and plays even when the phone is on silent. Music, effects and voices can be set separately in Options, and the choices are remembered.
 
 ## Where things are
 
@@ -147,6 +151,7 @@ On iPhone it starts after the first tap and plays even when the phone is on sile
 | --- | --- |
 | `src/engine/` | Normalising answers, grid layout, play rules, saving progress |
 | `src/art/sprites.ts` | The cross-stitch characters and objects, one letter per stitch colour |
+| `src/art/dolls/` | The three heroes as pieces and poses (paper dolls), and how they are played |
 | `src/art/` | Also: the sewn logo, the living heroes (blink, breathe, react), islands and the fir drawn by rule, badge patches |
 | `src/game/badges.ts` | Stars and badges |
 | `src/game/share.ts` | The text sent by "Partager mes étoiles" |
@@ -162,6 +167,7 @@ On iPhone it starts after the first tap and plays even when the phone is on sile
 | `src/offline.ts`, `src/engine/backup.ts` | The service worker's updates, the IndexedDB copy of the save |
 | `src/styles/game.css` | Title, menu, rules, album, rewards and transitions |
 | `scripts/layout.ts` | Builds the grids from `content/islands.json` |
+| `scripts/voices.ts`, `public/voix/` | Records the heroes' lines (`npm run voices`) |
 
 ## Publishing
 

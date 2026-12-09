@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnimName, Who } from '../art/actor.ts';
 import { StitchedLogo } from '../art/Logo.tsx';
 import { StitchG } from '../art/Stitched.tsx';
-import { audioReady, getPrefs, music, onSoundChange, setPrefs, sfx, useMusic, type Prefs } from '../audio/sound.ts';
+import { audioReady, getPrefs, music, onSoundChange, setPrefs, sfx, useMusic, type Prefs, type VoiceMode } from '../audio/sound.ts';
 import { BOOK } from '../data.ts';
 import { brushes, type Hit, type SceneState } from '../scenes/kit.ts';
 import { LivingView } from '../scenes/LivingView.tsx';
@@ -12,6 +12,8 @@ import { NightSky } from './NightSky.tsx';
 import { SoundToggle } from './SoundToggle.tsx';
 import { setComfort, touchDevice, useComfort } from './prefs.ts';
 import { DESK, useMedia, WIDE } from './useMedia.ts';
+import { TITLE_LINES } from '../story/text.ts';
+import { say as speakLine } from '../audio/voice.ts';
 
 /**
  * The title screen. A tap opens the book (the phone wants a tap before any sound). The first time, the opening film
@@ -28,14 +30,12 @@ const FILM_CUES: { at: number; play: () => void }[] = [
   { at: WALK_START + 0.3, play: () => sfx.secret('door') },
   ...Array.from({ length: 12 }, (_, k) => ({ at: FILM_LOGO + 0.2 + k * (LOGO_SEW / 12), play: () => sfx.stitches(4, 0.07) })),
   { at: FILM_LOGO + LOGO_SEW + 0.3, play: () => sfx.whoosh() },
-  { at: WALK_START + WAVE_AT + 1.25, play: () => sfx.sneeze() },
+  // they arrive, turn to us and wave: Ashaël wishes us a merry Christmas, and Diddy sneezes
+  { at: WALK_START + WAVE_AT + 0.15, play: () => void speakLine('ashael', 'Joyeux Noël !') },
+  { at: WALK_START + WAVE_AT + 1.75, play: () => sfx.sneeze() },
 ];
 
-const LINES: Record<Who, string[]> = {
-  ash: ['Abracadabroderie !', 'Un point, deux points… croix !', 'Safran-tastique !', 'Joyeux Noël !'],
-  jor: ['Par ma barbe de trois jours !', 'Sarcelle-ment !', 'Ça, c’est de la magie.', 'Le micro est allumé ?'],
-  did: ['Wouf !', 'Wouf wouf !', 'Wouuuf ?'],
-};
+const LINES = TITLE_LINES;
 
 /** The three of them by the fire, to be touched. */
 const HERO_HITS: Hit[] = [
@@ -79,6 +79,27 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
         <span class="toggle-knob" />
       </span>
     </button>
+  );
+}
+
+/** The heroes' voices: the story read aloud, a babble in their own voices, or silence. */
+function VoicePicker({ mode, onChange }: { mode: VoiceMode; onChange: (v: VoiceMode) => void }) {
+  const opts: [VoiceMode, string][] = [
+    ['lues', 'Lues'],
+    ['babillage', 'Babillage'],
+    ['muettes', 'Muettes'],
+  ];
+  return (
+    <div class="toggle voice-pick" role="radiogroup" aria-label="Voix des héros">
+      <span>Voix</span>
+      <span class="seg">
+        {opts.map(([v, label]) => (
+          <button key={v} type="button" role="radio" aria-checked={mode === v} class={mode === v ? 'on' : ''} onClick={() => (onChange(v), sfx.tap(), v !== 'muettes' && void speakLine(v === 'lues' ? 'ashael' : 'jorren', v === 'lues' ? 'Joyeux Noël !' : 'Par ma barbe de trois jours !'))}>
+            {label}
+          </button>
+        ))}
+      </span>
+    </div>
   );
 }
 
@@ -154,6 +175,44 @@ function InstallSheet({ onClose, onDone, first, started, code, onHere }: { onClo
   );
 }
 
+/** A button that acts only once held for `ms`: its fill shows how long is left; letting go cancels. */
+function HoldButton({ label, onDone, ms = 2000 }: { label: string; onDone: () => void; ms?: number }) {
+  const [held, setHeld] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const start = () => {
+    if (timer.current !== undefined) return;
+    setHeld(true);
+    timer.current = window.setTimeout(() => {
+      timer.current = undefined;
+      setHeld(false);
+      onDone();
+    }, ms);
+  };
+  const stop = () => {
+    window.clearTimeout(timer.current);
+    timer.current = undefined;
+    setHeld(false);
+  };
+  useEffect(() => stop, []);
+  return (
+    <button
+      type="button"
+      class={`btn small danger hold${held ? ' held' : ''}`}
+      style={{ '--hold': `${ms}ms` }}
+      onPointerDown={(e) => (e.preventDefault(), start())}
+      onPointerUp={stop}
+      onPointerLeave={stop}
+      onPointerCancel={stop}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && (e.preventDefault(), start())}
+      onKeyUp={(e) => (e.key === 'Enter' || e.key === ' ') && stop()}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <span class="hold-fill" aria-hidden="true" />
+      <span class="hold-label">{label}</span>
+    </button>
+  );
+}
+
 /** Typing a travel code from another phone or computer: the voyage comes back where it was. */
 function CodeForm({ onCode, startOpen = false }: { onCode: (text: string) => number | null; startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
@@ -197,6 +256,8 @@ function Options({
   onReplay,
   onLetter,
   onReset,
+  onWipe,
+  code,
   onInstall,
   onCode,
   codeOpen = false,
@@ -205,6 +266,10 @@ function Options({
   onReplay: () => void;
   onLetter: () => void;
   onReset: () => void;
+  /** everything goes, as on the first day */
+  onWipe: () => void;
+  /** the travel code of the voyage so far, to note before wiping */
+  code?: string | null;
   onInstall?: () => void;
   onCode: (text: string) => number | null;
   /** opened to type a travel code straight away */
@@ -212,6 +277,7 @@ function Options({
 }) {
   const [prefs, setP] = useState<Prefs>(getPrefs());
   const [confirm, setConfirm] = useState(false);
+  const [wipe, setWipe] = useState(false);
   const big = useComfort('big');
   const gentle = useComfort('gentle');
   const haptics = useComfort('haptics');
@@ -222,6 +288,7 @@ function Options({
         <h2 id="opt-title">Options</h2>
         <Toggle label="Musique" on={prefs.music} onChange={(v) => setPrefs({ music: v })} />
         <Toggle label="Effets sonores" on={prefs.sfx} onChange={(v) => setPrefs({ sfx: v })} />
+        <VoicePicker mode={prefs.voices} onChange={(v) => setPrefs({ voices: v })} />
         <Toggle label="Grand texte" on={big} onChange={(v) => setComfort('big', v)} />
         <Toggle label="Mode tout doux (lettres fausses signalées)" on={gentle} onChange={(v) => setComfort('gentle', v)} />
         {touchDevice() && <Toggle label="Vibrations du clavier" on={haptics} onChange={(v) => setComfort('haptics', v)} />}
@@ -250,8 +317,31 @@ function Options({
             </div>
           </div>
         ) : (
-          <button type="button" class="sheet-row warn" onClick={() => setConfirm(true)}>
+          <button type="button" class="sheet-row warn" onClick={() => (setConfirm(true), setWipe(false))}>
             Recommencer le voyage
+          </button>
+        )}
+        {wipe ? (
+          <div class="sheet-confirm erase-all">
+            <p>
+              <b>Tout disparaît de ce livre</b> : les îles, les étoiles, les badges, les cartes postales et les réglages, comme au premier jour.
+              {code ? (
+                <>
+                  {' '}Pour retrouver tes îles plus tard, note ton code de voyage : <b class="wipe-code">{code}</b>.
+                </>
+              ) : null}
+            </p>
+            <p class="wipe-note">Seul ce livre-ci est effacé : celui de ce téléphone, dans ce navigateur.</p>
+            <div>
+              <HoldButton label="Maintenir pour tout effacer" onDone={onWipe} />
+              <button type="button" class="btn small ghost" onClick={() => setWipe(false)}>
+                Annuler
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" class="sheet-row warn" onClick={() => (setWipe(true), setConfirm(false))}>
+            Tout effacer, comme au premier jour
           </button>
         )}
         <button type="button" class="btn" onClick={onClose}>
@@ -280,6 +370,8 @@ interface Props {
   /** the title logo was poked */
   onPoke: () => void;
   onReset: () => void;
+  /** everything goes, as on the first day */
+  onWipe: () => void;
   /** a travel code typed in the options: how many islands it brought back, or null if it is not a code */
   onCode: (text: string) => number | null;
   onPhase?: (p: Phase) => void;
@@ -401,10 +493,10 @@ export function Title(p: Props) {
     };
     if (id === 'ash') {
       sfx.wand();
-      sfx.babble('ashael', say('ash'));
+      void speakLine('ashael', say('ash'));
     } else if (id === 'jor') {
       sfx.boing(0.7);
-      sfx.babble('jorren', say('jor'));
+      void speakLine('jorren', say('jor'));
     } else if (id === 'did') {
       pets.current++;
       p.onPet();
@@ -569,6 +661,8 @@ export function Title(p: Props) {
           onReplay={() => (setOptions(false), playOpening())}
           onLetter={() => (setOptions(false), p.onLetter())}
           onReset={p.onReset}
+          onWipe={p.onWipe}
+          code={p.code}
           onInstall={installable ? () => (setOptions(false), setInstall(true)) : undefined}
           onCode={p.onCode}
         />

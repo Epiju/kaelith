@@ -21,6 +21,7 @@ import { ProgressPicture } from './pictures.tsx';
 import { ChapterCard, IslandOutro } from './StoryCards.tsx';
 import { setVoicing, sfx } from '../audio/sound.ts';
 import { bandFor } from '../audio/bands.ts';
+import { readLength, say as speak, stopVoice } from '../audio/voice.ts';
 import { IslandFinale } from './IslandFinale.tsx';
 import { Balloon } from './Balloon.tsx';
 import { DiddySays, type SayAt } from './DiddySays.tsx';
@@ -321,7 +322,11 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   /** Close the story moment (only that one, if an id is given: a newer word may have replaced it). */
   // when the story card was put away: a quick second tap must not land on the help buttons it uncovered
   const closedAt = useRef(0);
+  /** the hint Diddy is saying and the story line Ashaël is reading, so closing an old one does not silence a new one */
+  const hintN = useRef(0);
+  const momentId = useRef<string | null>(null);
   const closeMoment = (id?: string) => {
+    if (!id || id === momentId.current) stopVoice('ashael');
     closedAt.current = Date.now();
     setMoment((m) => (m && (!id || m.id === id) ? { ...m, leaving: true } : m));
     later(0.38, () => setMoment((m) => (m?.leaving ? null : m)));
@@ -374,9 +379,12 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
         ...comboLine(combo.current),
         at: Date.now(),
       });
-      // long enough to read it (about fifteen letters a second), never forever
-      const len = pz.wordById.get(id)!.fragment.length;
-      later(Math.min(10, Math.max(4.5, len / 16 + 1.5)), () => closeMoment(id));
+      // Ashaël reads it; it stays long enough to read it (about fifteen letters a second) or to hear it, never forever
+      const frag = pz.wordById.get(id)!.fragment;
+      const heard = readLength('ashael', frag) / 1000;
+      momentId.current = id;
+      void speak('ashael', frag);
+      later(heard ? Math.min(30, heard + 0.8) : Math.min(10, Math.max(4.5, frag.length / 16 + 1.5)), () => closeMoment(id));
     }
   }, [st]);
 
@@ -508,6 +516,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   };
 
   const closeSay = (n?: number) => {
+    if (n === undefined || n === hintN.current) stopVoice('diddy');
     setSay((v) => (v && (n === undefined || v.n === n) ? { ...v, leaving: true } : v));
     later(0.3, () => setSay((v) => (v?.leaving && (n === undefined || v.n === n) ? null : v)));
   };
@@ -521,9 +530,10 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     setAsked((a) => (a.includes(word.id) ? a : [...a, word.id]));
     setSay({ text: word.hint, n, at: sayAt(), leaving: false });
     setPulse({ id: 'diddy', n });
-    sfx.babble('diddy', word.hint);
-    // long enough to read it (about a second for every fifteen letters), then it goes; the clue bar keeps it
-    later(Math.max(4.5, word.hint.length / 15 + 2), () => closeSay(n));
+    hintN.current = n;
+    void speak('diddy', word.hint);
+    // long enough to read it (about a second for every fifteen letters) or to hear it, then it goes; the clue bar keeps it
+    later(Math.max(4.5, word.hint.length / 15 + 2, readLength('diddy', word.hint) / 1000 + 0.8), () => closeSay(n));
   };
 
   /** The grid starts over: every letter goes, and the little states that went with them. */

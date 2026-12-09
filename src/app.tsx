@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BOOK, ISLANDS } from './data.ts';
-import { loadSave, markSeen, resetSave, withIsland, withStats, writeSave, type Save } from './engine/progress.ts';
+import { loadSave, markSeen, resetSave, wipeAll, withIsland, withStats, writeSave, type Save } from './engine/progress.ts';
+import { stopVoice } from './audio/voice.ts';
 import { BADGES, freshBadges, MAX_STARS, totalStars } from './game/badges.ts';
 import { shareText } from './game/share.ts';
 import { applyCode, readCode, travelCode } from './game/passcode.ts';
@@ -120,6 +121,8 @@ export function App() {
     );
 
   const go = (v: View) => {
+    // whoever was speaking stops when the page turns
+    stopVoice();
     if (v === 'intro') history.pushState(null, '', location.pathname + location.search);
     else location.hash = v;
     setView(v);
@@ -263,6 +266,7 @@ export function App() {
           wasDone.current = ISLANDS.map(() => false);
           setSave((s) => resetSave(s));
         }}
+        onWipe={() => void wipeAll().then(() => location.reload())}
         onCode={restore}
       />
     );

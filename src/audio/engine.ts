@@ -4,13 +4,17 @@
  * On iPhone, audio can only start inside a tap: every tap wakes it up if needed.
  */
 
-const KEYS = { music: 'kaelith:music', sfx: 'kaelith:sfx', legacy: 'kaelith:sound' };
+const KEYS = { music: 'kaelith:music', sfx: 'kaelith:sfx', voices: 'kaelith:voices', legacy: 'kaelith:sound' };
 /** overall level: phone speakers are small */
 const LOUDNESS = 1.5;
+
+/** the heroes' voices: read aloud (recorded lines), babbled, or silent */
+export type VoiceMode = 'lues' | 'babillage' | 'muettes';
 
 export interface Prefs {
   music: boolean;
   sfx: boolean;
+  voices: VoiceMode;
 }
 
 let prefs: Prefs = readPrefs();
@@ -18,6 +22,9 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let musicBus: GainNode | null = null;
 let sfxBus: GainNode | null = null;
+let voiceBus: GainNode | null = null;
+/** the voices as they were before the corner speaker silenced everything */
+let voicesBefore: VoiceMode = 'lues';
 const listeners = new Set<(p: Prefs) => void>();
 const unlockListeners = new Set<() => void>();
 
@@ -26,14 +33,16 @@ function readPrefs(): Prefs {
     const legacyOff = localStorage.getItem(KEYS.legacy) === 'off';
     const m = localStorage.getItem(KEYS.music);
     const s = localStorage.getItem(KEYS.sfx);
-    return { music: m ? m === 'on' : !legacyOff, sfx: s ? s === 'on' : !legacyOff };
+    const v = localStorage.getItem(KEYS.voices);
+    const voices: VoiceMode = v === 'babillage' || v === 'muettes' || v === 'lues' ? v : legacyOff ? 'muettes' : 'lues';
+    return { music: m ? m === 'on' : !legacyOff, sfx: s ? s === 'on' : !legacyOff, voices };
   } catch {
-    return { music: true, sfx: true };
+    return { music: true, sfx: true, voices: 'lues' };
   }
 }
 
 export const getPrefs = () => prefs;
-export const soundOn = () => prefs.music || prefs.sfx;
+export const soundOn = () => prefs.music || prefs.sfx || prefs.voices !== 'muettes';
 
 export function onSoundChange(f: (p: Prefs) => void) {
   listeners.add(f);
@@ -50,6 +59,7 @@ export function setPrefs(p: Partial<Prefs>) {
   try {
     localStorage.setItem(KEYS.music, prefs.music ? 'on' : 'off');
     localStorage.setItem(KEYS.sfx, prefs.sfx ? 'on' : 'off');
+    localStorage.setItem(KEYS.voices, prefs.voices);
     localStorage.removeItem(KEYS.legacy);
   } catch {
     /* private browsing: the choice lasts for this visit */
@@ -57,6 +67,7 @@ export function setPrefs(p: Partial<Prefs>) {
   if (ctx && musicBus && sfxBus) {
     musicBus.gain.setTargetAtTime(prefs.music ? 1 : 0, ctx.currentTime, 0.05);
     sfxBus.gain.setTargetAtTime(prefs.sfx ? 1 : 0, ctx.currentTime, 0.05);
+    voiceBus?.gain.setTargetAtTime(prefs.voices === 'muettes' ? 0 : 1, ctx.currentTime, 0.05);
     // a silent page gives the phone's audio back to other apps
     if (!soundOn()) setTimeout(() => !soundOn() && ctx?.state === 'running' && void ctx.suspend(), 250);
   }
@@ -65,7 +76,10 @@ export function setPrefs(p: Partial<Prefs>) {
 }
 
 /** The corner speaker: everything on, or everything off. */
-export const setSound = (v: boolean) => setPrefs({ music: v, sfx: v });
+export const setSound = (v: boolean) => {
+  if (!v && prefs.voices !== 'muettes') voicesBefore = prefs.voices;
+  setPrefs({ music: v, sfx: v, voices: v ? voicesBefore : 'muettes' });
+};
 
 /** Called on every tap and key press: creates or resumes the audio context inside the gesture. */
 export function unlock() {
@@ -98,6 +112,10 @@ export function unlock() {
     sfxBus = ctx.createGain();
     sfxBus.gain.value = prefs.sfx ? 1 : 0;
     sfxBus.connect(room);
+    // voices stay dry and close, as if said at the table
+    voiceBus = ctx.createGain();
+    voiceBus.gain.value = prefs.voices === 'muettes' ? 0 : 1;
+    voiceBus.connect(master);
     // an empty buffer fully unlocks older iPhones
     const b = ctx.createBufferSource();
     b.buffer = ctx.createBuffer(1, 1, 22050);
@@ -172,6 +190,10 @@ export const audioWaiting = () => soundOn() && !!ctx && ctx.state !== 'running' 
 
 export function sfxOut() {
   return prefs.sfx && ctx && sfxBus ? { c: ctx, out: sfxBus as AudioNode } : null;
+}
+
+export function voiceOut() {
+  return prefs.voices !== 'muettes' && ctx && voiceBus ? { c: ctx, out: voiceBus as AudioNode, mode: prefs.voices } : null;
 }
 
 export function musicOut() {

@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "layout": "node --experimental-strip-types scripts/layout.ts"
+    "layout": "node --experimental-strip-types scripts/layout.ts",
+    "voices": "node --experimental-strip-types scripts/voices.ts"
   },
   "dependencies": {
     "@fontsource/bagel-fat-one": "^5.3.0",

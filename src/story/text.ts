@@ -278,3 +278,10 @@ export const DIDDY_LETTERS: Record<ThemeId, string[]> = {
   chardons: ['Là-bas, les gens portent des jupes et pas de chaussettes ! Mystère total.', 'J’ai fait un vingt naturel en éternuant. Personne n’a vu.', 'Diddy'],
   enfers: ['JE L’AI RETROUVÉE !!!', 'Elle était dans la serviette du bain. Elle sent un peu le soufre. Je l’adore.', 'Joyeux Noël. Wouf. Diddy'],
 };
+
+/** What the three of them answer when touched by the fire, on the title screen. */
+export const TITLE_LINES: Record<'ash' | 'jor' | 'did', string[]> = {
+  ash: ['Abracadabroderie !', 'Un point, deux points… croix !', 'Safran-tastique !', 'Joyeux Noël !'],
+  jor: ['Par ma barbe de trois jours !', 'Sarcelle-ment !', 'Ça, c’est de la magie.', 'Le micro est allumé ?'],
+  did: ['Wouf !', 'Wouf wouf !', 'Wouuuf ?'],
+};

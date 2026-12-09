@@ -2373,3 +2373,88 @@ button.star-row:active {
     top: calc(env(safe-area-inset-top) + 6px);
   }
 }
+
+/* ---------- chapter 11 as a tapestry: the places sewn side by side, the camera travelling along ---------- */
+.finale .tapestry {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 16px 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: #e6d7b8;
+  background-image: repeating-linear-gradient(0deg, rgb(120 90 40 / 0.07) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(120 90 40 / 0.07) 0 1px, transparent 1px 4px);
+  -webkit-tap-highlight-color: transparent;
+}
+/* the hems, top and bottom, in running stitch */
+.finale .tapestry::before,
+.finale .tapestry::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  height: 0;
+  border-top: 3px dashed #b8862b;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.finale .tapestry::before {
+  top: 6px;
+}
+.finale .tapestry::after {
+  bottom: 6px;
+}
+.tapestry .strip {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  transition: transform 1.3s cubic-bezier(0.45, 0, 0.2, 1);
+  will-change: transform;
+}
+.tapestry .panel {
+  flex: none;
+  display: block;
+  width: var(--pw);
+  aspect-ratio: 3 / 2;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px #c9b48a, 0 4px 0 3px rgb(60 40 10 / 0.12);
+  opacity: 0.72;
+  transition: opacity 0.9s;
+}
+.tapestry .panel.on {
+  opacity: 1;
+}
+.tapestry .panel .scene {
+  width: 100%;
+  height: 100%;
+}
+.tapestry .panel-linen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #d8c8a4;
+}
+/* between two places, a seam: a column of gold stitches */
+.tapestry .seam {
+  flex: none;
+  align-self: stretch;
+  width: var(--seam);
+  background-image: repeating-linear-gradient(to bottom, #b8862b 0 7px, transparent 7px 13px);
+  background-size: 3px 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.85;
+}
+.finale .tapestry-page .page-text {
+  cursor: pointer;
+  animation: k-fade 0.6s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tapestry .strip {
+    transition: none;
+  }
+}

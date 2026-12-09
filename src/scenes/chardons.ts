@@ -11,7 +11,7 @@
  */
 import { Grid, rng } from '../art/grid.ts';
 import { ASH_BACK, JOR_BACK } from '../art/backs.ts';
-import { SPRITES } from '../art/sprites.ts';
+import { DOLLS, drawPose, mouthOpen } from '../art/dolls/index.ts';
 import { brushes, phase, run, type Hit, type LivingScene, type Pt, type SceneState } from './kit.ts';
 
 export const W = 160;
@@ -31,9 +31,8 @@ const turn = (rows: string[], head: number, dx: number) => rows.map((r, i) => (i
 const ASH_TURN = turn(ASH_BACK, 16, 1);
 const JOR_TURN = turn(JOR_BACK, 15, -1);
 
-const DIDDY = SPRITES.diddy;
-const DIDDY_WAG = DIDDY.map((r, i) => (i === 10 ? r.slice(0, 16) + '.RR.' : i === 11 ? r.slice(0, 16) + 'RRCR' : r));
-const DIDDY_BLINK = DIDDY.map((r, i) => (i === 6 ? r.replace(/K/g, 'R') : r));
+/** Diddy's height in scene stitches (his doll is stitched twice as finely) */
+const DIDDY_H = DOLLS.did.h / 2;
 
 /** A piper in the gardens, kilt and drones, small and far. */
 const PIPER = ['..K.K', '.KKKK', '.LL.K', 'KKKKK', 'KBBK.', '.KK..', '8888.', '8@88.', '.L.L.', '.K.K.'];
@@ -525,8 +524,7 @@ function draw(ctx: CanvasRenderingContext2D, t: number, s: number, { taps, progr
   const asleep = !!nap && pet > 2 && fin > 9;
   const blink = asleep || phase(t, 5.3, 1) < 0.04 || (pet < 0.5 && pet > 0.2);
   const wag = !asleep && (phase(t, 0.9) < 0.5 || pet < 1.5);
-  const d = blink ? DIDDY_BLINK : wag ? DIDDY_WAG : DIDDY;
-  sprite(d, blink ? 'did-b' : wag ? 'did-w' : 'did', 104, LEDGE + 1 - DIDDY.length - (pet < 0.3 ? 2 : 0));
+  drawPose(ctx, 'did', blink ? 'blink' : wag ? 'wag' : 'idle', 104, LEDGE + 1 - DIDDY_H - (pet < 0.3 ? 2 : 0), s, false, mouthOpen('did'));
   if (pet < 1) dots([[108, LEDGE - 18], [116, LEDGE - 19], [112, LEDGE - 21]], 'y', 1 - pet);
   if (asleep) b.zzz(118, LEDGE - 20);
 
@@ -593,7 +591,7 @@ export const CHARDONS: LivingScene = {
   H,
   focus: { x: 38, y: 0, w: 92, h: 84 },
   hits: HITS,
-  diddy: () => ({ x: 104 + 10, y: LEDGE + 1 - DIDDY.length + 9.5 }),
+  diddy: () => ({ x: 104 + 10, y: LEDGE + 1 - DIDDY_H + 9.5 }),
   label: 'Une nuit d’été au pied de la citadelle sur son rocher. Ashaël et Jorren, de dos, accoudés à une terrasse ; au-dessus de l’esplanade flotte le dé des bardes.',
   draw,
 };

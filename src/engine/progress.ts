@@ -143,6 +143,35 @@ export function withIsland(save: Save, id: string, st: PlayState, done: boolean,
   };
 }
 
+/**
+ * Everything, as on the first day: the voyage, the souvenirs, the settings. An empty save goes into both stores first,
+ * and the IndexedDB copy is waited for: otherwise the next launch would bring the old voyage back from it. Then every
+ * other `kaelith:` key goes (comfort, sound, voices, the home-screen flag), here and in the session. The offline copy
+ * of the game itself is not the player's data and stays. Only this browser's copy of the book is cleared.
+ */
+export async function wipeAll(): Promise<void> {
+  const raw = JSON.stringify({ islands: {} } satisfies Save);
+  try {
+    localStorage.setItem(KEY, raw);
+  } catch {
+    /* unavailable: nothing to clear here */
+  }
+  await backupWrite(KEY, raw);
+  for (const store of [() => localStorage, () => sessionStorage]) {
+    try {
+      const st = store();
+      const keys: string[] = [];
+      for (let i = 0; i < st.length; i++) {
+        const k = st.key(i);
+        if (k?.startsWith('kaelith:') && k !== KEY) keys.push(k);
+      }
+      for (const k of keys) st.removeItem(k);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 /** A new voyage: the islands and the story start again, the souvenirs (badges, the opening) are kept. */
 export function resetSave(prev?: Save): Save {
   const kept: Save = {

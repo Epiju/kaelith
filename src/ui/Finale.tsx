@@ -1,8 +1,10 @@
+import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Stitched } from '../art/Stitched.tsx';
 import { sfx, useMusic } from '../audio/sound.ts';
+import { say as speak, stopVoice } from '../audio/voice.ts';
 import { BOOK } from '../data.ts';
-import { Scene } from '../story/scenes.tsx';
+import { Scene, type SceneId } from '../story/scenes.tsx';
 import { CHRISTMAS, FINALE, GOLD_PS } from '../story/text.ts';
 import { GOLD_SHOWN } from '../game/gold.ts';
 import { LetterPaper } from './Letter.tsx';
@@ -11,8 +13,10 @@ import { ShareButton } from './ShareButton.tsx';
 import { EmbroideryBack } from './EmbroideryBack.tsx';
 
 /**
- * Chapter 11: the page Jorren writes, one short page at a time under its scene, turned by a tap (never on its own),
- * the words she found stitched in gold. Then a letter from Julien to Alice.
+ * Chapter 11: the page Jorren writes, embroidered as one long tapestry. Its places are sewn side by side, a seam
+ * between each; the camera travels along the strip from one place to the next, and Jorren reads each page aloud,
+ * the words she found stitched in gold. A tap goes on (never on its own). At the end of the strip, a letter from
+ * Julien to Alice.
  */
 
 /** A page's text, its [[found words]] in gold thread. */
@@ -56,6 +60,57 @@ function HeartRain() {
   );
 }
 
+/** The pages grouped by place: consecutive pages in the same place share one panel of the tapestry. */
+const PANELS = FINALE.reduce<{ scene: SceneId; pages: number[] }[]>((acc, f, k) => {
+  const last = acc[acc.length - 1];
+  if (last && last.scene === f.scene) last.pages.push(k);
+  else acc.push({ scene: f.scene, pages: [k] });
+  return acc;
+}, []);
+const PANEL_OF = FINALE.map((_, k) => PANELS.findIndex((g) => g.pages.includes(k)));
+const SEAM = 26;
+
+/**
+ * The strip: every place in a row, the one being read in the middle, its neighbours peeking in at the edges.
+ * Only the place in view and its two neighbours are alive; the others wait as bare linen until the camera comes.
+ */
+function Tapestry({ page, onNext }: { page: number; onNext: () => void }) {
+  const box = useRef<HTMLButtonElement>(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(el.clientWidth));
+    ro.observe(el);
+    setW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  const cur = PANEL_OF[page] ?? 0;
+  const pw = Math.round(w * (w > 700 ? 0.78 : 0.84));
+  // within one place, the camera still drifts a little from page to page
+  const within = PANELS[cur]!.pages.indexOf(page);
+  const drift = (within % 2 ? -1 : 1) * Math.min(14, w * 0.02) * (within ? 1 : 0);
+  const x = (w - pw) / 2 - cur * (pw + SEAM) + drift;
+  return (
+    <button type="button" class="tapestry" ref={box} onClick={onNext} aria-label="Page suivante" style={{ '--pw': `${pw}px`, '--seam': `${SEAM}px` }}>
+      <span class="strip" style={{ transform: `translateX(${Math.round(x)}px)` }}>
+        {PANELS.map((g, k) => {
+          const near = Math.abs(k - cur) <= 1;
+          const progress = FINALE[k === cur ? page : k < cur ? g.pages[g.pages.length - 1]! : g.pages[0]!]!.progress ?? 1;
+          return (
+            <Fragment key={k}>
+              {k > 0 && <span class="seam" aria-hidden="true" />}
+              <span class={k === cur ? 'panel on' : 'panel'} aria-hidden={k !== cur}>
+                {near && w > 0 ? <Scene id={g.scene} progress={progress} /> : <span class="panel-linen" />}
+              </span>
+            </Fragment>
+          );
+        })}
+      </span>
+    </button>
+  );
+}
+
 const DODGE = ['Pas tout de suite…', 'Encore un petit peu ?', 'Diddy l’a léché. Bon, d’accord.'];
 
 export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: () => void; share?: () => string }) {
@@ -84,10 +139,18 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
 
   useMusic('lullaby');
   const first = useRef(true);
+  const shown = useRef(0);
   useEffect(() => {
+    const moved = !first.current && PANEL_OF[i] !== PANEL_OF[shown.current];
     if (first.current) first.current = false;
     else sfx.page();
+    shown.current = i;
+    if (i >= FINALE.length) return void stopVoice();
+    // Jorren reads his page, once the camera has come to its place
+    const t = setTimeout(() => void speak('jorren', FINALE[i]!.text), moved ? 1300 : 450);
+    return () => clearTimeout(t);
   }, [i]);
+  useEffect(() => () => stopVoice(), []);
 
   // a page turns only when she asks; a double tap does not skip one
   const turned = useRef(0);
@@ -134,12 +197,12 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
             {back && <EmbroideryBack onClose={() => setBack(false)} />}
           </>
         ) : (
-          <button type="button" class="page" key={i} onClick={next} aria-label="Page suivante">
-            <Scene id={page.scene} progress={page.progress} />
-            <p class="page-text">
+          <div class="page tapestry-page">
+            <Tapestry page={i} onNext={next} />
+            <p class="page-text" key={i} onClick={next}>
               <Written text={page.text} />
             </p>
-          </button>
+          </div>
         )}
 
         <nav class="finale-nav" aria-label="Lecture">

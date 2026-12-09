@@ -9,6 +9,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { AnimName, Who } from '../art/actor.ts';
 import { TAVERN_BAR_S, TAVERN_INTRO_S } from '../audio/music.ts';
+import { say as speak, stopVoice } from '../audio/voice.ts';
 import { BEPPU } from '../scenes/beppu.ts';
 import { BRUME } from '../scenes/brume.ts';
 import { CHARDONS } from '../scenes/chardons.ts';
@@ -68,7 +69,8 @@ export function walkOn(u: number) {
     const v = u - delay;
     if (v < 0) return null;
     if (v < dur) return { who, x: from + speed * v, anim: 'walk' as AnimName, t: v * PACE };
-    if (who === 'did') return { who, x: to, anim: (u > WAVE_AT + 0.5 && u < WAVE_AT + 2.45 ? 'sneeze' : 'idle') as AnimName, t: u > WAVE_AT + 0.5 ? u - WAVE_AT - 0.5 : v - dur };
+    // Diddy sneezes once Ashaël has wished us a merry Christmas
+    if (who === 'did') return { who, x: to, anim: (u > WAVE_AT + 1 && u < WAVE_AT + 2.95 ? 'sneeze' : 'idle') as AnimName, t: u > WAVE_AT + 1 ? u - WAVE_AT - 1 : v - dur };
     return { who, x: to, anim: (u > WAVE_AT ? 'wave' : 'idle') as AnimName, t: u > WAVE_AT ? u - WAVE_AT : v - dur };
   }).filter((c): c is NonNullable<typeof c> => !!c);
 }
@@ -134,7 +136,10 @@ export function IntroFilm({
       const shot = SHOTS[T >= FILM_END ? SHOTS.length - 1 : k]!;
       if (k !== shown) {
         shown = k;
-        onCaption(SHOTS[k]?.caption);
+        const line = SHOTS[k]?.caption;
+        onCaption(line);
+        // Jorren tells the story, at the tavern
+        if (line && T < FILM_END) void speak('jorren', line);
       }
       const dpr = c.width / size.w;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -164,6 +169,7 @@ export function IntroFilm({
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      stopVoice();
     };
   }, []);
   return (

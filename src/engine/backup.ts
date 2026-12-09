@@ -18,14 +18,19 @@ function open(): Promise<IDBDatabase | null> {
   });
 }
 
-export async function backupWrite(key: string, value: string) {
+/** Writes the copy; resolves once IndexedDB has really kept it (or refused), so a reload cannot cut it short. */
+export async function backupWrite(key: string, value: string): Promise<void> {
   const db = await open();
   if (!db) return;
-  try {
-    db.transaction(STORE, 'readwrite').objectStore(STORE).put(value, key);
-  } catch {
-    /* ignore */
-  }
+  await new Promise<void>((resolve) => {
+    try {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(value, key);
+      tx.oncomplete = tx.onerror = tx.onabort = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
 }
 
 export async function backupRead(key: string): Promise<string | null> {
