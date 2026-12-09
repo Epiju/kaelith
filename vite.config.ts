@@ -43,8 +43,7 @@ export default defineConfig({
       manifest: false,
       workbox: {
         // French only needs the Latin subsets of the fonts
-        // the heroes' recorded lines too (about 4.6 MB), so the voices work on a plane
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}', '**/*-latin-[0-9]*.woff2', 'voix/*.mp3'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}', '**/*-latin-[0-9]*.woff2'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [{ urlPattern: /\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'fonts' } }],

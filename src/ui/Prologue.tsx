@@ -25,7 +25,7 @@ export function Prologue({ onDone }: { onDone: () => void }) {
       <SoundToggle />
       <div class="story-inner">
         {open ? (
-          <LetterPaper letter={PROLOGUE} />
+          <LetterPaper letter={PROLOGUE} voice="jorren" />
         ) : (
           <>
             <p class="kicker">Oriandre, le vent se lève</p>

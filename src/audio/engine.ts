@@ -8,8 +8,8 @@ const KEYS = { music: 'kaelith:music', sfx: 'kaelith:sfx', voices: 'kaelith:voic
 /** overall level: phone speakers are small */
 const LOUDNESS = 1.5;
 
-/** the heroes' voices: read aloud (recorded lines), babbled, or silent */
-export type VoiceMode = 'lues' | 'babillage' | 'muettes';
+/** the heroes' voices: their make-believe French, or silence */
+export type VoiceMode = 'babillage' | 'muettes';
 
 export interface Prefs {
   music: boolean;
@@ -24,7 +24,7 @@ let musicBus: GainNode | null = null;
 let sfxBus: GainNode | null = null;
 let voiceBus: GainNode | null = null;
 /** the voices as they were before the corner speaker silenced everything */
-let voicesBefore: VoiceMode = 'lues';
+let voicesBefore: VoiceMode = 'babillage';
 const listeners = new Set<(p: Prefs) => void>();
 const unlockListeners = new Set<() => void>();
 
@@ -34,10 +34,11 @@ function readPrefs(): Prefs {
     const m = localStorage.getItem(KEYS.music);
     const s = localStorage.getItem(KEYS.sfx);
     const v = localStorage.getItem(KEYS.voices);
-    const voices: VoiceMode = v === 'babillage' || v === 'muettes' || v === 'lues' ? v : legacyOff ? 'muettes' : 'lues';
+    // ("lues", read aloud, was a choice for a while: it is the voices on)
+    const voices: VoiceMode = v === 'muettes' || (!v && legacyOff) ? 'muettes' : 'babillage';
     return { music: m ? m === 'on' : !legacyOff, sfx: s ? s === 'on' : !legacyOff, voices };
   } catch {
-    return { music: true, sfx: true, voices: 'lues' };
+    return { music: true, sfx: true, voices: 'babillage' };
   }
 }
 
@@ -193,7 +194,7 @@ export function sfxOut() {
 }
 
 export function voiceOut() {
-  return prefs.voices !== 'muettes' && ctx && voiceBus ? { c: ctx, out: voiceBus as AudioNode, mode: prefs.voices } : null;
+  return prefs.voices !== 'muettes' && ctx && voiceBus ? { c: ctx, out: voiceBus as AudioNode } : null;
 }
 
 export function musicOut() {

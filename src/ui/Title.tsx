@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnimName, Who } from '../art/actor.ts';
 import { StitchedLogo } from '../art/Logo.tsx';
 import { StitchG } from '../art/Stitched.tsx';
-import { audioReady, getPrefs, music, onSoundChange, setPrefs, sfx, useMusic, type Prefs, type VoiceMode } from '../audio/sound.ts';
+import { audioReady, getPrefs, music, onSoundChange, setPrefs, sfx, useMusic, type Prefs } from '../audio/sound.ts';
 import { BOOK } from '../data.ts';
 import { brushes, type Hit, type SceneState } from '../scenes/kit.ts';
 import { LivingView } from '../scenes/LivingView.tsx';
@@ -79,27 +79,6 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
         <span class="toggle-knob" />
       </span>
     </button>
-  );
-}
-
-/** The heroes' voices: the story read aloud, a babble in their own voices, or silence. */
-function VoicePicker({ mode, onChange }: { mode: VoiceMode; onChange: (v: VoiceMode) => void }) {
-  const opts: [VoiceMode, string][] = [
-    ['lues', 'Lues'],
-    ['babillage', 'Babillage'],
-    ['muettes', 'Muettes'],
-  ];
-  return (
-    <div class="toggle voice-pick" role="radiogroup" aria-label="Voix des héros">
-      <span>Voix</span>
-      <span class="seg">
-        {opts.map(([v, label]) => (
-          <button key={v} type="button" role="radio" aria-checked={mode === v} class={mode === v ? 'on' : ''} onClick={() => (onChange(v), sfx.tap(), v !== 'muettes' && void speakLine(v === 'lues' ? 'ashael' : 'jorren', v === 'lues' ? 'Joyeux Noël !' : 'Par ma barbe de trois jours !'))}>
-            {label}
-          </button>
-        ))}
-      </span>
-    </div>
   );
 }
 
@@ -288,7 +267,11 @@ function Options({
         <h2 id="opt-title">Options</h2>
         <Toggle label="Musique" on={prefs.music} onChange={(v) => setPrefs({ music: v })} />
         <Toggle label="Effets sonores" on={prefs.sfx} onChange={(v) => setPrefs({ sfx: v })} />
-        <VoicePicker mode={prefs.voices} onChange={(v) => setPrefs({ voices: v })} />
+        <Toggle
+          label="Voix des héros"
+          on={prefs.voices !== 'muettes'}
+          onChange={(v) => (setPrefs({ voices: v ? 'babillage' : 'muettes' }), v && void speakLine('ashael', 'Joyeux Noël !'))}
+        />
         <Toggle label="Grand texte" on={big} onChange={(v) => setComfort('big', v)} />
         <Toggle label="Mode tout doux (lettres fausses signalées)" on={gentle} onChange={(v) => setComfort('gentle', v)} />
         {touchDevice() && <Toggle label="Vibrations du clavier" on={haptics} onChange={(v) => setComfort('haptics', v)} />}

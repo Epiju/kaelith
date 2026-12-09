@@ -14,10 +14,10 @@ import { GOLD_SHOWN, goldLetters } from '../game/gold.ts';
 
 /** Diddy's letters, one after each island finished: the newest first. Opening the box marks them read. */
 function Mailbox({ ids, onClose }: { ids: ThemeId[]; onClose: () => void }) {
-  // Diddy reads his newest letter out loud, signature and all
+  // Diddy says the start of his newest letter
   useEffect(() => {
     const newest = ids[ids.length - 1];
-    if (newest) void sayAll('diddy', DIDDY_LETTERS[newest]);
+    if (newest) void sayAll('diddy', DIDDY_LETTERS[newest].slice(0, 2));
     return () => stopVoice('diddy');
   }, []);
   return (

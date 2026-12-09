@@ -21,7 +21,7 @@ import { ProgressPicture } from './pictures.tsx';
 import { ChapterCard, IslandOutro } from './StoryCards.tsx';
 import { setVoicing, sfx } from '../audio/sound.ts';
 import { bandFor } from '../audio/bands.ts';
-import { readLength, say as speak, stopVoice } from '../audio/voice.ts';
+import { lineLength, say as speak, stopVoice } from '../audio/voice.ts';
 import { IslandFinale } from './IslandFinale.tsx';
 import { Balloon } from './Balloon.tsx';
 import { DiddySays, type SayAt } from './DiddySays.tsx';
@@ -379,12 +379,11 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
         ...comboLine(combo.current),
         at: Date.now(),
       });
-      // Ashaël reads it; it stays long enough to read it (about fifteen letters a second) or to hear it, never forever
+      // Ashaël tells it; it stays long enough to read it (about fifteen letters a second) and to hear it, never forever
       const frag = pz.wordById.get(id)!.fragment;
-      const heard = readLength('ashael', frag) / 1000;
       momentId.current = id;
       void speak('ashael', frag);
-      later(heard ? Math.min(30, heard + 0.8) : Math.min(10, Math.max(4.5, frag.length / 16 + 1.5)), () => closeMoment(id));
+      later(Math.min(14, Math.max(4.5, frag.length / 16 + 1.5, lineLength('ashael', frag) / 1000 + 0.6)), () => closeMoment(id));
     }
   }, [st]);
 
@@ -533,7 +532,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     hintN.current = n;
     void speak('diddy', word.hint);
     // long enough to read it (about a second for every fifteen letters) or to hear it, then it goes; the clue bar keeps it
-    later(Math.max(4.5, word.hint.length / 15 + 2, readLength('diddy', word.hint) / 1000 + 0.8), () => closeSay(n));
+    later(Math.max(4.5, word.hint.length / 15 + 2, lineLength('diddy', word.hint) / 1000 + 0.8), () => closeSay(n));
   };
 
   /** The grid starts over: every letter goes, and the little states that went with them. */

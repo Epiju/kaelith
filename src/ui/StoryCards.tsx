@@ -3,7 +3,7 @@ import { voyageLink } from '../game/share.ts';
 import { useEffect, useState } from 'preact/hooks';
 import { StitchG } from '../art/Stitched.tsx';
 import { sfx } from '../audio/sound.ts';
-import { say as speak, sayAll, stopVoice, type Speaker } from '../audio/voice.ts';
+import { sayAll, sayInTurn, stopVoice, type Speaker } from '../audio/voice.ts';
 import type { Island } from '../data.ts';
 import { Scene } from '../story/scenes.tsx';
 import { CHAPTER_CARDS, OUTROS, SPELLS } from '../story/text.ts';
@@ -13,8 +13,8 @@ export function ChapterCard({ island, onClose, onRestart }: { island: Island; on
   const card = CHAPTER_CARDS[island.id];
   useEffect(() => {
     sfx.page();
-    // Ashaël reads the chapter's opening, a moment after the page turns
-    const t = setTimeout(() => void sayAll('ashael', card.lines), 600);
+    // Ashaël says a word of the chapter's opening, a moment after the page turns
+    const t = setTimeout(() => void sayAll('ashael', card.lines.slice(0, 1)), 600);
     return () => (clearTimeout(t), stopVoice());
   }, []);
   return (
@@ -73,23 +73,10 @@ export function IslandOutro({
     // the stars light up one by one, each a note higher
     const st = Array.from({ length: stars }, (_, k) => setTimeout(() => (setLit(k + 1), sfx.star(k)), (STARS_AT + k * 0.45) * 1000));
     if (stars === 3) st.push(setTimeout(() => sfx.tada(), (STARS_AT + 1.5) * 1000));
-    // the lines, read in their own voices as they appear (Ashaël tells, Jorren and she speak), then the spell;
-    // a line waits for the one before it to end
-    let alive = true;
-    const t0 = performance.now();
-    void (async () => {
-      const lines: [Speaker, string, number][] = [...outro.beats.map((b) => [b.voice ?? 'ashael', b.text, b.at + 0.3] as [Speaker, string, number]), ['ashael', SPELLS[island.id].text, last + 1.6]];
-      for (const [who, text, at] of lines) {
-        const wait = at * 1000 - (performance.now() - t0);
-        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-        if (!alive) return;
-        await speak(who, text);
-        if (!alive) return;
-      }
-    })();
+    // what they say, in their own voices as it appears, after a word of Ashaël's telling (not the whole of it)
+    const quiet = sayInTurn(outro.beats.filter((b, k) => k === 0 || b.voice).map((b) => [b.voice ?? 'ashael', b.text, b.at + 0.3] as [Speaker, string, number]));
     return () => {
-      alive = false;
-      stopVoice();
+      quiet();
       [t, ...st].forEach(clearTimeout);
     };
   }, []);

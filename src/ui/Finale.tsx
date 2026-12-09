@@ -180,6 +180,7 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
             </div>
             <LetterPaper
               letter={CHRISTMAS}
+              voice="jorren"
               start={0.6}
               step={1.6}
               ps={

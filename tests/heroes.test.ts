@@ -3,10 +3,9 @@ import { compose, placed, TOP, type Doll } from '../src/art/dolls/model.ts';
 import ash from '../src/art/dolls/ash.json';
 import did from '../src/art/dolls/did.json';
 import jor from '../src/art/dolls/jor.json';
-import index from '../src/audio/voices.json';
-import { lineKey, spokenText } from '../src/audio/voiceKey.ts';
+import { gist, song, syllables, type Speaker } from '../src/audio/voice.ts';
 import book from '../content/islands.json';
-import { CHAPTER_CARDS, DIDDY_LETTERS, FINALE, OUTROS } from '../src/story/text.ts';
+import { CHAPTER_CARDS, CHRISTMAS, DIDDY_LETTERS, FINALE, OUTROS, PROLOGUE } from '../src/story/text.ts';
 
 const DOLLS = [jor, ash, did] as unknown as Doll[];
 
@@ -39,24 +38,49 @@ describe('the heroes as dolls', () => {
 });
 
 describe('the voices', () => {
-  const idx = index as unknown as Record<string, [number, string]>;
-  it('names a line by its words, whatever the quotes, spaces and gold markers', () => {
-    expect(spokenText('« Elle les retrouvera,  dit-il. »')).toBe('Elle les retrouvera, dit-il.');
-    expect(lineKey('jorren', 'le [[grimoire]] l’attendait')).toBe(lineKey('jorren', "le grimoire l'attendait"));
-    expect(lineKey('jorren', 'Oui.')).not.toBe(lineKey('ashael', 'Oui.'));
+  /** every line the heroes say, with who says it */
+  const lines: [Speaker, string][] = [];
+  for (const isl of (book as { islands: { words: { hint?: string; fragment?: string }[] }[] }).islands)
+    for (const w of isl.words) {
+      if (w.hint) lines.push(['diddy', w.hint]);
+      if (w.fragment) lines.push(['ashael', w.fragment]);
+    }
+  for (const c of Object.values(CHAPTER_CARDS)) for (const l of c.lines) lines.push(['ashael', l]);
+  for (const o of Object.values(OUTROS)) for (const b of o.beats) lines.push([b.voice ?? 'ashael', b.text]);
+  for (const f of FINALE) lines.push(['jorren', f.text]);
+  for (const l of Object.values(DIDDY_LETTERS)) for (const t of l) lines.push(['diddy', t]);
+  for (const L of [PROLOGUE, CHRISTMAS]) for (const t of [L.greeting, ...L.lines, L.signature]) lines.push(['jorren', t]);
+
+  it('hears French syllables, word ends and phrase ends', () => {
+    const s = syllables('Joyeux Noël, mon amour ?');
+    expect(s.map((x) => x.v).join(' ')).toBe('a eu o è on a ou');
+    expect(s.filter((x) => x.wordEnd).length).toBe(4);
+    expect(s.map((x) => x.stop ?? '').join('')).toBe(',?');
   });
-  it('has a recording for every scripted line (after a text change: npm run voices)', () => {
-    const missing: string[] = [];
-    const need = (who: 'jorren' | 'ashael' | 'diddy', text: string) => !idx[lineKey(who, text)] && missing.push(`${who}: ${text.slice(0, 50)}`);
-    for (const isl of (book as { islands: { words: { hint?: string; fragment?: string }[] }[] }).islands)
-      for (const w of isl.words) {
-        if (w.hint) need('diddy', w.hint);
-        if (w.fragment) need('ashael', w.fragment);
+  it('sings every line on a cheerful scale, never too low nor shrill, and the same way every time', () => {
+    const G = [0, 2, 4, 7, 9];
+    for (const [who, text] of lines) {
+      const { notes } = song(who, text);
+      expect(notes.length, text).toBeGreaterThan(0);
+      for (const n of notes) {
+        const semis = Math.round(12 * Math.log2(n.f / 196));
+        expect(G, `${who} ${n.f.toFixed(0)} Hz in "${text.slice(0, 30)}"`).toContain(((semis % 12) + 12) % 12);
+        expect(n.f).toBeGreaterThanOrEqual(150);
+        expect(n.f).toBeLessThanOrEqual(1200);
       }
-    for (const c of Object.values(CHAPTER_CARDS)) for (const l of c.lines) need('ashael', l);
-    for (const o of Object.values(OUTROS)) for (const b of o.beats) need(b.voice ?? 'ashael', b.text);
-    for (const f of FINALE) need('jorren', f.text);
-    for (const l of Object.values(DIDDY_LETTERS)) for (const t of l) need('diddy', t);
-    expect(missing).toEqual([]);
+      expect(song(who, text)).toEqual(song(who, text));
+    }
+  });
+  it('says the gist of a line, not the whole page: a second or two at most', () => {
+    for (const [who, text] of lines) {
+      const { total } = song(who, text);
+      expect(total, text.slice(0, 40)).toBeLessThan(2.2);
+    }
+  });
+  it('keeps short lines whole, and a long line its tune: a question still rises at the end', () => {
+    expect(song('jorren', 'Par ma barbe de trois jours !').notes.length).toBe(6);
+    const g = gist(syllables('Elle était dans la serviette du bain, elle sent un peu le soufre, tu crois que je peux la garder ?'), 9);
+    expect(g.length).toBeLessThanOrEqual(9);
+    expect(g[g.length - 1]!.stop).toBe('?');
   });
 });

@@ -1,7 +1,7 @@
 # Chapitre 11
 
 Crosswords for Christmas, from the world of *Les Aventures des Kawaii Wizards*.
-There are six islands, each with its own grid. The first four follow her novel (chapters 1 to 3, 4 to 8, 9, then 10 and the epilogue); the last two are new pages, the far lands of chapter 11: the Citadel of Thistles (a summer night at the castle, with the bards and their die) and the Seven Hells (the steaming city, Christmas Eve, the stone bath on the balcony). After the last one comes chapter 11 itself: the page Jorren writes (the summer up north, Christmas in the land of steam), fourteen short pages embroidered as one long tapestry that the camera travels along at each tap while Jorren reads them, the words found in the grids stitched in gold, then the letter.
+There are six islands, each with its own grid. The first four follow her novel (chapters 1 to 3, 4 to 8, 9, then 10 and the epilogue); the last two are new pages, the far lands of chapter 11: the Citadel of Thistles (a summer night at the castle, with the bards and their die) and the Seven Hells (the steaming city, Christmas Eve, the stone bath on the balcony). After the last one comes chapter 11 itself: the page Jorren writes (the summer up north, Christmas in the land of steam), fourteen short pages embroidered as one long tapestry that the camera travels along at each tap while Jorren tells them, the words found in the grids stitched in gold, then the letter.
 
 Everything is in French. The app is built for phones and also plays on a computer. Once opened, it works offline (a service worker keeps the whole book), and progress is kept in the browser, with a second copy in IndexedDB in case Safari clears the first.
 
@@ -134,16 +134,16 @@ From 900 pixels wide, the puzzle shows its chapter's scene framed on the left an
 
 ## Sound
 
-The music and effects are made in the browser (`src/audio/`); the only audio files are the heroes' recorded lines:
+All the sound is made in the browser (`src/audio/`), so there are no audio files:
 
 - `engine.ts`: the audio context, two buses (music, effects) and the instruments;
 - `music.ts`: the tavern ballad (tin whistle and lute over a harmonium, an old record crackling under it, in three-four; the opening film is cut on its bars, and it plays on in the menu and the map), the lullaby of the letters and chapter 11, and the older bouncy title theme;
 - `sfx.ts`: the effects, named after what happens (keys, words found, hints, stars, badges, Diddy's bark and sneeze, the heroes' babble, the islands' finales and fanfares, the tavern crowd's « ohhh » at a wrong last word…);
 - `bands.ts`: each island plays the same ballad with its own band (a music box in the mist, the inn's fireside band, porcelain bells in the port, a harp for the grimoire, the whole session with drums for the bards, chimes over the hot springs). The band grows with the words found, and the letters typed follow the ballad's chords.
 
-- `voice.ts`: **the heroes' voices**. Every scripted line is read aloud in French: Diddy gives his hints and reads his letters, Ashaël (who writes their adventures) reads the story lines, the chapter cards and the island endings, Jorren tells the opening film and reads chapter 11. The lines are recorded in advance by `npm run voices` (`scripts/voices.ts`: eSpeak NG with the MBROLA fr1 and fr4 voices, then ffmpeg pitches them for each hero and crunches them like an old game) into `public/voix/`, with their loudness in `src/audio/voices.json`, so mouths open and close with the words. A line without a recording (a rewritten one, until the script runs again) is babbled instead: one little sung vowel per French syllable. Options › Voix: *Lues*, *Babillage* or *Muettes*. After changing any text, run `npm run voices` (it only records what changed; a test fails until it has run).
+- `voice.ts`: **the heroes' voices**, a make-believe French that never says a real word. Every syllable of a line becomes a little round sung note (an ocarina for Jorren, a flute for Ashaël, a « bip » for Diddy) with a soft click or hush for its consonant; the notes keep French rhythm (even syllables, the last one of a phrase held) and its tune (climbing through a phrase, rising at a comma or a question, settling at a full stop), all on a major pentatonic scale, so it always sounds cheerful. A hero says the gist of a line, never the whole page (a dozen syllables at most: the first phrase, kept by its beginning and its end, and the line's own ending, so a question still rises): about a second or two, the text is there to be read. Diddy says his hints and the start of his letters, Ashaël (who writes their adventures) the story lines, the opening of each chapter card and of each island ending, Jorren the opening film, the pages of chapter 11 and the greeting, first line and signature of Julien's two letters. Mouths open and close with the notes, and the music steps back while they talk. Options › « Voix des héros » turns them off.
 
-On iPhone it starts after the first tap and plays even when the phone is on silent. Music, effects and voices can be set separately in Options, and the choices are remembered.
+On iPhone it starts after the first tap and plays even when the phone is on silent. Music, effects and voices can be turned off separately in Options, and the choices are remembered.
 
 ## Where things are
 
@@ -167,7 +167,6 @@ On iPhone it starts after the first tap and plays even when the phone is on sile
 | `src/offline.ts`, `src/engine/backup.ts` | The service worker's updates, the IndexedDB copy of the save |
 | `src/styles/game.css` | Title, menu, rules, album, rewards and transitions |
 | `scripts/layout.ts` | Builds the grids from `content/islands.json` |
-| `scripts/voices.ts`, `public/voix/` | Records the heroes' lines (`npm run voices`) |
 
 ## Publishing
 
