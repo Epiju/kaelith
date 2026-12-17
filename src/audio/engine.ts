@@ -17,14 +17,18 @@ export interface Prefs {
   voices: VoiceMode;
 }
 
-let prefs: Prefs = readPrefs();
+const muted: Prefs = { music: false, sfx: false, voices: 'muettes' };
+const defaults: Prefs = { music: true, sfx: true, voices: 'babillage' };
+let mix = readPrefs();
+let prefs = mix;
+try {
+  if (localStorage.getItem('kaelith:muted') === '1') prefs = muted;
+} catch { /* no stored preferences */ }
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let musicBus: GainNode | null = null;
 let sfxBus: GainNode | null = null;
 let voiceBus: GainNode | null = null;
-/** the voices as they were before the corner speaker silenced everything */
-let voicesBefore: VoiceMode = 'babillage';
 const listeners = new Set<(p: Prefs) => void>();
 const unlockListeners = new Set<() => void>();
 
@@ -38,7 +42,7 @@ function readPrefs(): Prefs {
     const voices: VoiceMode = v === 'muettes' || (!v && legacyOff) ? 'muettes' : 'babillage';
     return { music: m ? m === 'on' : !legacyOff, sfx: s ? s === 'on' : !legacyOff, voices };
   } catch {
-    return { music: true, sfx: true, voices: 'babillage' };
+    return defaults;
   }
 }
 
@@ -56,15 +60,21 @@ export function onUnlock(f: () => void) {
 }
 
 export function setPrefs(p: Partial<Prefs>) {
-  prefs = { ...prefs, ...p };
+  mix = { ...prefs, ...p };
   try {
-    localStorage.setItem(KEYS.music, prefs.music ? 'on' : 'off');
-    localStorage.setItem(KEYS.sfx, prefs.sfx ? 'on' : 'off');
-    localStorage.setItem(KEYS.voices, prefs.voices);
+    localStorage.removeItem('kaelith:muted');
+    localStorage.setItem(KEYS.music, mix.music ? 'on' : 'off');
+    localStorage.setItem(KEYS.sfx, mix.sfx ? 'on' : 'off');
+    localStorage.setItem(KEYS.voices, mix.voices);
     localStorage.removeItem(KEYS.legacy);
   } catch {
     /* private browsing: the choice lasts for this visit */
   }
+  applyMix(mix);
+}
+
+function applyMix(next: Prefs) {
+  prefs = next;
   if (ctx && musicBus && sfxBus) {
     musicBus.gain.setTargetAtTime(prefs.music ? 1 : 0, ctx.currentTime, 0.05);
     sfxBus.gain.setTargetAtTime(prefs.sfx ? 1 : 0, ctx.currentTime, 0.05);
@@ -76,10 +86,13 @@ export function setPrefs(p: Partial<Prefs>) {
   listeners.forEach((f) => f(prefs));
 }
 
-/** The corner speaker: everything on, or everything off. */
+/** The speaker silences everything without overwriting individual choices. */
 export const setSound = (v: boolean) => {
-  if (!v && prefs.voices !== 'muettes') voicesBefore = prefs.voices;
-  setPrefs({ music: v, sfx: v, voices: v ? voicesBefore : 'muettes' });
+  if (v) return setPrefs(mix.music || mix.sfx || mix.voices !== 'muettes' ? mix : defaults);
+  try {
+    localStorage.setItem('kaelith:muted', '1');
+  } catch { /* mute for this visit */ }
+  applyMix(muted);
 };
 
 /** Called on every tap and key press: creates or resumes the audio context inside the gesture. */

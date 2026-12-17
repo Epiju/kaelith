@@ -10,6 +10,8 @@ export interface IslandSave {
   usedClue?: boolean;
   /** Words discovered across attempts at an unfinished grid. A finished island unlocks all of them. */
   found?: string[];
+  /** Discovery order differs from crossword numbering, especially after a restart. */
+  lastFound?: string;
   doneAt?: string;
   /** the fingerprint of the grid this was played on (see regrid.ts): a changed grid does not inherit old letters */
   grid?: string;
@@ -73,6 +75,7 @@ function mend(s: Save): Save {
     islands[id] = {
       ...x,
       found: Array.isArray(x.found) ? x.found.filter((id) => typeof id === 'string') : undefined,
+      lastFound: typeof x.lastFound === 'string' ? x.lastFound : undefined,
       entries: Array.isArray(x.entries) ? x.entries.map((e) => (typeof e === 'string' ? e : '')) : [],
       revealed: Array.isArray(x.revealed) ? x.revealed.filter((n) => Number.isInteger(n)) : [],
     };
@@ -147,7 +150,9 @@ const starsOf = (hints: number) => (hints === 0 ? 3 : hints <= 2 ? 2 : 1);
 export function withIsland(save: Save, id: string, st: PlayState, done: boolean, puzzle?: Puzzle): Save {
   const prev = save.islands[id];
   // Older saves have only the entries. Recover their discoveries before a restart clears them.
-  const known = prev?.found ?? (prev && puzzle ? solvedWords(puzzle, prev.entries) : []);
+  const wasSolved = prev && puzzle ? solvedWords(puzzle, prev.entries) : [];
+  const known = prev?.found ?? wasSolved;
+  const lastFound = st.solved.filter(key => !wasSolved.includes(key)).at(-1) ?? prev?.lastFound ?? known.at(-1);
   const before = prev?.best ?? (prev?.doneAt ? starsOf(prev.revealed.length) : 0);
   const best = done ? Math.max(before, starsOf(st.revealed.length)) : before;
   return {
@@ -158,6 +163,7 @@ export function withIsland(save: Save, id: string, st: PlayState, done: boolean,
         entries: st.entries,
         revealed: st.revealed,
         usedClue: st.usedClue,
+        lastFound,
         ...(!done && !prev?.doneAt ? { found: [...new Set([...known, ...st.solved])] } : {}),
         doneAt: done ? (prev?.doneAt ?? new Date().toString()) : prev?.doneAt,
         ...(puzzle ? { grid: gridSig(puzzle) } : {}),

@@ -4,11 +4,13 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 
-export type Comfort = 'big' | 'gentle' | 'haptics';
-const DEFAULTS: Record<Comfort, boolean> = { big: false, gentle: false, haptics: true };
+export type Comfort = 'big' | 'gentle' | 'haptics' | 'qwerty' | 'zoom';
+const DEFAULTS: Record<Comfort, boolean> = { big: false, gentle: false, haptics: true, qwerty: false, zoom: false };
 const listeners = new Set<() => void>();
+const temporary: Partial<Record<Comfort, boolean>> = {};
 
 export function getComfort(k: Comfort): boolean {
+  if (temporary[k] !== undefined) return temporary[k];
   try {
     const v = localStorage.getItem(`kaelith:${k}`);
     return v === null ? DEFAULTS[k] : v === '1';
@@ -20,8 +22,9 @@ export function getComfort(k: Comfort): boolean {
 export function setComfort(k: Comfort, on: boolean) {
   try {
     localStorage.setItem(`kaelith:${k}`, on ? '1' : '0');
+    delete temporary[k];
   } catch {
-    /* private mode: for this visit only */
+    temporary[k] = on;
   }
   applyComfort();
   listeners.forEach((f) => f());
@@ -44,3 +47,32 @@ export function useComfort(k: Comfort) {
 
 /** Only phones and tablets have a haptic tick to offer. */
 export const touchDevice = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+
+export const KEY_ROWS = {
+  azerty: ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'],
+  qwerty: ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'],
+};
+
+export function useKeyRows() {
+  return useComfort('qwerty') ? KEY_ROWS.qwerty : KEY_ROWS.azerty;
+}
+
+export type KeyboardMode = 'auto' | 'screen' | 'physical';
+
+function getKeyboardMode(): KeyboardMode {
+  try {
+    const mode = localStorage.getItem('kaelith:keyboard');
+    if (mode === 'physical' || mode === 'screen') return mode;
+  } catch { /* use the device default */ }
+  return 'auto';
+}
+
+export function useKeyboardMode() {
+  const [mode, setMode] = useState(getKeyboardMode);
+  return [mode, (value: KeyboardMode) => {
+    setMode(value);
+    try {
+      localStorage.setItem('kaelith:keyboard', value);
+    } catch { /* changes still apply in the current puzzle */ }
+  }] as const;
+}

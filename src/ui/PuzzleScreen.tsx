@@ -31,11 +31,12 @@ import { starsFor } from '../game/badges.ts';
 import { CHAPTER_SCENES } from '../scenes/index.ts';
 import { LivingView } from '../scenes/LivingView.tsx';
 import { DESK, LAND, useMedia, WIDE } from './useMedia.ts';
-import { useComfort } from './prefs.ts';
+import { useComfort, useKeyboardMode, useKeyRows } from './prefs.ts';
+import { PuzzlePanel, type Panel } from './PuzzlePanel.tsx';
+import { SoundToggle } from './SoundToggle.tsx';
+import { usePageKeys } from './usePageKeys.ts';
 import { Confetti } from './Confetti.tsx';
 import { comboLine } from '../game/combos.ts';
-
-const ROWS = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'];
 
 /** How each island gives a letter (its sound, and the button's tooltip). */
 const HINT: Record<Island['id'], string> = {
@@ -111,7 +112,7 @@ interface StoryMoment {
   combo: number;
   line: string;
   last: boolean;
-  leaving?: boolean;
+  leaving?: 'fade' | 'immediate';
 }
 
 /** On a computer, the word and its fragment sit at the foot of the scene. */
@@ -185,9 +186,6 @@ function ClueList({ pz, st, current, onPick }: { pz: Island['puzzle']; st: PlayS
           </ol>
         </section>
       ))}
-      <p class="cl-help">
-        Tape les lettres au clavier · <kbd>Espace</kbd> change de sens · <kbd>Tab</kbd> passe à la définition suivante
-      </p>
     </div>
   );
 }
@@ -255,13 +253,18 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   }, []);
   const [showCard, setShowCard] = useState(!seenIntro && !done);
   const [asking, setAsking] = useState(false);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [mode, onMode] = useKeyboardMode();
+  const rows = useKeyRows();
+  const zoom = useComfort('zoom');
   // finished once, before this round (a finished grid can be played again)
   const finishedBefore = !!saved?.doneAt;
   // a found word's line of the story: the caption of the framed scene on a computer; on a phone, told in the clue
   // card for a few seconds (nothing on the scene, the grid or the buttons), until a tap, a key or the time is up
   const [moments, setMoments] = useState<StoryMoment[]>([]);
   const moment = moments[0];
-  const momentAt = useRef(0);
+  const lastId = saved?.lastFound ?? saved?.found?.at(-1) ?? st.solved.at(-1);
+  const reading = pz.wordById.get(moment?.id ?? lastId ?? '');
   const word = currentWord(pz, st);
   // words found in a row with no hint and no wrong word in between
   const combo = useRef(0);
@@ -299,17 +302,19 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
 
   const closedAt = useRef(0);
   const hintN = useRef(0);
-  const closeMoment = () => {
+  const dismissMoment = (leaving: 'fade' | 'immediate') => {
     setMoments((queue) => {
       const [head, ...rest] = queue;
-      return !head || head.leaving ? queue : [{ ...head, leaving: true }, ...rest];
+      if (!head || head.leaving === 'immediate' || head.leaving === leaving) return queue;
+      return [{ ...head, leaving }, ...rest];
     });
   };
+  const closeMoment = () => dismissMoment('fade');
 
   // A crossing can finish two words. Give each its own reading time, including
   // the last one, and cancel the active timer on restart or navigation.
   useEffect(() => {
-    if (!moment || showCard || asking) return;
+    if (!moment || showCard || asking || panel) return;
     if (moment.leaving) {
       const t = setTimeout(() => {
         closedAt.current = Date.now();
@@ -321,7 +326,6 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       }, 380);
       return () => clearTimeout(t);
     }
-    momentAt.current = Date.now();
     const frag = pz.wordById.get(moment.id)!.fragment;
     void speak('ashael', frag);
     const seconds = Math.min(14, Math.max(4.5, frag.length / 16 + 1.5, lineLength('ashael', frag) / 1000 + 0.6));
@@ -330,7 +334,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       clearTimeout(t);
       stopVoice('ashael');
     };
-  }, [moment, showCard, asking]);
+  }, [moment, showCard, asking, panel]);
 
   // Mounting, navigation and typing over a crossing must not rewrite the save.
   const previous = useRef(st);
@@ -518,7 +522,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
 
   /** Free: Diddy says the word's easier clue, in his own voice, from where he sits in the scene. */
   const askDiddy = () => {
-    if (done || !word.hint || st.solved.includes(word.id) || Date.now() - closedAt.current < 400) return;
+    if (done || !word.hint || st.solved.includes(word.id) || moment?.leaving || Date.now() - closedAt.current < 400) return;
     // help, even free, ends the combo: a combo is words found all alone
     combo.current = 0;
     setSt((s) => s.usedClue ? s : { ...s, usedClue: true });
@@ -550,7 +554,8 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
 
   /** A letter of the word, picked at random among those not right yet: it counts as help (stars). */
   const giveLetter = () => {
-    if (done || Date.now() - closedAt.current < 400) return;
+    setPanel(null);
+    if (done) return;
     const next = revealLetter(pz, st);
     if (next === st) return;
     sfx.hint(island.id);
@@ -560,7 +565,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   };
 
   const act = (f: (s: PlayState) => PlayState) => {
-    if (!wideRef.current && Date.now() - momentAt.current > 1200) closeMoment();
+    if (!wideRef.current && !isComplete(pz, stRef.current)) dismissMoment('immediate');
     setSt((s) => f(s));
   };
   // each letter of a word plays the next note of a little scale
@@ -583,6 +588,14 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
 
   // Keep focus in the topmost dialog. The restart sheet can sit above a chapter card.
   const modal = asking || showCard || showDone || finale;
+  const leaveChapter = () => {
+    setShowCard(false);
+    onIntroSeen();
+  };
+  usePageKeys({
+    dismiss: asking ? () => setAsking(false) : showCard ? leaveChapter : !modal && say ? () => closeSay() : undefined,
+    next: showCard && !asking ? leaveChapter : undefined,
+  });
   useLayoutEffect(() => {
     if (!modal) return;
     const main = root.current!;
@@ -590,7 +603,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     const background = Array.from(main.children).filter((el): el is HTMLElement => el instanceof HTMLElement && el !== dialog);
     const focused = document.activeElement;
     background.forEach((el) => (el.inert = true));
-    dialog.querySelector<HTMLElement>(asking ? '.ghost' : 'button')?.focus({ preventScroll: true });
+    dialog.querySelector<HTMLElement>(asking ? '.ghost' : showDone ? '.story-actions .big' : 'button')?.focus({ preventScroll: true });
     return () => {
       background.forEach((el) => (el.inert = false));
       if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
@@ -599,9 +612,9 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
 
   // Physical keyboard on a computer
   useLayoutEffect(() => {
-    if (modal) return;
+    if (modal || panel) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || document.querySelector('dialog[open]')) return;
       if (e.key === 'Backspace') {
         e.preventDefault();
         erase();
@@ -635,7 +648,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [pz, modal]);
+  }, [pz, modal, panel]);
 
   // fit the grid (and the picture, when there is room) inside the stage
   const stage = useRef<HTMLDivElement>(null);
@@ -643,7 +656,9 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   const wide = useMedia(WIDE);
   const wideRef = useRef(wide);
   wideRef.current = wide;
-  const desk = useMedia(DESK);
+  const autoDesk = useMedia(DESK);
+  const physical = mode === 'auto' ? autoDesk : mode === 'physical';
+  const desk = wide && physical;
   const land = useMedia(LAND);
   const [fit, setFit] = useState({ cell: 36, pic: 0, top: 60 });
   useLayoutEffect(() => {
@@ -659,9 +674,9 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       // (sideways on a phone, the grid has the whole left half, the scene stays behind the title)
       const side = matchMedia(WIDE).matches || matchMedia(LAND).matches;
       const most = Math.min(side ? 54 : 40, W / pz.width);
-      if (side) {
+      if (side || zoom) {
         setFit({
-          cell: Math.max(22, Math.floor(Math.min(most, H / pz.height))),
+          cell: zoom ? (side ? 62 : 44) : Math.max(22, Math.floor(Math.min(most, H / pz.height))),
           pic: 0,
           top: el.offsetTop,
         });
@@ -698,7 +713,13 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       cancelAnimationFrame(frame);
       ro.disconnect();
     };
-  }, [pz, wide, desk, land]);
+  }, [pz, wide, physical, land, zoom]);
+
+  // Pan only the enlarged grid. Leave the clue and keyboard anchored.
+  useLayoutEffect(() => {
+    if (!zoom) return;
+    stage.current?.querySelector('.cursor')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [zoom, st.cursor, fit, wobble]);
 
   const activeCells = useMemo(() => new Set(word.cells), [word]);
   const solvedCells = useMemo(() => {
@@ -722,7 +743,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   }, [burst, fit.cell]);
   const wrongCells = useMemo(() => new Set(st.wrong ? pz.wordById.get(st.wrong)!.cells : []), [st.wrong]);
 
-  const story = moment && !wide ? moment : null;
+  const story = moment && moment.leaving !== 'immediate' && !wide ? moment : null;
   const compact = !fit.pic && !wide && !land;
   const trail = (
     <SockTrail island={island.id} bar={wide || land ? 0 : fit.top} compact={compact}
@@ -734,7 +755,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   );
 
   return (
-    <main ref={root} class={`screen puzzle theme-${island.id} dusk isl-${island.id}`}>
+    <main ref={root} class={`screen puzzle theme-${island.id} dusk isl-${island.id}${zoom ? ' zoom-grid' : ''}`}>
       {scene && (
         <div class="top-scene" ref={topScene} style={{ height: `${fit.top + 4 + fit.pic + 8}px` }}>
           {/* (it is stitched in from its chart once the chapter card is closed: so the card does not hide it) */}
@@ -786,15 +807,32 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
               ))}
             </span>
             <span class="bar-prog">
-              {island.progressLabel} · {st.solved.length}/{pz.words.length}
+              <span class="progress-name">{island.progressLabel} · </span>{st.solved.length}/{pz.words.length}
             </span>
           </p>
         </button>
         {compact && trail}
+        <div class="play-tools">
+          {reading && (
+            <button type="button" class="icon-btn read-fragment" aria-label="Relire le dernier fragment" title="Lire à mon rythme"
+              onClick={() => setPanel('read')}>
+              <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14" />
+              </svg>
+            </button>
+          )}
+          <SoundToggle />
+          <button type="button" class="icon-btn" aria-label="Réglages de la grille" title="Clavier, zoom et raccourcis"
+            onClick={() => setPanel('options')}>
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h3m6 0h9M3 17h9m6 0h3" /><circle cx="9" cy="7" r="3" /><circle cx="15" cy="17" r="3" />
+            </svg>
+          </button>
+        </div>
       </header>
 
       <div class="stage" ref={stage}>
-        {scene && fit.pic === 0 && !wide && !land && postcard > 0 && (
+        {scene && fit.pic === 0 && !wide && !land && !zoom && postcard > 0 && (
           <div class="postcard" key={postcard} aria-hidden="true" onAnimationEnd={() => setPostcard(0)}>
             <LivingView scene={scene} fit="focus" progress={st.solved.length / pz.words.length} cue="word" cueLength={3} interactive={false} />
           </div>
@@ -951,16 +989,18 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
               <button
                 type="button"
                 class="hint-btn letter-btn"
-                title={`${HINT[island.id]} (au hasard ; une aide compte pour les étoiles)`}
-                aria-label="Révéler une lettre du mot, au hasard (compte pour les étoiles)"
-                onClick={giveLetter}
+                title={HINT[island.id]}
+                aria-label={`Révéler une lettre au hasard, ${starsFor(st.revealed.length + 1)} étoile(s) après confirmation`}
+                onClick={() => {
+                  if (!moment?.leaving && Date.now() - closedAt.current >= 400) setPanel('reveal');
+                }}
                 disabled={done || st.solved.includes(word.id)}
               >
                 <svg class="ico" viewBox="0 0 18 18" width="17" height="17" aria-hidden="true">
                   <rect x="2.5" y="2.5" width="13" height="13" rx="2.5" />
                   <path d="M6 12.5l3-7 3 7M7.2 10h3.6" />
                 </svg>
-                <span>Lettre</span>
+                <span>Lettre{starsFor(st.revealed.length + 1) < stars && ' −1★'}</span>
               </button>
             </div>
           )}
@@ -972,11 +1012,14 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
         </button>
       </div>
 
-      {desk ? (
-        <ClueList pz={pz} st={st} current={word.id} onPick={(id) => act((s) => selectWord(pz, s, id))} />
+      {physical ? (
+        <div class="physical-panel">
+          <p class="cl-help"><kbd>↔ ↕</kbd> Case · <kbd>Espace</kbd> Sens · <kbd>Tab</kbd> Suite · <kbd>Maj + Tab</kbd> Retour</p>
+          {desk && <ClueList pz={pz} st={st} current={word.id} onPick={(id) => act((s) => selectWord(pz, s, id))} />}
+        </div>
       ) : (
         <div class="keyboard" role="group" aria-label="Clavier">
-          {ROWS.map((row, r) => (
+          {rows.map((row, r) => (
             <div class="krow" key={row}>
               {r === 2 && (
                 <Key wide label="Changer de sens" onPress={() => act((s) => toggleDir(pz, s))}>
@@ -1017,14 +1060,20 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
         />
       )}
       {asking && <RestartSheet finished={done || finishedBefore} onYes={restart} onNo={() => setAsking(false)} />}
+      {panel && (
+        <PuzzlePanel panel={panel} word={panel === 'read' && reading ? reading : word}
+          mode={mode} onMode={onMode} reveals={st.revealed.length} onReveal={giveLetter}
+          onClose={() => {
+            if (panel === 'read') closeMoment();
+            setPanel(null);
+          }}
+        />
+      )}
       {showDone && <IslandOutro island={island} stars={stars} nextLabel={nextLabel} onNext={onNext} onReview={() => setShowDone(false)} code={code} />}
       {showCard && (
         <ChapterCard
           island={island}
-          onClose={() => {
-            setShowCard(false);
-            onIntroSeen();
-          }}
+          onClose={leaveChapter}
           onRestart={st.entries.some(Boolean) ? () => setAsking(true) : undefined}
         />
       )}

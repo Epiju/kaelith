@@ -4,6 +4,7 @@ import type { Island, ThemeId } from '../data.ts';
 import { CHAPTER_SCENES } from '../scenes/index.ts';
 import { LivingView } from '../scenes/LivingView.tsx';
 import { Confetti } from './Confetti.tsx';
+import { usePageKeys } from './usePageKeys.ts';
 
 /** When the gag lands: the scene's last step of progress is held until then (the die on 19, one lantern dark). */
 export const FINALE_BEAT = 1.2;
@@ -48,6 +49,7 @@ export function IslandFinale({ island, total, onEnd }: { island: Island; total: 
   }, []);
   // (a tap in the first moment is the end of her typing, not a wish to skip)
   const skip = () => performance.now() - born.current > 900 && end();
+  usePageKeys({ dismiss: end, next: end });
 
   return (
     <div class={`finale-stage isl-${island.id}`} role="dialog" aria-modal="true" aria-label={`${island.name} : terminée !`} onClick={skip}>

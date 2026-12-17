@@ -124,6 +124,22 @@ test('one last crossing shows both fragments in order before the finale', async 
 test.describe('touch layouts', () => {
   test.use({ hasTouch: true, isMobile: true });
 
+  test('the star cost fits beside the active clue in both orientations', async ({ page }) => {
+    await openGrid(page);
+    for (const [width, height] of [[320, 568], [568, 320], [667, 375], [390, 844]] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(page.locator('.letter-btn')).toHaveText('Lettre −1★');
+      const gap = await page.locator('.clue-label').evaluate(async el => {
+        await document.fonts.ready;
+        await Promise.all(el.closest('.clue-in')!.getAnimations().map(a => a.finished));
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        return document.querySelector('.hint-pair')!.getBoundingClientRect().left - text.getBoundingClientRect().right;
+      });
+      expect(gap, `clue clearance at ${width}×${height}`).toBeGreaterThan(0);
+    }
+  });
+
   test('the full birthday clue fits above the keyboard on a small phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await openGrid(page, 'perles', { seen: ['perles'], islands: { tapis: { entries: [], revealed: [], doneAt: 'done' } } });
@@ -169,4 +185,156 @@ test.describe('touch layouts', () => {
       await expect(page.locator('.clue-text')).toBeVisible();
     });
   }
+});
+
+test('Escape closes one layer at a time and Enter starts the chapter', async ({ page }) => {
+  await page.goto('./#brume');
+  const chapter = page.getByRole('dialog');
+  await expect(chapter).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(chapter).toHaveCount(0);
+  await page.keyboard.type('r');
+  await page.locator('.bar-title').click();
+  await page.locator('.story-actions .ghost').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(chapter).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(chapter).toHaveCount(0);
+  await expect(page.locator('.letter:not(:empty)')).toHaveText(['R']);
+});
+
+test('letter help quotes each star threshold and only charges on confirmation', async ({ page }) => {
+  await openGrid(page);
+  const letter = page.locator('.letter-btn');
+  await letter.click();
+  await expect(page.getByText('Annuler')).toBeFocused();
+  await page.keyboard.type('abc');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.letter:not(:empty)')).toHaveCount(0);
+  const costs = ['Tu passes de 3 à 2 étoiles.', 'Tu gardes 2 étoiles.', 'Tu passes de 2 à 1 étoile.', 'Tu gardes 1 étoile.'];
+  for (const [i, cost] of costs.entries()) {
+    await expect(letter).toHaveText(i % 2 === 0 ? 'Lettre −1★' : 'Lettre');
+    await letter.click();
+    await expect(page.locator('.reveal-cost')).toHaveText(cost);
+    await expect(page.locator('.revealed')).toHaveCount(i);
+    await page.getByRole('button', { name: 'Révéler', exact: true }).click();
+    await expect(page.locator('.revealed')).toHaveCount(i + 1);
+    await expect(page.locator('.bar-stars')).toHaveAttribute('aria-label', (i < 2 ? 2 : 1) + ' étoiles sur 3');
+  }
+});
+
+test('physical and on-screen modes override the device and remember the keyboard layout', async ({ page }) => {
+  await openGrid(page);
+  await expect(page.locator('.clue-list li')).toHaveCount(12);
+  await expect(page.locator('.cl-help')).toContainText('Maj + Tab');
+  const settings = page.getByRole('button', { name: 'Réglages de la grille' });
+  await settings.click();
+  await expect(page.locator('.play-panel')).toContainText('Pour Œ, tape O puis E.');
+  const mode = page.getByRole('combobox', { name: 'Clavier' });
+  const layout = page.getByRole('combobox', { name: 'Disposition à l’écran' });
+  await expect(mode).toHaveValue('auto');
+  await expect(layout).toHaveValue('azerty');
+  await mode.selectOption('screen');
+  await layout.selectOption('qwerty');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.krow').first()).toHaveText('QWERTYUIOP');
+  await page.reload();
+  await expect(page.locator('.krow').first()).toHaveText('QWERTYUIOP');
+  await page.locator('[data-k="Q"] .hpad').click();
+  await expect(page.locator('.letter:not(:empty)')).toHaveText(['Q']);
+  await settings.click();
+  await layout.selectOption('azerty');
+  await mode.selectOption('physical');
+  await page.getByRole('button', { name: 'Fermer' }).click();
+  await page.setViewportSize({ width: 720, height: 900 });
+  await expect(page.locator('.keyboard')).toHaveCount(0);
+  await page.keyboard.press('r');
+  await expect(page.locator('.letter:not(:empty)')).toHaveText(['Q', 'R']);
+  await settings.click();
+  await mode.selectOption('auto');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.krow').first()).toHaveText('AZERTYUIOP');
+});
+
+test('mute in the puzzle restores the previous mix even after a reload', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('kaelith:music', 'off');
+    localStorage.setItem('kaelith:voices', 'muettes');
+  });
+  await openGrid(page);
+  await page.keyboard.press('ArrowRight');
+  const speaker = page.locator('.play-tools .sound-btn');
+  await expect(speaker).toHaveAttribute('aria-label', 'Couper le son');
+  await speaker.click();
+  await expect(speaker).toHaveAttribute('aria-label', 'Activer le son');
+  await page.reload();
+  await expect(speaker).toHaveAttribute('aria-label', 'Activer le son');
+  await speaker.click();
+  await expect(speaker).toHaveAttribute('aria-label', 'Couper le son');
+  expect(await page.evaluate(() => ['music', 'sfx', 'voices'].map(k => localStorage.getItem('kaelith:' + k))))
+    .toEqual(['off', 'on', 'muettes']);
+});
+
+test('typing immediately restores the clue and the book remembers the fragment', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await openGrid(page);
+  await expect(page.locator('.read-fragment')).toHaveCount(0);
+  await page.keyboard.type('REGARD');
+  await expect(page.locator('.story-word')).toHaveText('Regard');
+  const fragment = await page.locator('.story-line').innerText();
+  await page.locator('[data-k="C"] .hpad').click();
+  await expect(page.locator('.clue-label')).toHaveText('6 horizontal', { timeout: 700 });
+  await expect(page.locator('.active .letter:not(:empty)')).toHaveText(['C']);
+  await page.reload();
+  await page.locator('.read-fragment').click();
+  await expect(page.locator('.reading-line')).toHaveText(fragment);
+  await page.keyboard.type('xyz');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.reading-line')).toHaveCount(0);
+  await expect(page.locator('.letter:not(:empty)')).toHaveCount(7);
+});
+
+test('reading the final fragment pauses the ending until the book closes', async ({ page }) => {
+  const { id, puzzle } = ISLANDS[0]!;
+  const gap = puzzle.cells.find(c => c?.across && !c.down)!;
+  const entries = puzzle.cells.map(c => c === gap ? '' : c?.solution ?? '');
+  await page.clock.install();
+  await openGrid(page, id, { seen: [id], islands: { [id]: { entries, revealed: [] } } });
+  await page.keyboard.press(gap.solution);
+  await expect(page.locator('.moment-text')).toHaveCSS('color', 'rgb(27, 31, 59)');
+  await page.locator('.read-fragment').click();
+  await page.clock.fastForward(16_000);
+  await page.clock.fastForward(500);
+  await expect(page.locator('.reading-line')).toHaveText(puzzle.wordById.get(gap.across!)!.fragment);
+  await expect(page.locator('.finale-stage, .outro')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(page.locator('.finale-stage')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.outro')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.restart-btn')).toBeVisible();
+});
+
+test('zoom follows the cursor without moving the keyboard on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openGrid(page);
+  const settings = page.getByRole('button', { name: 'Réglages de la grille' });
+  await settings.click();
+  await page.getByLabel('Agrandir la grille').check();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.cursor')).toHaveCSS('width', '44px');
+  await page.reload();
+  await expect(page.locator('.cursor')).toHaveCSS('width', '44px');
+  const keyboard = await page.locator('.keyboard').boundingBox();
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.cursor')).toBeInViewport({ ratio: 0.99 });
+  }
+  expect(await page.locator('.stage').evaluate(el => el.scrollTop + el.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.locator('.keyboard').boundingBox()).toEqual(keyboard);
+  await settings.click();
+  await page.getByLabel('Agrandir la grille').uncheck();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.board')).toBeInViewport({ ratio: 0.99 });
 });

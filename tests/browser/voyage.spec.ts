@@ -274,3 +274,55 @@ test('Diddy breaks a combo without spending a star', async ({ page }) => {
   await expect(page.locator('.bar-stars')).toHaveAttribute('aria-label', '3 étoiles sur 3');
   expect((await saved(page)).stats?.bestCombo).toBe(2);
 });
+
+test('Enter opens the original parchment, then one page of help leads to the map', async ({ page }) => {
+  await start(page, 'lettre', { islands: {} });
+  await expect(page.locator('.prologue .page-keys')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.missive')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.quick-start')).toContainText('Les accents sont facultatifs. Pour Œ, tape O puis E.');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.island-btn').first()).toBeVisible();
+  expect((await saved(page)).seen).toEqual(expect.arrayContaining(['prologue', 'howto']));
+});
+
+test('the complete tutorial is still available and supports Enter and Escape', async ({ page }) => {
+  await start(page, 'lettre', { islands: {} });
+  await page.locator('.story-actions .big').click();
+  await page.getByText('Partir à la recherche des mots').click();
+  await page.getByText('Voir les cinq étapes').click();
+  await expect(page.locator('.howto-head')).toContainText('1 sur 5');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.howto-head')).toContainText('2 sur 5');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.island-btn').first()).toBeVisible();
+});
+
+test('Enter turns one page in Chapter 11 and respects focused controls', async ({ page }) => {
+  await start(page, 'fin', applyCode({ islands: {} }, ISLANDS, [3, 3, 3, 3, 3, 3]));
+  const dots = page.locator('.finale-nav .dots');
+  await expect(dots).toHaveAttribute('aria-label', /^Page 1 /);
+  await page.locator('.sound-btn').focus();
+  await page.keyboard.press('Enter');
+  await expect(dots).toHaveAttribute('aria-label', /^Page 1 /);
+  await page.locator('.sound-btn').blur();
+  await page.keyboard.press('Enter');
+  await expect(dots).toHaveAttribute('aria-label', /^Page 2 /);
+});
+
+test('Escape dismisses the travel preview before Options and never applies the code', async ({ page }) => {
+  await start(page, '', { islands: {}, seen: ['opening'] });
+  await page.locator('.tap-to-start').click();
+  await page.getByRole('button', { name: 'Options' }).click();
+  await page.getByText('J’ai un code de voyage').click();
+  await page.locator('#code-in').fill('NEIGE · HIBOU');
+  await page.locator('#code-in').press('Enter');
+  await expect(page.locator('.voyage-preview')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.voyage-preview')).toHaveCount(0);
+  await expect(page.locator('#code-in')).toHaveValue('NEIGE · HIBOU');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#opt-title')).toHaveCount(0);
+  expect((await saved(page)).islands).toEqual({});
+});

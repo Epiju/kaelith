@@ -27,6 +27,3 @@ export function LetterPaper({ letter, start = 0.7, step = 1.3, voice }: { letter
     </div>
   );
 }
-
-/** Seconds until the last line of a letter has appeared. */
-export const letterDuration = (letter: Letter, start = 0.7, step = 1.3) => start + letter.lines.length * step + 0.6;

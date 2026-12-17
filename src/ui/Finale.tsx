@@ -7,6 +7,7 @@ import { BOOK } from '../data.ts';
 import { Scene, type SceneId } from '../story/scenes.tsx';
 import { CHRISTMAS, DELIVERY_PAGE, DIDDY_LETTERS, FINALE, LETTER_PAGE } from '../story/text.ts';
 import { Keepsakes } from './Keepsakes.tsx';
+import { usePageKeys } from './usePageKeys.ts';
 import { LetterPaper } from './Letter.tsx';
 import { SoundToggle } from './SoundToggle.tsx';
 import { ShareButton } from './ShareButton.tsx';
@@ -200,6 +201,7 @@ export function Finale({ pageIndex: i, onPage, onBack, onEnd, share }: Props) {
     onPage(Math.max(0, Math.min(i + d, LETTER_PAGE)));
   };
   const next = () => turn(1);
+  usePageKeys({ next: !atLetter && !back ? next : undefined, dismiss: back ? () => setBack(false) : undefined });
 
   return (
     <main class="screen finale story-page">
@@ -236,6 +238,7 @@ export function Finale({ pageIndex: i, onPage, onBack, onEnd, share }: Props) {
         )}
 
         <nav class="finale-nav" aria-label="Lecture">
+          {!atLetter && <small class="page-keys">Entrée pour continuer</small>}
           {i > 0 && !atLetter && (
             <button type="button" class="icon-btn page-back" aria-label="Page précédente" onClick={() => turn(-1)}>
               <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">

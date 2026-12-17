@@ -7,6 +7,7 @@ import { sayAll, sayInTurn, stopVoice, type Speaker } from '../audio/voice.ts';
 import type { Island } from '../data.ts';
 import { Scene } from '../story/scenes.tsx';
 import { CHAPTER_CARDS, OUTROS, SPELLS } from '../story/text.ts';
+import { usePageKeys } from './usePageKeys.ts';
 
 /** Where we are in her story, shown when an island is opened. */
 export function ChapterCard({ island, onClose, onRestart }: { island: Island; onClose: () => void; onRestart?: () => void }) {
@@ -68,6 +69,7 @@ export function IslandOutro({
   const last = outro.beats[outro.beats.length - 1]!.at;
   const [ready, setReady] = useState(false);
   const [lit, setLit] = useState(0);
+  usePageKeys({ next: ready ? onNext : undefined, dismiss: onReview });
   useEffect(() => {
     const t = setTimeout(() => setReady(true), (last + 1.4) * 1000);
     // the stars light up one by one, each a note higher

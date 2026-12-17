@@ -240,7 +240,7 @@ Keyframes here start with k- so they never meet the scenes' own.
   flex-direction: column;
   justify-content: flex-end;
 }
-.caption {
+.title .caption {
   margin: 0 auto 44px;
   max-width: 19em;
   font: italic 400 23px/1.3 'Newsreader', Georgia, serif;

@@ -11,9 +11,11 @@ import { SoundToggle } from './SoundToggle.tsx';
 import { DELIVERY_PAGE, DIDDY_LETTERS, LETTER_PAGE } from '../story/text.ts';
 import type { ThemeId } from '../data.ts';
 import { GOLD_SHOWN, goldLetters } from '../game/gold.ts';
+import { usePageKeys } from './usePageKeys.ts';
 
 /** Diddy's letters, one after each island finished: the newest first. Opening the box marks them read. */
 function Mailbox({ ids, onClose }: { ids: ThemeId[]; onClose: () => void }) {
+  usePageKeys({ dismiss: onClose });
   // Diddy says the start of his newest letter
   useEffect(() => {
     const newest = ids[ids.length - 1];

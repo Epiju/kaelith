@@ -10,7 +10,9 @@ import { heroes, SPOTS, TAVERNE } from '../scenes/taverne.ts';
 import { FILM_LOGO, IntroFilm, WALK_START, WAVE_AT } from './IntroFilm.tsx';
 import { NightSky } from './NightSky.tsx';
 import { SoundToggle } from './SoundToggle.tsx';
-import { setComfort, touchDevice, useComfort } from './prefs.ts';
+import { setComfort, touchDevice, useComfort, useKeyboardMode } from './prefs.ts';
+import { KeyboardSettings } from './PuzzlePanel.tsx';
+import { usePageKeys } from './usePageKeys.ts';
 import { DESK, useMedia, WIDE } from './useMedia.ts';
 import { TITLE_LINES } from '../story/text.ts';
 import { say as speakLine } from '../audio/voice.ts';
@@ -113,6 +115,7 @@ const AddIcon = () => (
  * `first`: the very first open, with the choice to read in Safari anyway (`onHere`).
  */
 function InstallSheet({ onClose, onDone, first, started, code, onHere }: { onClose: () => void; onDone: () => void; first?: boolean; started?: boolean; code?: string | null; onHere?: () => void }) {
+  usePageKeys({ dismiss: onClose });
   return (
     <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div class="sheet install-sheet" role="dialog" aria-modal="true" aria-labelledby="install-title">
@@ -255,6 +258,8 @@ function Options({
   const big = useComfort('big');
   const gentle = useComfort('gentle');
   const haptics = useComfort('haptics');
+  const [mode, onMode] = useKeyboardMode();
+  usePageKeys({ dismiss: () => wipe ? setWipe(false) : confirm ? setConfirm(false) : onClose() });
   useEffect(() => onSoundChange(setP), []);
   return (
     <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -270,6 +275,7 @@ function Options({
         <Toggle label="Grand texte" on={big} onChange={(v) => setComfort('big', v)} />
         <Toggle label="Mode tout doux (lettres fausses signalées)" on={gentle} onChange={(v) => setComfort('gentle', v)} />
         {touchDevice() && <Toggle label="Vibrations du clavier" on={haptics} onChange={(v) => setComfort('haptics', v)} />}
+        <KeyboardSettings mode={mode} onMode={onMode} />
         <button type="button" class="sheet-row" onClick={onReplay}>
           Revoir l’introduction
         </button>

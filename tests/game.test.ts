@@ -1,6 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { BADGES, freshBadges, islandStars, starsFor, totalStars, MAX_STARS } from '../src/game/badges.ts';
 import { resetSave, withStats, type Save } from '../src/engine/progress.ts';
+import { KEY_ROWS } from '../src/ui/prefs.ts';
+
+describe('on-screen keyboards', () => {
+  for (const [name, rows] of Object.entries(KEY_ROWS)) {
+    it(`${name} has every letter exactly once`, () => {
+      expect(rows[0]).toMatch(new RegExp('^' + name, 'i'));
+      expect([...rows.join('')].sort().join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+    });
+  }
+});
 
 const isl = (revealed: number, done = true) => ({ entries: [], revealed: Array.from({ length: revealed }, (_, i) => i), doneAt: done ? 'x' : undefined });
 
@@ -243,8 +253,28 @@ describe('round history', () => {
     const legacy: Save = { islands: { [id]: { entries, revealed: [] } } };
     const restarted = withIsland(legacy, id, initialState(puzzle), false, puzzle);
     expect(restarted.islands[id]!.found).toEqual([one!.id]);
+    expect(restarted.islands[id]!.lastFound).toEqual(one!.id);
     const next = withIsland(restarted, id, { ...initialState(puzzle), solved: [two!.id] }, false, puzzle);
     expect(next.islands[id]!.found).toEqual([one!.id, two!.id]);
+    expect(next.islands[id]!.lastFound).toEqual(two!.id);
+  });
+
+  it('remembers discovery order independently of grid order, including repeat solves', async () => {
+    const { ISLANDS } = await import('../src/data.ts');
+    const { initialState } = await import('../src/engine/puzzle.ts');
+    const { withIsland, loadSave } = await import('../src/engine/progress.ts');
+    const { id, puzzle } = ISLANDS[0]!;
+    const [one, two] = puzzle.words;
+    let save: Save = { islands: {} };
+    const play = (...solved: string[]) => {
+      const entries = puzzle.cells.map(c => c && solved.some(key => puzzle.wordById.get(key)!.cells.includes(c.index)) ? c.solution : '');
+      save = withIsland(save, id, initialState(puzzle, { entries }), false, puzzle);
+      return loadSave(JSON.stringify(save)).islands[id]!.lastFound;
+    };
+    expect(play(two!.id)).toBe(two!.id);
+    expect(play(one!.id, two!.id)).toBe(one!.id);
+    expect(play()).toBe(one!.id);
+    expect(play(two!.id)).toBe(two!.id);
   });
 
   it('starting a new voyage removes the bookmark', () => {

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
+import { usePageKeys } from './usePageKeys.ts';
 import { Patch } from '../art/Patch.tsx';
 import { Stitched } from '../art/Stitched.tsx';
 import { sfx } from '../audio/sound.ts';
@@ -88,12 +89,7 @@ export function Souvenirs({ save, islands, onBack }: { save: Save; islands: Isla
   const earned = BADGES.filter((b) => save.badges?.[b.id]).length;
   const b = open ? badgeById(open) : undefined;
   const got = b ? save.badges?.[b.id] : undefined;
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, [open]);
+  usePageKeys({ dismiss: carnet ? () => setCarnet(null) : open ? () => setOpen(null) : undefined });
   return (
     <main class="screen souvenirs">
       <header class="page-head">

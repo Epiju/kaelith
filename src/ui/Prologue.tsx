@@ -2,19 +2,18 @@ import { useEffect, useState } from 'preact/hooks';
 import { sfx, useMusic } from '../audio/sound.ts';
 import { Scene } from '../story/scenes.tsx';
 import { PROLOGUE } from '../story/text.ts';
-import { LetterPaper, letterDuration } from './Letter.tsx';
+import { LetterPaper } from './Letter.tsx';
+import { usePageKeys } from './usePageKeys.ts';
 import { SoundToggle } from './SoundToggle.tsx';
 
 /** The wind brings a parchment, as it did in chapter 2. This time it is addressed to her. */
 export function Prologue({ onDone }: { onDone: () => void }) {
   const [open, setOpen] = useState(false);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setReady(false);
-    const t = setTimeout(() => setReady(true), open ? letterDuration(PROLOGUE) * 1000 : 3300);
-    return () => clearTimeout(t);
-  }, [open]);
+  const unfold = () => {
+    sfx.unfold();
+    setOpen(true);
+  };
+  usePageKeys({ next: open ? onDone : unfold });
 
   // the wind brings the parchment; the music box plays while she reads
   useEffect(() => (open ? undefined : sfx.wind(4.6)), [open]);
@@ -35,17 +34,18 @@ export function Prologue({ onDone }: { onDone: () => void }) {
             </div>
           </>
         )}
-        <div class="story-actions" style={{ visibility: ready ? 'visible' : 'hidden' }}>
+        <div class="story-actions">
           {open ? (
             <button type="button" class="btn big" onClick={onDone}>
               Partir à la recherche des mots
             </button>
           ) : (
-            <button type="button" class="btn big" onClick={() => (sfx.unfold(), setOpen(true))}>
+            <button type="button" class="btn big" onClick={unfold}>
               Déplier le parchemin
             </button>
           )}
         </div>
+        <small class="page-keys">Entrée pour continuer</small>
       </div>
     </main>
   );

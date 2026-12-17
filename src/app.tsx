@@ -269,6 +269,7 @@ export function App() {
     if (view === 'regles')
       return (
         <HowTo
+          quick={afterRules === 'carte'}
           doneLabel={afterRules === 'carte' ? 'Vers l’archipel' : 'Compris !'}
           onDone={() => {
             update((s) => markSeen(s, 'howto'));

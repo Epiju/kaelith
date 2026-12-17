@@ -112,16 +112,18 @@ The game opens on a title screen at night: a tap opens the book. The first time,
 
 From the menu:
 
-- **Jouer / Continuer**: the first time, the parchment, then the rules (`src/ui/HowTo.tsx`, a little grid that plays itself), then the map.
+- **Jouer / Continuer**: the first time, the parchment, a one-page guide with a little grid that plays itself, then the map. The full five-step guide remains available from the short guide and the menu.
 - **Comment jouer**: the rules again.
 - **Souvenirs**: the album of stars and badges (`src/ui/Souvenirs.tsx`).
-- **Options** (the gear): music and effects, replay the opening, reread the parchment, start the voyage again. Starting again clears the islands and the story, and keeps the badges.
+- **Options** (the gear): music and effects, keyboard mode and layout, replay the opening, reread the parchment, start the voyage again. Starting again clears the islands and the story, and keeps the badges.
 
 The three heroes in the tavern can be tapped (they wave and talk in their own babble; pet Diddy five times), and so can the logo, the fire, the window (a shooting star), the fir, the gifts, the badger, the hat, the microphone and the mugs. Each island gives up to three stars: three without revealing a letter, two with one or two letters revealed, one with more. The eighteen badges (six of them secret) are listed in `src/game/badges.ts`; each one is a test on the save, so they are worked out again on every change and can never be lost.
 
-**Help** has two small buttons at the top right of the clue card, under the grid. *Indice* (Diddy's face) is free: Diddy says the word's easier clue (`hint`) in a speech bubble from his mouth in the scene (above the button when the scene is out of sight); a second tap says it again (on a computer the line also stays under the clue). *Lettre* reveals one letter of the word, picked at random among those not right yet; that one counts against the stars. A wrong word that is one letter off says « Presque ! »; a second miss on the same word frays the wrong letters (as does every wrong letter in *Mode tout doux*). Words found in a row with no help and no mistake build a combo: « Combo ×2 », « ×3 »… each with a short in-joke of the story (`src/game/combos.ts`), never the same line twice in a row. Any help, even Diddy's free clue, or a wrong word, ends the combo. « Sans baguette magique » requires finishing a round on this device without either kind of help. A restart clears assistance for that round. Imported stars do not award this badge.
+**Help** has two small buttons at the top right of the clue card, under the grid. *Indice* (Diddy's face) is free: Diddy says the word's easier clue (`hint`) in a speech bubble from his mouth in the scene (above the button when the scene is out of sight); a second tap says it again (on a computer the line also stays under the clue). *Lettre* shows −1★ when the next letter costs a star. A confirmation shows the resulting star count before revealing a random letter from those still missing or incorrect. Cancelling leaves the combo and stars intact. A wrong word that is one letter off says « Presque ! »; a second miss on the same word frays the wrong letters (as does every wrong letter in *Mode tout doux*). Words found in a row with no help and no mistake build a combo: « Combo ×2 », « ×3 »… each with a short in-joke of the story (`src/game/combos.ts`), never the same line twice in a row. Any help, even Diddy's free clue, or a wrong word, ends the combo. « Sans baguette magique » requires finishing a round on this device without either kind of help. A restart clears assistance for that round. Imported stars do not award this badge.
 
-**The phone layout** keeps the embroidery in sight while playing: the scene fills the top of the screen down to the grid (about a third of the room), with only two small chips on it (back, and the chapter's name with its stars). **A found word** is told in the clue card itself for a few seconds (its line of the story, and the praise or combo): nothing covers the scene, the grid or a button. A tap on it, or a key, brings the next clue back, and the help buttons ignore taps for a moment after, so a quick second tap cannot spend a letter. On a computer it is the caption of the framed scene. Badges earned while playing appear as a small tag at the side.
+**The phone layout** keeps the embroidery above the grid when space allows. The header includes a speaker that mutes and restores the chosen mix, a settings button and, after a discovery, a book. The book opens a larger reading view of the current or most recently discovered fragment. It pauses the story queue, even on the final word. The last discovery is remembered per island across visits.
+
+**A found word** appears in the clue card for a few seconds. Tapping the fragment or continuing to type brings the next clue back. Help buttons ignore taps briefly to protect against accidental double taps. On a computer the fragment appears as the caption of the framed scene. Badges earned while playing appear as a small tag at the side.
 
 **Typing a whole word** works over the letters already in place: for PORTE with its O already there from another word, typing P-O-R-T-E or P-R-T-E both fill it (the O is "typed over" and glows).
 
@@ -145,13 +147,14 @@ The three heroes in the tavern can be tapped (they wave and talk in their own ba
 - **An island's ending** fits one screen with no scrolling: the picture takes the room the rest leaves (side by side when the phone is held sideways).
 - **Gentle mistakes.** A wrong word shakes and Diddy says so kindly, with no penalty. Only revealed letters cost stars.
 - **Screen.** Held sideways, the grid takes the left and the keyboard the right.
+- **Grid settings.** Enlarge the grid and drag it to explore. It follows the active cell while the clue and keyboard stay in place. Choose automatic, physical or on-screen keyboard mode and AZERTY (default) or QWERTY. Accents are optional. Type Œ as O followed by E.
 - **Comfort** (Options): *Grand texte* for bigger clues, *Mode tout doux* to fray a wrong letter as soon as it is typed, and *Vibrations* for the haptic ticks.
 - **Offline and updates.** After the first visit the whole book is kept on the phone. A new version, once published, is put in place quietly the next time the map opens.
 - **Sharing.** The album and the last page have a "Partager mes étoiles" button: a short text with the stars of each island and the badges, sent with the phone's share sheet (or copied).
 
 ## On a computer
 
-From 900 pixels wide, the puzzle shows its chapter's scene framed on the left and the grid in a panel on the right. With a mouse or trackpad, the keyboard on screen gives way to the list of all the clues (a click goes to the word); the computer's keyboard types (Space turns the direction, Tab goes to the next clue). The title shows the whole tavern framed beside the menu.
+From 900 pixels wide and 560 pixels tall, the puzzle shows its chapter's scene framed on the left and the grid in a panel on the right. In automatic mode with a mouse or trackpad, a clickable clue list takes the place of the on-screen keyboard. Arrow keys move through the grid, Space changes direction, Tab and Shift+Tab move between clues. Enter advances narrative pages and Escape closes dialogs. The title shows the whole tavern framed beside the menu.
 
 ## Sound
 
