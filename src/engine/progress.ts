@@ -1,11 +1,15 @@
 import { backupRead, backupWrite } from './backup.ts';
-import type { PlayState } from './puzzle.ts';
+import { solvedWords, type PlayState, type Puzzle } from './puzzle.ts';
+import { gridSig } from './regrid.ts';
 
 export const SAVE_KEY = 'kaelith:v1';
 
 export interface IslandSave {
   entries: string[];
   revealed: number[];
+  usedClue?: boolean;
+  /** Words discovered across attempts at an unfinished grid. A finished island unlocks all of them. */
+  found?: string[];
   doneAt?: string;
   /** the fingerprint of the grid this was played on (see regrid.ts): a changed grid does not inherit old letters */
   grid?: string;
@@ -15,7 +19,8 @@ export interface IslandSave {
 
 export interface Save {
   islands: Record<string, IslandSave>;
-  finaleSeen?: boolean;
+  /** Zero-based bookmark, including the letter after the final page. */
+  finalePage?: number;
   /** story pages already shown once: 'prologue', 'opening', 'howto', and each island's chapter card */
   seen?: string[];
   /** badges earned, with the date they were */
@@ -31,6 +36,8 @@ export interface Stats {
   /** Diddy petted on the title screen */
   pets: number;
   bestCombo: number;
+  /** At least one round completed here without a clue or a revealed letter. */
+  unassisted?: boolean;
   /** a word was found between midnight and five in the morning */
   night?: boolean;
   /** chapter 11 read to its last page */
@@ -65,6 +72,7 @@ function mend(s: Save): Save {
     if (!x || typeof x !== 'object') continue;
     islands[id] = {
       ...x,
+      found: Array.isArray(x.found) ? x.found.filter((id) => typeof id === 'string') : undefined,
       entries: Array.isArray(x.entries) ? x.entries.map((e) => (typeof e === 'string' ? e : '')) : [],
       revealed: Array.isArray(x.revealed) ? x.revealed.filter((n) => Number.isInteger(n)) : [],
     };
@@ -136,19 +144,23 @@ const starsOf = (hints: number) => (hints === 0 ? 3 : hints <= 2 ? 2 : 1);
  * The island as played now. Once finished, it stays finished (a grid started over does not lock the islands after
  * it) and keeps its best stars.
  */
-export function withIsland(save: Save, id: string, st: PlayState, done: boolean, grid?: string): Save {
+export function withIsland(save: Save, id: string, st: PlayState, done: boolean, puzzle?: Puzzle): Save {
   const prev = save.islands[id];
+  // Older saves have only the entries. Recover their discoveries before a restart clears them.
+  const known = prev?.found ?? (prev && puzzle ? solvedWords(puzzle, prev.entries) : []);
   const before = prev?.best ?? (prev?.doneAt ? starsOf(prev.revealed.length) : 0);
   const best = done ? Math.max(before, starsOf(st.revealed.length)) : before;
   return {
-    ...save,
+    ...(done && !st.usedClue && !st.revealed.length ? withStats(save, () => ({ unassisted: true })) : save),
     islands: {
       ...save.islands,
       [id]: {
         entries: st.entries,
         revealed: st.revealed,
+        usedClue: st.usedClue,
+        ...(!done && !prev?.doneAt ? { found: [...new Set([...known, ...st.solved])] } : {}),
         doneAt: done ? (prev?.doneAt ?? new Date().toString()) : prev?.doneAt,
-        ...(grid ? { grid } : {}),
+        ...(puzzle ? { grid: gridSig(puzzle) } : {}),
         ...(best ? { best } : {}),
       },
     },

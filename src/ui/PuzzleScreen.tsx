@@ -336,7 +336,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   useEffect(() => {
     const prev = previous.current;
     previous.current = st;
-    if (st.entries === prev.entries && st.revealed === prev.revealed) return;
+    if (st.entries === prev.entries && st.revealed === prev.revealed && st.usedClue === prev.usedClue) return;
     onSave(st, done);
     const fresh = st.solved.filter((id) => !prev.solved.includes(id));
     if (!fresh.length) return;
@@ -379,6 +379,16 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   }, [st.solved.length, finale]);
   useEffect(() => () => setVoicing(null), []);
 
+  // Clear old marks before marking a new miss, even if the same square was edited twice.
+  const prevEntries = useRef(st.entries);
+  useEffect(() => {
+    const before = prevEntries.current;
+    setFrayed((f) => f.some((k) => st.entries[k] !== before[k]) ? f.filter((k) => st.entries[k] === before[k]) : f);
+    const i = st.entries.findIndex((e, k) => e && e !== before[k]);
+    prevEntries.current = st.entries;
+    if (i >= 0) setStamp((s) => ({ i, n: (s?.n ?? 0) + 1 }));
+  }, [st.entries]);
+
   useEffect(() => {
     if (!st.wrong) return;
     sfx.wrong();
@@ -400,7 +410,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
           : NUDGES.filter((t) => t !== nudge?.text)[Math.floor(Math.random() * (NUDGES.length - 1))]!;
     setNudge({ n, text });
     later(2.9, () => setNudge((v) => (v?.n === n ? null : v)));
-  }, [st.wrong]);
+  }, [st.wrong, st.entries]);
 
   // the screen stays awake while she thinks (not once the phone has been put down: the battery matters on a trip)
   useEffect(() => {
@@ -425,16 +435,6 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       lock?.release().catch(() => {});
     };
   }, [drowsy]);
-
-  // the letter just typed is stamped into its cell
-  const prevEntries = useRef(st.entries);
-  useEffect(() => {
-    // a letter changed is no longer frayed
-    setFrayed((f) => (f.some((k) => st.entries[k] !== prevEntries.current[k]) ? f.filter((k) => st.entries[k] === prevEntries.current[k]) : f));
-    const i = st.entries.findIndex((e, k) => e && e !== prevEntries.current[k]);
-    prevEntries.current = st.entries;
-    if (i >= 0) setStamp((s) => ({ i, n: (s?.n ?? 0) + 1 }));
-  }, [st.entries]);
 
   // a letter typed over the one already there (the whole word typed): that square is stamped as if typed
   useEffect(() => {
@@ -512,6 +512,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     const n = Date.now();
     // help, even free, ends the combo: a combo is words found all alone
     combo.current = 0;
+    setSt((s) => s.usedClue ? s : { ...s, usedClue: true });
     setAsked((a) => (a.includes(word.id) ? a : [...a, word.id]));
     setSay({ text: word.hint, n, at: sayAt(), leaving: false });
     setPulse({ id: 'diddy', n });
@@ -914,8 +915,8 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
               <button
                 type="button"
                 class={asked.includes(word.id) && !st.solved.includes(word.id) ? 'hint-btn diddy-btn asked' : 'hint-btn diddy-btn'}
-                title="Diddy souffle une définition plus facile (gratuit)"
-                aria-label="Indice de Diddy : une définition plus facile, gratuite"
+                title="Indice gratuit pour les étoiles, interrompt le combo"
+                aria-label="Indice de Diddy, sans perdre d’étoile, interrompt le combo"
                 onClick={askDiddy}
                 disabled={done || !word.hint || st.solved.includes(word.id)}
               >

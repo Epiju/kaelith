@@ -5,7 +5,7 @@ import { stopVoice } from './audio/voice.ts';
 import { BADGES, freshBadges, MAX_STARS, totalStars } from './game/badges.ts';
 import { shareText } from './game/share.ts';
 import { applyCode, readCode, travelCode } from './game/passcode.ts';
-import { fitSaves, gridSig } from './engine/regrid.ts';
+import { fitSaves } from './engine/regrid.ts';
 import { applyWaitingUpdate } from './offline.ts';
 import { HowTo } from './ui/HowTo.tsx';
 import { MapScreen } from './ui/MapScreen.tsx';
@@ -15,6 +15,8 @@ import { Title } from './ui/Title.tsx';
 import { Toast, Wipe } from './ui/Toasts.tsx';
 import { Prologue } from './ui/Prologue.tsx';
 import { Finale } from './ui/Finale.tsx';
+import { FINALE } from './story/text.ts';
+import { VoyagePreview } from './ui/VoyagePreview.tsx';
 
 /**
  * Views live in the hash (#lettre, #regles, #souvenirs, #carte, #tapis, #perles, #grimoire, #fin) so the
@@ -59,7 +61,13 @@ export function App() {
     else setWipe((w) => w + 1);
   }, [view]);
 
-  // a voyage sent from another device: #voyage=MIEL-SAPIN
+  // A link and a typed code both need confirmation before they change progress.
+  const [pending, setPending] = useState<number[] | null>(null);
+  const preview = (text: string) => {
+    const stars = readCode(text, ISLANDS.length);
+    setPending(stars);
+    return !!stars;
+  };
   const [notice, setNotice] = useState<string | null>(null);
   useEffect(() => {
     if (!notice) return;
@@ -69,12 +77,17 @@ export function App() {
 
   useEffect(() => {
     const onHash = () => {
-      const sent = /^#voyage=(.+)$/.exec(location.hash);
+      const sent = /^#voyage=(.*)$/.exec(location.hash);
       if (sent) {
-        const n = restore(decodeURIComponent(sent[1]!));
-        setNotice(n ? `Voyage retrouvé : ${n} île${n > 1 ? 's' : ''} terminée${n > 1 ? 's' : ''}` : 'Ce lien de voyage est illisible');
-        history.replaceState(null, '', n ? '#carte' : location.pathname);
-      }
+        let code = '';
+        try {
+          code = decodeURIComponent(sent[1]!);
+        } catch {
+          // A truncated escape sequence is an invalid link.
+        }
+        if (!preview(code)) setNotice('Ce lien de voyage est illisible');
+        history.replaceState(null, '', location.pathname + location.search);
+      } else setPending(null);
       if (location.hash === `#${ATELIER}`) {
         sessionStorageSet('atelier');
         setAtelier(true);
@@ -170,23 +183,26 @@ export function App() {
   const unlocked = (i: number) => atelier || i === 0 || done(i - 1);
   const allDone = atelier || ISLANDS.every((_, i) => done(i));
   const seen = (k: string) => !!save.seen?.includes(k);
+  const bookmark = save.finalePage ?? 0;
+  const page = Number.isInteger(bookmark) && bookmark >= 0 && bookmark <= FINALE.length ? bookmark : 0;
+  const rememberPage = (i: number) => update((s) => ({ ...s, finalePage: i }));
 
   // remember which islands were already finished, to notice the moment one is
   const wasDone = useRef(ISLANDS.map((_, i) => done(i)));
 
   /** A travel code (typed in the options, or brought by a link): the voyage it holds joins this one. */
-  const restore = (text: string) => {
-    const stars = readCode(text, ISLANDS.length);
-    if (!stars) return null;
+  const restore = (stars: number[]) => {
     update((s) => applyCode(s, ISLANDS, stars));
     wasDone.current = ISLANDS.map((_, i) => i < stars.length || done(i));
-    return stars.length;
+    setPending(null);
+    go('carte');
   };
 
   const toast = toasts[0] && !(view === 'intro' && titleBusy) ? <Toast key={toasts[0]} id={toasts[0]} onDone={() => setToasts((t) => t.slice(1))} /> : null;
   const overlay = (
     <>
       {toast}
+      {pending && <VoyagePreview stars={pending} onConfirm={() => restore(pending)} onCancel={() => setPending(null)} />}
       {notice && (
         <div class="toast voyage-notice" role="status">
           <span class="toast-text">
@@ -223,7 +239,7 @@ export function App() {
               wasDone.current[idx] = true;
               setVoyage(idx);
             }
-            update((s) => withIsland(s, island.id, st, d, gridSig(island.puzzle)));
+            update((s) => withIsland(s, island.id, st, d, island.puzzle));
           }}
           onEvent={(e) => {
             if (version === externalVersion.current) onEvent(e);
@@ -261,6 +277,8 @@ export function App() {
     if (view === 'fin' && allDone)
       return (
         <Finale
+          pageIndex={page}
+          onPage={rememberPage}
           onBack={() => go('carte')}
           onEnd={() => update((s) => (s.stats?.finale ? s : withStats(s, () => ({ finale: true }))))}
           share={() => shareText(save, ISLANDS, `Les Aventures des Kawaii Wizards · ${BOOK.chapter}`)}
@@ -277,7 +295,11 @@ export function App() {
           voyage={voyage}
           onVoyageDone={() => setVoyage(undefined)}
           onOpen={(id) => go(id)}
-          onFinale={() => go('fin')}
+          bookmark={page}
+          onFinale={(restart) => {
+            if (restart) rememberPage(0);
+            go('fin');
+          }}
           onLetter={() => go('lettre')}
           onMenu={() => go('intro')}
           onSeen={(k) => update((s) => markSeen(s, k))}
@@ -307,7 +329,7 @@ export function App() {
           update(resetSave);
         }}
         onWipe={() => void wipeAll().then(() => location.reload())}
-        onCode={restore}
+        onCode={preview}
       />
     );
   }

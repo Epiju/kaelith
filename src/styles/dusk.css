@@ -619,8 +619,37 @@ body {
   font: 500 14px/1.35 'Rubik', system-ui, sans-serif;
   color: #9e1f1a;
 }
-.code-msg.ok {
-  color: #0e7c7b;
+.voyage-preview {
+  width: min(480px, 100%);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  margin: auto auto 0;
+}
+.voyage-preview::backdrop {
+  background: rgb(11 18 48 / 0.55);
+}
+.voyage-preview :is(p, ul) {
+  margin: 0;
+  padding: 0;
+}
+.voyage-preview li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 4px;
+  border-bottom: 1px solid rgb(27 31 59 / 0.15);
+}
+.voyage-preview li span {
+  flex: none;
+  color: #865405;
+}
+.voyage-preview .sheet-confirm-row {
+  flex-wrap: wrap;
+}
+.voyage-preview .sheet-confirm-row .btn {
+  flex-basis: 120px;
 }
 
 /* the sound button on the title, beside the options */

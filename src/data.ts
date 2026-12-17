@@ -17,7 +17,6 @@ export const BOOK = {
   title: raw.title,
   chapter: raw.chapter,
   chapterName: raw.chapterName,
-  placeholder: raw.placeholder,
 };
 
 export const ISLANDS: Island[] = raw.islands.map((isl) => ({

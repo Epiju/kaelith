@@ -46,7 +46,7 @@ export function ChapterCard({ island, onClose, onRestart }: { island: Island; on
 }
 
 /** The island's last word is found: its part of the story plays out. */
-const STAR_WORDS = ['', 'Une étoile… et quelques éternuements.', 'Deux étoiles : joli voyage !', 'Trois étoiles, sans aucune aide !'];
+const STAR_WORDS = ['', 'Une étoile… et quelques éternuements.', 'Deux étoiles : joli voyage !', 'Trois étoiles, sans révéler de lettre !'];
 const STARS_AT = 0.5;
 
 export function IslandOutro({

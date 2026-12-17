@@ -113,8 +113,15 @@ function Tapestry({ page, onNext }: { page: number; onNext: () => void }) {
 
 const DODGE = ['Pas tout de suite…', 'Encore un petit peu ?', 'Diddy l’a léché. Bon, d’accord.'];
 
-export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: () => void; share?: () => string }) {
-  const [i, setI] = useState(0);
+interface Props {
+  pageIndex: number;
+  onPage: (index: number) => void;
+  onBack: () => void;
+  onEnd?: () => void;
+  share?: () => string;
+}
+
+export function Finale({ pageIndex: i, onPage, onBack, onEnd, share }: Props) {
   const atLetter = i >= FINALE.length;
   // on the letter, the way out is shy: it dodges twice ("not yet…"), then Diddy licks it and it gives in
   const [dodge, setDodge] = useState(0);
@@ -157,7 +164,7 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
   const turn = (d: 1 | -1) => {
     if (Date.now() - turned.current < 400) return;
     turned.current = Date.now();
-    setI((n) => Math.max(0, Math.min(n + d, FINALE.length)));
+    onPage(Math.max(0, Math.min(i + d, FINALE.length)));
   };
   const next = () => turn(1);
 
@@ -235,7 +242,7 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
             ))}
           </span>
           {atLetter ? (
-            <button type="button" class="btn" onClick={() => setI(0)}>
+            <button type="button" class="btn" onClick={() => onPage(0)}>
               Relire
             </button>
           ) : (

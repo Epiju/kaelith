@@ -10,7 +10,9 @@ Everything is in French. The app is built for phones and also plays on a compute
 ```sh
 npm install
 npm run dev        # http://localhost:5173/kaelith/
-npm test           # engine and badge tests
+npm test           # engine, content and reward tests
+npx playwright install --only-shell chromium  # once, for browser tests
+npm run test:browser
 npm run build      # type check + production build in dist/
 ```
 
@@ -60,8 +62,6 @@ If you don't like a grid, change `seed` and run it again. When a seed gives no g
 Answers in `puzzles.json` are scrambled so a curious look at the page source does not give them away.
 They are not encrypted, and `content/islands.json` holds them in plain text.
 
-Set `"placeholder": false` once the real words are in. That removes the "version d’essai" notes.
-
 ## The look: a living embroidery
 
 Everything is cross-stitched, and everything moves a whole stitch at a time, like stop-motion embroidery. One thread kit (`src/art/palette.ts`) for the whole book: lofi at dusk, deep indigos, dusty roses, warm lamp light against the cool night.
@@ -90,7 +90,7 @@ The pictures are in `src/story/scenes.tsx`. Each one is a small embroidered scen
 
 ## Title, menu and rewards
 
-The game opens on a title screen at night: a tap opens the book. The first time, the opening film plays (`src/ui/IntroFilm.tsx`), cut on the tavern ballad: in the tavern at the end of the world someone tells a story, her chapters pass by one place every two bars, then the far lands; back in the tavern, Diddy trots in, then Jorren, then Ashaël; they wave by the fire and the title sews itself. It can be skipped, and replayed from Options. The menu stays in the tavern (`src/scenes/taverne.ts`), a nod to a certain magical tavern: a badger asleep on a barrel (who is not always a badger), a blue wizard's hat, a microphone that records everything.
+The game opens on a title screen at night: a tap opens the book. The first time, the opening film plays (`src/ui/IntroFilm.tsx`), cut on the tavern ballad: in the tavern at the end of the world someone tells a story, her chapters pass by one place every two bars, then the far lands; back in the tavern, Diddy trots in, then Jorren, then Ashaël; they wave by the fire and the title sews itself. A single tap on « Passer » skips the whole film. Options can replay it. The menu stays in the tavern (`src/scenes/taverne.ts`), a nod to a certain magical tavern: a badger asleep on a barrel (who is not always a badger), a blue wizard's hat, a microphone that records everything.
 
 From the menu:
 
@@ -99,21 +99,23 @@ From the menu:
 - **Souvenirs**: the album of stars and badges (`src/ui/Souvenirs.tsx`).
 - **Options** (the gear): music and effects, replay the opening, reread the parchment, start the voyage again. Starting again clears the islands and the story, and keeps the badges.
 
-The three heroes in the tavern can be tapped (they wave and talk in their own babble; pet Diddy five times), and so can the logo, the fire, the window (a shooting star), the fir, the gifts, the badger, the hat, the microphone and the mugs. Each island gives up to three stars: three without help, two with one or two letters revealed, one with more. The eighteen badges (three of them secret) are listed in `src/game/badges.ts`; each one is a test on the save, so they are worked out again on every change and can never be lost.
+The three heroes in the tavern can be tapped (they wave and talk in their own babble; pet Diddy five times), and so can the logo, the fire, the window (a shooting star), the fir, the gifts, the badger, the hat, the microphone and the mugs. Each island gives up to three stars: three without revealing a letter, two with one or two letters revealed, one with more. The eighteen badges (six of them secret) are listed in `src/game/badges.ts`; each one is a test on the save, so they are worked out again on every change and can never be lost.
 
-**Help** has two small buttons at the top right of the clue card, under the grid. *Indice* (Diddy's face) is free: Diddy says the word's easier clue (`hint`) in a speech bubble from his mouth in the scene (above the button when the scene is out of sight); a second tap says it again (on a computer the line also stays under the clue). *Lettre* reveals one letter of the word, picked at random among those not right yet; that one counts against the stars. A wrong word that is one letter off says « Presque ! »; a second miss on the same word frays the wrong letters (as does every wrong letter in *Mode tout doux*). Words found in a row with no help and no mistake build a combo: « Combo ×2 », « ×3 »… each with a short in-joke of the story (`src/game/combos.ts`), never the same line twice in a row. Any help, even Diddy's free clue, or a wrong word, ends the combo.
+**Help** has two small buttons at the top right of the clue card, under the grid. *Indice* (Diddy's face) is free: Diddy says the word's easier clue (`hint`) in a speech bubble from his mouth in the scene (above the button when the scene is out of sight); a second tap says it again (on a computer the line also stays under the clue). *Lettre* reveals one letter of the word, picked at random among those not right yet; that one counts against the stars. A wrong word that is one letter off says « Presque ! »; a second miss on the same word frays the wrong letters (as does every wrong letter in *Mode tout doux*). Words found in a row with no help and no mistake build a combo: « Combo ×2 », « ×3 »… each with a short in-joke of the story (`src/game/combos.ts`), never the same line twice in a row. Any help, even Diddy's free clue, or a wrong word, ends the combo. « Sans baguette magique » requires finishing a round on this device without either kind of help. A restart clears assistance for that round. Imported stars do not award this badge.
 
 **The phone layout** keeps the embroidery in sight while playing: the scene fills the top of the screen down to the grid (about a third of the room), with only two small chips on it (back, and the chapter's name with its stars). **A found word** is told in the clue card itself for a few seconds (its line of the story, and the praise or combo): nothing covers the scene, the grid or a button. A tap on it, or a key, brings the next clue back, and the help buttons ignore taps for a moment after, so a quick second tap cannot spend a letter. On a computer it is the caption of the framed scene. Badges earned while playing appear as a small tag at the side.
 
 **Typing a whole word** works over the letters already in place: for PORTE with its O already there from another word, typing P-O-R-T-E or P-R-T-E both fill it (the O is "typed over" and glows).
 
-**Starting a grid over**: from the chapter card (a tap on the chapter's name) or, on a finished grid, the « Recommencer » button in the clue card, after a confirmation. A finished island stays finished and keeps its best stars.
+**Starting a grid over**: from the chapter card (a tap on the chapter's name) or, on a finished grid, the « Recommencer » button in the clue card, after a confirmation. A finished island stays finished and keeps its best stars. The Carnet keeps all words discovered on the island, even after restarting a partial grid.
 
 **Starting everything over**: Options has two ways. « Recommencer le voyage » starts the islands and the story again and keeps the souvenirs. « Tout effacer, comme au premier jour » (held two seconds) clears everything this copy of the book keeps: the voyage, badges, postcards and settings, and the IndexedDB copy of the save, which would otherwise bring the old voyage back (`wipeAll` in `src/engine/progress.ts`). It shows the travel code first, as a way back.
 
 **Souvenirs** also holds each island's **Carnet**: a tap on an island lists the words found with their lines of the story and Diddy's clues, and, once the island is finished, sends its scene as a stitched **postcard** (a PNG, through the share sheet or downloaded). The last page has the **back of the embroidery**, with the credits.
 
-**Travel codes** (`src/game/passcode.ts`): at the end of each island, two words to write down (like `NEIGE · HIBOU`). Typed in Options (« J’ai un code de voyage ») on another phone or computer, they bring the voyage back: the islands finished so far, with their stars. A code never takes away what a device already has. The words are never crossword answers. *Envoyer le voyage*, under the code, sends a link with the code in it (`…/kaelith/#voyage=NEIGE-HIBOU`): AirDropped from the phone, it opens the game on the Mac with the voyage restored.
+**Travel codes** (`src/game/passcode.ts`) carry completed islands and their stars. Type the two words in Options (« J’ai un code de voyage ») or open the link from « Envoyer ». Both show the islands and stars first. « Reprendre » applies the code, keeping your best stars and any later islands. « Annuler » leaves progress untouched. New codes avoid all crossword answers. Older codes still work.
+
+**Chapter 11** remembers the current page on this device, including the Christmas letter. Reloading the chapter returns to that page. The map offers a choice to resume or reread from the beginning. Starting the voyage over clears the bookmark.
 
 ## Playing on her iPhone
 
@@ -123,7 +125,7 @@ The three heroes in the tavern can be tapped (they wave and talk in their own ba
 - **Keyboard.** Keys type on touch-down, sink when pressed, and each letter of a word plays the next note of a little scale. Every key wraps a hidden switch: on recent iPhones, tapping a switch gives a small haptic tick, the only one a web page can get. This depends on the iOS version and may do nothing.
 - **Clues.** Swipe the clue bar left or right to go to the next or previous clue; a tap on it changes direction. A tap on a square of the word being played, where another word crosses it, swaps to that word (and back). Typing skips letters already found, and arrows skip finished words.
 - **An island's ending** fits one screen with no scrolling: the picture takes the room the rest leaves (side by side when the phone is held sideways).
-- **Gentle mistakes.** A wrong word shakes and Diddy says so kindly, with no penalty. Only hints cost stars.
+- **Gentle mistakes.** A wrong word shakes and Diddy says so kindly, with no penalty. Only revealed letters cost stars.
 - **Screen.** Held sideways, the grid takes the left and the keyboard the right.
 - **Comfort** (Options): *Grand texte* for bigger clues, *Mode tout doux* to fray a wrong letter as soon as it is typed, and *Vibrations* for the haptic ticks.
 - **Offline and updates.** After the first visit the whole book is kept on the phone. A new version, once published, is put in place quietly the next time the map opens.

@@ -30,7 +30,6 @@ interface Content {
   title: string;
   chapter: string;
   chapterName: string;
-  placeholder?: boolean;
   islands: ContentIsland[];
 }
 
@@ -105,7 +104,6 @@ writeFileSync(
       title: content.title,
       chapter: content.chapter,
       chapterName: content.chapterName,
-      placeholder: !!content.placeholder,
       islands,
     },
     null,

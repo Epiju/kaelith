@@ -29,7 +29,7 @@ describe('badges', () => {
   });
   it('gives the constellation for all eighteen stars of the six islands', () => {
     const all = ['brume', 'tapis', 'perles', 'grimoire', 'chardons', 'enfers'];
-    const s: Save = { islands: Object.fromEntries(all.map((id) => [id, isl(0)])) };
+    const s = withStats({ islands: Object.fromEntries(all.map((id) => [id, isl(0)])) }, () => ({ unassisted: true }));
     expect(MAX_STARS).toBe(18);
     expect(totalStars(s)).toBe(MAX_STARS);
     expect(freshBadges(s).map((b) => b.id)).toEqual(['nowand', ...all, 'stars']);
@@ -63,6 +63,8 @@ describe('travel codes', () => {
     const { CODE_WORDS, travelCode, readCode } = await import('../src/game/passcode.ts');
     const { ISLANDS } = await import('../src/data.ts');
     expect(new Set(CODE_WORDS).size).toBe(CODE_WORDS.length);
+    const answers = new Set(ISLANDS.flatMap(({ puzzle }) => puzzle.words.map(w => w.answer)));
+    expect(CODE_WORDS.filter(word => answers.has(word))).toEqual([]);
     const seen = new Set<string>();
     // every number of islands done, every way of getting their stars
     for (let k = 1; k <= ISLANDS.length; k++) {
@@ -73,6 +75,8 @@ describe('travel codes', () => {
         expect(seen.has(code)).toBe(false);
         seen.add(code);
         expect(readCode(code, ISLANDS.length)).toEqual(stars);
+        // All old codes still work, including MIEL in either or both positions.
+        expect(readCode(code.replaceAll('FLOCON', 'MIEL'), ISLANDS.length)).toEqual(stars);
       }
     }
     expect(seen.size).toBe(1092);
@@ -199,5 +203,51 @@ describe('a grid started over', () => {
     let save: Save = { islands: { tapis: { entries: ['A'], revealed: [1, 2, 3], doneAt: 'x' } } };
     save = withIsland(save, 'tapis', { entries: [''], revealed: [], cursor: 0, dir: 'across', solved: [], wrong: null }, false);
     expect(islandStars(save, 'tapis')).toBe(1);
+  });
+});
+
+describe('round history', () => {
+  it('requires an actual unassisted finish, even after a restart, reload or import', async () => {
+    const { withIsland, loadSave } = await import('../src/engine/progress.ts');
+    const { applyCode } = await import('../src/game/passcode.ts');
+    const { ISLANDS } = await import('../src/data.ts');
+    const { initialState } = await import('../src/engine/puzzle.ts');
+    const { id, puzzle } = ISLANDS[0]!;
+    const entries = puzzle.cells.map(c => c?.solution ?? '');
+    const hasBadge = (s: Save) => freshBadges(s).some(b => b.id === 'nowand');
+    expect(hasBadge(applyCode({ islands: {} }, ISLANDS, [3]))).toBe(false);
+    const complete = initialState(puzzle, { entries });
+    const assisted = withIsland({ islands: {} }, id, { ...complete, revealed: [12] }, true, puzzle);
+    let save = withIsland(assisted, id, initialState(puzzle), false, puzzle);
+    expect(hasBadge(save)).toBe(false);
+    expect(islandStars(save, id)).toBe(2);
+    save = withIsland(save, id, { ...initialState(puzzle), usedClue: true }, false, puzzle);
+    const restored = initialState(puzzle, loadSave(JSON.stringify(save)).islands[id]);
+    save = withIsland(save, id, { ...complete, usedClue: restored.usedClue }, true, puzzle);
+    expect(islandStars(save, id)).toBe(3);
+    expect(hasBadge(save)).toBe(false);
+    save = withIsland(save, id, initialState(puzzle), false, puzzle);
+    expect(hasBadge(save)).toBe(false);
+    save = withIsland(save, id, complete, true, puzzle);
+    expect(hasBadge(save)).toBe(true);
+    expect(hasBadge(withIsland(save, id, initialState(puzzle), false, puzzle))).toBe(true);
+  });
+
+  it('keeps words discovered before a restart, including older saves without a notebook', async () => {
+    const { ISLANDS } = await import('../src/data.ts');
+    const { initialState } = await import('../src/engine/puzzle.ts');
+    const { withIsland } = await import('../src/engine/progress.ts');
+    const { id, puzzle } = ISLANDS[0]!;
+    const [one, two] = puzzle.words;
+    const entries = puzzle.cells.map(c => c && one!.cells.includes(c.index) ? c.solution : '');
+    const legacy: Save = { islands: { [id]: { entries, revealed: [] } } };
+    const restarted = withIsland(legacy, id, initialState(puzzle), false, puzzle);
+    expect(restarted.islands[id]!.found).toEqual([one!.id]);
+    const next = withIsland(restarted, id, { ...initialState(puzzle), solved: [two!.id] }, false, puzzle);
+    expect(next.islands[id]!.found).toEqual([one!.id, two!.id]);
+  });
+
+  it('starting a new voyage removes the bookmark', () => {
+    expect(resetSave({ islands: {}, finalePage: 9 }).finalePage).toBeUndefined();
   });
 });

@@ -81,7 +81,7 @@ const STEPS: { title: string; text: string; frames: Frame[] }[] = [
   },
   {
     title: 'Un coup de pouce ?',
-    text: 'Bloquée ? « Indice » : Diddy te souffle une définition plus facile, c’est gratuit. Encore bloquée ? « Lettre » en révèle une au hasard, mais cette aide-là peut coûter une étoile.',
+    text: '« Indice » te donne une autre définition sans te coûter d’étoile. « Lettre » révèle une lettre au hasard. Les deux interrompent ton combo.',
     frames: [
       { dur: 0.8, entries: FULL, solved: ACROSS, word: 'down', cursor: 3, point: 'hint', stars: 3 },
       { dur: 0.3, entries: FULL, solved: ACROSS, word: 'down', cursor: 3, point: 'hint', press: true, stars: 3 },
@@ -91,7 +91,7 @@ const STEPS: { title: string; text: string; frames: Frame[] }[] = [
   },
   {
     title: 'Étoiles et souvenirs',
-    text: 'Finis une île sans aide pour gagner ses trois étoiles. Des badges brodés t’attendent aussi, certains bien cachés.',
+    text: 'Sans lettre révélée, tu gagnes trois étoiles. Avec une ou deux lettres, tu en gagnes deux. À partir de trois lettres, tu en gardes une.',
     frames: [
       { dur: 0.5, stars: 0, badges: 0 },
       { dur: 0.45, stars: 1, badges: 0, sound: () => sfx.star(0) },

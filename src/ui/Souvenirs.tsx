@@ -17,7 +17,8 @@ import { sendPostcard } from './postcard.ts';
  */
 function Carnet({ island, save, onClose }: { island: Island; save: Save; onClose: () => void }) {
   const pz = island.puzzle;
-  const found = new Set(solvedWords(pz, save.islands[island.id]?.entries ?? []));
+  const saved = save.islands[island.id];
+  const found = new Set(saved?.doneAt ? pz.words.map(w => w.id) : saved?.found ?? solvedWords(pz, saved?.entries ?? []));
   const words = [...pz.words].sort((a, b) => a.number - b.number || (a.dir === 'across' ? -1 : 1));
   return (
     <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>

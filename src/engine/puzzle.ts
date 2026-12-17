@@ -131,6 +131,8 @@ export interface PlayState {
   /** one letter or '' per cell index */
   entries: string[];
   revealed: number[];
+  /** Diddy's free clue affects the unassisted badge, never the stars. */
+  usedClue?: boolean;
   cursor: number;
   dir: Dir;
   solved: string[];
@@ -154,6 +156,7 @@ export function initialState(pz: Puzzle, saved?: Partial<PlayState>): PlayState 
   const st: PlayState = {
     entries,
     revealed: saved?.revealed ?? [],
+    usedClue: saved?.usedClue ?? false,
     cursor: first.cells[0]!,
     dir: first.dir,
     solved: [],
