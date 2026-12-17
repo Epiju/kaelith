@@ -8,6 +8,7 @@
  * The heroes are not part of the scene: the film and the menu bring them in (see heroes()).
  */
 import { drawActor, type AnimName, type Who } from '../art/actor.ts';
+import type { Accessory } from '../art/dolls/index.ts';
 import { Grid, rng } from '../art/grid.ts';
 import { brushes, phase, type Hit, type LivingScene, type Pt, type SceneState } from './kit.ts';
 
@@ -291,12 +292,12 @@ export const TAVERNE: LivingScene = {
 };
 
 /** The heroes in the tavern: where each stands and what each is doing (the film and the menu decide). */
-export function heroes(ctx: CanvasRenderingContext2D, s: number, cast: { who: Who; x: number; anim: AnimName; t: number; left?: boolean }[]) {
+export function heroes(ctx: CanvasRenderingContext2D, s: number, cast: { who: Who; x: number; anim: AnimName; t: number; left?: boolean; accessory?: Accessory }[]) {
   const b = brushes(ctx, s, 0, []);
   // the one furthest back is drawn first, so the nearer ones stand in front
   const order = [...cast].sort((a, z) => SPOTS[a.who].floor - SPOTS[z.who].floor);
   for (const c of order) {
     b.shadow(Math.round(c.x), SPOTS[c.who].floor, c.who === 'did' ? 14 : 16, 0.34);
-    drawActor(ctx, c.who, c.anim, c.t, c.x, SPOTS[c.who].floor, s, c.left);
+    drawActor(ctx, c.who, c.anim, c.t, c.x, SPOTS[c.who].floor, s, c.left, c.accessory);
   }
 }

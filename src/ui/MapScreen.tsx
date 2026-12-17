@@ -1,3 +1,4 @@
+import { PerfectNote } from './PerfectNote.tsx';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { islandRows } from '../art/shapes.ts';
 import { stitchMarkup } from '../art/sprites.ts';
@@ -7,6 +8,7 @@ import { sayAll, stopVoice } from '../audio/voice.ts';
 import { islandStars, MAX_STARS, totalStars } from '../game/badges.ts';
 import type { Island } from '../data.ts';
 import type { Save } from '../engine/progress.ts';
+import { ChristmasSnow } from './NightSky.tsx';
 import { SoundToggle } from './SoundToggle.tsx';
 import { DELIVERY_PAGE, DIDDY_LETTERS, LETTER_PAGE } from '../story/text.ts';
 import type { ThemeId } from '../data.ts';
@@ -228,6 +230,7 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
 
   return (
     <main class="screen map">
+      <ChristmasSnow />
       <nav class="map-top">
         <button type="button" class="chip" onClick={() => (sfx.tap(), onMenu())}>
           <svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true">
@@ -326,6 +329,7 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
         })}
       </div>
       <footer class="map-foot">
+        {totalStars(save) === MAX_STARS && <PerfectNote />}
         {allDone ? (
           <>
             <button type="button" class="btn big" onClick={() => onFinale(false)}>

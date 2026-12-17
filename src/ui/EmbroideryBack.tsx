@@ -1,4 +1,5 @@
-import { useMemo } from 'preact/hooks';
+import { Sketch } from './Sketch.tsx';
+import { useMemo, useState } from 'preact/hooks';
 import { sfx } from '../audio/sound.ts';
 
 /** the threads of the whole chapter: saffron, teal, shiba russet, cream, lantern red, thistle, gold */
@@ -14,7 +15,14 @@ function rng(seed: number) {
  * The back of the embroidery, for the credits: what every cross-stitch really looks like from behind,
  * a cheerful tangle of threads and knots, with a little label pinned in the middle.
  */
-export function EmbroideryBack({ onClose }: { onClose: () => void }) {
+interface Props {
+  onClose: () => void;
+  onDiscover: () => void;
+  onBonus: () => void;
+}
+
+export function EmbroideryBack({ onClose, onDiscover, onBonus }: Props) {
+  const [unfolded, setUnfolded] = useState(false);
   const { strands, knots } = useMemo(() => {
     const r = rng(1225);
     const strands = Array.from({ length: 46 }, (_, k) => {
@@ -38,16 +46,32 @@ export function EmbroideryBack({ onClose }: { onClose: () => void }) {
           ))}
         </svg>
         <div class="emb-label">
-          <h2 id="emb-title">L’envers de la broderie</h2>
-          <p class="emb-credit">Une histoire d’Alice · brodée par Julien</p>
-          <ul>
-            <li>D’après « Les Aventures des Kawaii Wizards », chapitres 1 à 10 et l’épilogue.</li>
-            <li>Ashaël, Jorren et Diddy jouent leur propre rôle.</li>
-            <li>Éternuements : Diddy. Sorts ratés : Jorren. Tout le reste : Ashaël.</li>
-            <li>Aucun dragon n’a été blessé pendant la broderie.</li>
-            <li>Fils utilisés : safran, sarcelle, roux de shiba, crème, rouge lanterne, chardon, or.</li>
-          </ul>
-          <p class="emb-note">Derrière, c’est toujours un peu le bazar. C’est comme ça qu’on sait que c’est fait main.</p>
+          {unfolded ? (
+            <>
+              <h2 id="emb-title">Le croquis d’Ashaël</h2>
+              <Sketch />
+              <button type="button" class="btn" onClick={onBonus}>Ouvrir la grille secrète</button>
+              <button type="button" class="fold-paper" onClick={() => setUnfolded(false)}>Replier le dessin</button>
+            </>
+          ) : (
+            <>
+              <h2 id="emb-title">L’envers de la broderie</h2>
+              <p class="emb-credit">Une histoire d’Alice · brodée par Julien</p>
+              <ul>
+                <li>D’après « Les Aventures des Kawaii Wizards », chapitres 1 à 10 et l’épilogue.</li>
+                <li>Ashaël, Jorren et Diddy jouent leur propre rôle.</li>
+                <li>Éternuements : Diddy. Sorts ratés : Jorren. Tout le reste : Ashaël.</li>
+                <li>Aucun dragon n’a été blessé pendant la broderie.</li>
+                <li>Fils utilisés : safran, sarcelle, roux de shiba, crème, rouge lanterne, chardon, or.</li>
+              </ul>
+              <p class="emb-note">Derrière, c’est toujours un peu le bazar. C’est comme ça qu’on sait que c’est fait main.</p>
+              <button type="button" class="fold-paper" onClick={() => {
+                sfx.unfold();
+                setUnfolded(true);
+                onDiscover();
+              }}>Un coin de papier dépasse…</button>
+            </>
+          )}
           <button type="button" class="btn" onClick={() => (sfx.page(), onClose())}>
             Retourner la broderie
           </button>

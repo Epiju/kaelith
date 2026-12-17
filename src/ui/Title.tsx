@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AnimName, Who } from '../art/actor.ts';
 import { StitchedLogo } from '../art/Logo.tsx';
 import { StitchG } from '../art/Stitched.tsx';
@@ -6,7 +6,8 @@ import { audioReady, getPrefs, music, onSoundChange, setPrefs, sfx, useMusic, ty
 import { BOOK } from '../data.ts';
 import { brushes, type Hit, type SceneState } from '../scenes/kit.ts';
 import { LivingView } from '../scenes/LivingView.tsx';
-import { heroes, SPOTS, TAVERNE } from '../scenes/taverne.ts';
+import { decoratedTavern, type Home } from '../scenes/home.ts';
+import { heroes, SPOTS } from '../scenes/taverne.ts';
 import { FILM_LOGO, IntroFilm, WALK_START, WAVE_AT } from './IntroFilm.tsx';
 import { NightSky } from './NightSky.tsx';
 import { SoundToggle } from './SoundToggle.tsx';
@@ -337,6 +338,7 @@ function Options({
 }
 
 interface Props {
+  home: Home;
   started: boolean;
   /** the travel code of the voyage so far (null before the first island is finished) */
   code?: string | null;
@@ -505,7 +507,7 @@ export function Title(p: Props) {
       const ago = since(who);
       const sneezing = who === 'did' && sneezes.current.some((at) => t - at < 1.95);
       const anim: AnimName = who === 'did' ? (sneezing ? 'sneeze' : 'idle') : ago < 2.2 ? 'wave' : 'idle';
-      return { who, x: SPOTS[who].x, anim, t: anim === 'idle' ? t + (who === 'jor' ? 1.3 : who === 'did' ? 0.6 : 0) : sneezing ? t - Math.max(...sneezes.current) : ago };
+      return { who, accessory: p.home.clothes[who], x: SPOTS[who].x, anim, t: anim === 'idle' ? t + (who === 'jor' ? 1.3 : who === 'did' ? 0.6 : 0) : sneezing ? t - Math.max(...sneezes.current) : ago };
     });
     heroes(ctx, s, cast);
     for (const who of ['ash', 'jor', 'did'] as Who[]) {
@@ -516,6 +518,7 @@ export function Title(p: Props) {
     }
   };
 
+  const room = useMemo(() => decoratedTavern(p.home), [p.home]);
   const menu = phase === 'menu';
 
   return (
@@ -595,7 +598,7 @@ export function Title(p: Props) {
         {phase === 'opening' && (
           <IntroFilm key={filmKey} clock={() => (performance.now() - t0.current) / 1000} onEnd={toMenu} onCaption={setCaption} onTime={onFilmTime} />
         )}
-        {menu && <LivingView scene={TAVERNE} fit={wide ? 'cover' : 'focus'} overlay={menuHeroes} hits={HERO_HITS} onTouch={onTouch} start={30} />}
+        {menu && <LivingView scene={room} fit={wide ? 'cover' : 'focus'} overlay={menuHeroes} hits={HERO_HITS} onTouch={onTouch} start={30} />}
       </div>
 
       <div class="title-bottom">

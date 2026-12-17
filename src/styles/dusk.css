@@ -2744,3 +2744,126 @@ button.star-row:active {
 .zoom-grid .cell {
   scroll-margin: 6px;
 }
+
+/* The little extras tucked inside the book */
+.christmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow {
+    display: none;
+  }
+}
+.perfect-note {
+  width: min(100%, 460px);
+  margin: 8px auto;
+  padding: 16px 22px 10px;
+  background: repeating-linear-gradient(#fff5dc 0 25px, #ecd8b4 25px 26px);
+  border-radius: 4px;
+  color: #503f41;
+  font: 400 18px/26px 'Kalam', cursive;
+  text-align: left;
+  box-shadow: 0 4px 0 #12162e;
+}
+.perfect-note span {
+  display: block;
+  text-align: right;
+  color: #0b5d63;
+}
+.emb-label .fold-paper {
+  padding: 10px 6px;
+  background: #f6e6c5;
+  border: 1px dashed #b89260;
+  color: #0b5d63;
+  font: 400 18px/1.2 'Kalam', cursive;
+  border-radius: 4px 4px 16px 4px;
+}
+.sketch {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+.music-box {
+  width: min(100%, 520px);
+  padding: 14px 16px 12px;
+  margin-top: 6px;
+  border-radius: 16px;
+  border: 1px solid #988361;
+  background: #272946;
+  outline: 1px dashed #6d6070;
+  outline-offset: -6px;
+  text-align: center;
+}
+.music-box label,
+.encore h2 {
+  color: #ffe0a4;
+  font: 600 21px/1.25 'Pixelify Sans', monospace;
+}
+.music-box select {
+  display: block;
+  width: 100%;
+  padding: 9px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 8px;
+  color: #1b1f3b;
+  background: #fff3db;
+  font: 500 16px 'Rubik', system-ui, sans-serif;
+  text-align: center;
+}
+.music-box > div {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.music-box button {
+  min-height: 44px;
+  min-width: 44px;
+  background: #161a30;
+  border: 1px solid #696682;
+  border-radius: 12px;
+  font: 500 24px/1 var(--f-ui);
+}
+.music-box .music-play {
+  width: 11em;
+  font-size: 15px;
+}
+.music-play[aria-pressed="true"] {
+  background: #0b666a;
+}
+.encore {
+  width: min(96vw, 760px);
+  padding: 12px 12px 20px;
+  max-height: 94dvh;
+  margin: auto;
+  border: 2px solid #e3b04b;
+  border-radius: 18px;
+  background: #1b1f3b;
+  text-align: center;
+}
+.encore::backdrop {
+  background: rgb(11 14 36 / 0.85);
+}
+.encore h2 {
+  margin: 0 0 10px;
+}
+.encore .living {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 14px;
+  border-radius: 10px;
+}
+.mini-card .story-inner {
+  text-align: center;
+}
+.mini-card svg {
+  align-self: center;
+}
+.mini-card p {
+  max-width: 30em;
+  line-height: 1.5;
+}

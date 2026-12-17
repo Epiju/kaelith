@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { BOOK, ISLANDS } from './data.ts';
-import { loadSave, markSeen, readSnapshot, resetSave, SAVE_KEY, wipeAll, withIsland, withStats, writeSave, type Save } from './engine/progress.ts';
+import { loadSave, markSeen, readSnapshot, resetSave, saveGrid, SAVE_KEY, wipeAll, withIsland, withStats, writeSave, type Save } from './engine/progress.ts';
 import { stopVoice } from './audio/voice.ts';
 import { BADGES, freshBadges, MAX_STARS, totalStars } from './game/badges.ts';
 import { shareText } from './game/share.ts';
 import { applyCode, readCode, travelCode } from './game/passcode.ts';
-import { fitSaves } from './engine/regrid.ts';
+import { MINI } from './game/mini.ts';
+import { fitSaves, fitsGrid } from './engine/regrid.ts';
 import { applyWaitingUpdate } from './offline.ts';
 import { HowTo } from './ui/HowTo.tsx';
 import { MapScreen } from './ui/MapScreen.tsx';
 import { PuzzleScreen, type PlayEvent } from './ui/PuzzleScreen.tsx';
 import { Souvenirs } from './ui/Souvenirs.tsx';
+import { homeRewards } from './scenes/home.ts';
 import { Title } from './ui/Title.tsx';
 import { Toast, Wipe } from './ui/Toasts.tsx';
 import { Prologue } from './ui/Prologue.tsx';
@@ -38,6 +40,7 @@ export function App() {
     snapshot.current = readSnapshot();
     return fitSaves(loadSave(snapshot.current), ISLANDS);
   });
+  const home = useMemo(() => homeRewards(save), [save.islands, save.badges, save.stats?.finale, save.seen]);
   const externalVersion = useRef(0);
   const version = externalVersion.current;
   const [view, setView] = useState<View>(readView);
@@ -109,7 +112,8 @@ export function App() {
     snapshot.current = raw;
     const latest = fitSaves(loadSave(raw), ISLANDS);
     const id = readView();
-    const changedGrid = JSON.stringify(previous.islands[id]) !== JSON.stringify(latest.islands[id]);
+    const grid = (s: Save) => id === MINI.id ? s.bonus : s.islands[id];
+    const changedGrid = JSON.stringify(grid(previous)) !== JSON.stringify(grid(latest));
     if (changedGrid) externalVersion.current++;
     wasDone.current = ISLANDS.map(({ id }) => !!latest.islands[id]?.doneAt);
     setSave(latest);
@@ -278,11 +282,28 @@ export function App() {
           }}
         />
       );
-    if (view === 'souvenirs') return <Souvenirs save={save} islands={ISLANDS} onBack={() => go('intro')} />;
+    const openBonus = () => go(MINI.id);
+    if (view === MINI.id && seen('dessin')) {
+      const leave = () => go('souvenirs');
+      const saved = save.bonus && fitsGrid(MINI.puzzle, save.bonus) ? save.bonus : undefined;
+      return (
+        <PuzzleScreen key={`mini-${version}`} island={MINI} home={home} saved={saved}
+          onSave={(st, done) => {
+            if (version !== externalVersion.current) return;
+            update(s => ({ ...s, bonus: saveGrid(saved, st, done, MINI.puzzle) }));
+          }}
+          seenIntro={seen(MINI.id)} onIntroSeen={() => update(s => markSeen(s, MINI.id))}
+          onBack={leave} onNext={leave} nextLabel="Retour aux souvenirs" />
+      );
+    }
+    if (view === 'souvenirs' || view === MINI.id)
+      return <Souvenirs save={save} home={home} islands={ISLANDS} onBack={() => go('intro')} onBonus={openBonus} />;
     if (view === 'fin' && allDone)
       return (
         <Finale
           pageIndex={page}
+          onDiscover={() => update(s => markSeen(s, 'dessin'))}
+          onBonus={openBonus}
           onPage={rememberPage}
           onBack={() => go('carte')}
           onEnd={() => update((s) => (s.stats?.finale ? s : withStats(s, () => ({ finale: true }))))}
@@ -314,6 +335,7 @@ export function App() {
     const started = Object.values(save.islands).some((x) => !!x.doneAt || x.entries.some(Boolean));
     return (
       <Title
+        home={home}
         started={started}
         code={travelCode(save, ISLANDS)}
         openingSeen={seen('opening')}

@@ -1,6 +1,8 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ISLANDS, type Island } from '../data.ts';
+import { MINI } from '../game/mini.ts';
+import { familyPortrait, type Home } from '../scenes/home.ts';
 import { goldCell } from '../game/gold.ts';
 import {
   backspace,
@@ -19,7 +21,7 @@ import { normalizeKey } from '../engine/normalize.ts';
 import type { IslandSave } from '../engine/progress.ts';
 import { ProgressPicture } from './pictures.tsx';
 import { ChapterCard, IslandOutro } from './StoryCards.tsx';
-import { setVoicing, sfx } from '../audio/sound.ts';
+import { setVoicing, sfx, useMusic } from '../audio/sound.ts';
 import { bandFor } from '../audio/bands.ts';
 import { lineLength, say as speak, stopVoice } from '../audio/voice.ts';
 import { IslandFinale } from './IslandFinale.tsx';
@@ -91,7 +93,8 @@ function Key({ wide, label, onPress, children, k }: { wide?: boolean; label?: st
 }
 
 interface Props {
-  island: Island;
+  island: Island | typeof MINI;
+  home?: Home;
   onEvent?: (e: PlayEvent) => void;
   saved?: IslandSave;
   onSave: (st: PlayState, done: boolean) => void;
@@ -116,7 +119,7 @@ interface StoryMoment {
 }
 
 /** On a computer, the word and its fragment sit at the foot of the scene. */
-function Moment({ island, moment, onClose }: { island: Island; moment: StoryMoment; onClose: () => void }) {
+function Moment({ island, moment, onClose }: { island: Props['island']; moment: StoryMoment; onClose: () => void }) {
   const { id: wordId, combo, line, leaving } = moment;
   const w = island.puzzle.wordById.get(wordId)!;
   return (
@@ -190,10 +193,30 @@ function ClueList({ pz, st, current, onPick }: { pz: Island['puzzle']; st: PlayS
   );
 }
 
-/** Stitches fly out of a word just found. */
+/** The miniature uses the tavern's colours and music, without another chapter or a seventh gold letter. */
+function MiniCard({ completed, onClose, onRestart }: { completed: boolean; onClose: () => void; onRestart?: () => void }) {
+  return (
+    <div class="story-card mini-card" role="dialog" aria-modal="true" aria-labelledby="mini-title">
+      <div class="story-inner">
+        <p class="kicker">Grille secrète</p>
+        <h2 id="mini-title">{completed ? 'Cinq sur cinq !' : MINI.name}</h2>
+        <svg width="140" height="70" viewBox="0 0 140 70" aria-hidden="true"><StitchG name="makihead" s={7} /></svg>
+        <p>{completed ? 'Enquête bouclée. Les deux miettes ont disparu.' :
+          'Cinq mots pour vérifier que tu as bien lu les rapports de Diddy. Tes étoiles de l’archipel sont à l’abri.'}</p>
+        <div class="story-actions">
+          <button type="button" class="btn big" onClick={onClose}>{completed ? 'Retour aux souvenirs' : 'Jouer'}</button>
+          {onRestart && <button type="button" class="btn ghost" onClick={onRestart}>Recommencer la grille</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
 
-export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel, seenIntro, onIntroSeen, onEvent, code, goldSeen }: Props) {
+export function PuzzleScreen({ island, home, saved, onSave, onBack, onNext, nextLabel, seenIntro, onIntroSeen, onEvent, code, goldSeen }: Props) {
   const pz = island.puzzle;
+  const mini = island.id === MINI.id;
+  const theme = mini ? 'tapis' : island.id;
+  useMusic('tavern', { volume: 0.45 });
   // where an answer of several words breaks ("Moi aussi"): a seam of stitches on the edge between its two words
   const seams = useMemo(() => {
     const m = new Map<number, string[]>();
@@ -218,6 +241,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   const [popped, setPopped] = useState<string[]>([]);
   const done = isComplete(pz, st);
   const [showDone, setShowDone] = useState(false);
+  const [miniPending, setMiniPending] = useState(false);
   // the island's last letter: its scene plays its finale before the ending card
   const [finale, setFinale] = useState(false);
   // a balloon with a present drifts by once per visit, after a few words (each island its own moment)
@@ -264,7 +288,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   const [moments, setMoments] = useState<StoryMoment[]>([]);
   const moment = moments[0];
   const lastId = saved?.lastFound ?? saved?.found?.at(-1) ?? st.solved.at(-1);
-  const reading = pz.wordById.get(moment?.id ?? lastId ?? '');
+  const reading = mini ? undefined : pz.wordById.get(moment?.id ?? lastId ?? '');
   const word = currentWord(pz, st);
   // words found in a row with no hint and no wrong word in between
   const combo = useRef(0);
@@ -359,6 +383,10 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     });
     // these timers must outlive the next key press: she keeps typing while the word celebrates
     later(0.8, () => setPopped((p) => (p === fresh ? [] : p)));
+    if (mini) {
+      if (done) setMiniPending(true);
+      return;
+    }
     // the gold cell just got sewn in: it shimmers, and the first time, Diddy points it out
     if (gold !== null && fresh.some((id) => pz.wordById.get(id)!.cells.includes(gold))) {
       later(0.35, () => sfx.gold());
@@ -378,9 +406,21 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     setMoments((queue) => [...queue, ...added]);
   }, [st]);
 
+  // A crossing may have filled the last letter. Leave the keys under the player's fingers
+  // while they finish typing, before putting a button in the same place.
+  useEffect(() => {
+    if (!miniPending || asking || panel || showCard) return;
+    const timer = setTimeout(() => {
+      sfx.tada();
+      setMiniPending(false);
+      setShowDone(true);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [miniPending, asking, panel, showCard]);
+
   // the island's own band plays the ballad, and grows with the words found
   useEffect(() => {
-    setVoicing(bandFor(island.id, st.solved.length, pz.words.length, finale));
+    setVoicing(bandFor(theme, st.solved.length, pz.words.length, finale));
   }, [st.solved.length, finale]);
   useEffect(() => () => setVoicing(null), []);
 
@@ -535,6 +575,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     setAsking(false);
     setShowCard(false);
     setShowDone(false);
+    setMiniPending(false);
     setFinale(false);
     setMoments([]);
     setSay(null);
@@ -558,7 +599,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     if (done) return;
     const next = revealLetter(pz, st);
     if (next === st) return;
-    sfx.hint(island.id);
+    sfx.hint(theme);
     combo.current = 0;
     onEvent?.({ type: 'hint' });
     setSt(next);
@@ -571,7 +612,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   // each letter of a word plays the next note of a little scale
   const type = (ch: string) => {
     const s = stRef.current;
-    sfx.key(Math.max(0, currentWord(pz, s).cells.indexOf(s.cursor)), island.id);
+    sfx.key(Math.max(0, currentWord(pz, s).cells.indexOf(s.cursor)), theme);
     act((s) => typeLetter(pz, s, ch));
   };
   // previous / next clue, by the arrows or a swipe on the clue
@@ -593,7 +634,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     onIntroSeen();
   };
   usePageKeys({
-    dismiss: asking ? () => setAsking(false) : showCard ? leaveChapter : !modal && say ? () => closeSay() : undefined,
+    dismiss: asking ? () => setAsking(false) : showCard ? leaveChapter : mini && showDone ? () => setShowDone(false) : !modal && say ? () => closeSay() : undefined,
     next: showCard && !asking ? leaveChapter : undefined,
   });
   useLayoutEffect(() => {
@@ -652,7 +693,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
 
   // fit the grid (and the picture, when there is room) inside the stage
   const stage = useRef<HTMLDivElement>(null);
-  const scene = CHAPTER_SCENES[island.id];
+  const scene = useMemo(() => home ? familyPortrait(home) : CHAPTER_SCENES[theme], [home, theme]);
   const wide = useMedia(WIDE);
   const wideRef = useRef(wide);
   wideRef.current = wide;
@@ -745,8 +786,8 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
 
   const story = moment && moment.leaving !== 'immediate' && !wide ? moment : null;
   const compact = !fit.pic && !wide && !land;
-  const trail = (
-    <SockTrail island={island.id} bar={wide || land ? 0 : fit.top} compact={compact}
+  const trail = !mini && (
+    <SockTrail island={theme} bar={wide || land ? 0 : fit.top} compact={compact}
       onFind={(line) => {
         onEvent?.({ type: 'secret' });
         diddySays(line);
@@ -755,7 +796,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   );
 
   return (
-    <main ref={root} class={`screen puzzle theme-${island.id} dusk isl-${island.id}${zoom ? ' zoom-grid' : ''}`}>
+    <main ref={root} class={`screen puzzle theme-${theme} dusk isl-${theme}${zoom ? ' zoom-grid' : ''}`}>
       {scene && (
         <div class="top-scene" ref={topScene} style={{ height: `${fit.top + 4 + fit.pic + 8}px` }}>
           {/* (it is stitched in from its chart once the chapter card is closed: so the card does not hide it) */}
@@ -770,7 +811,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
             onFrame={(f) => {
               sceneFrame.current = f;
               // Position the secret without reflowing the puzzle inside the canvas resize observer.
-              const { x, y } = TRAIL[island.id];
+              const { x, y } = TRAIL[theme];
               const style = topScene.current!.style;
               style.setProperty('--trail-x', `${(x - f.x0) * f.s}px`);
               style.setProperty('--trail-y', `${(y - f.y0) * f.s}px`);
@@ -779,17 +820,17 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
             onTouch={(id) => (sfx.secret(id), onEvent?.({ type: 'secret' }))}
           />
           {!compact && trail}
-          {balloon > 0 && <Balloon key={balloon} island={island.id} onGone={() => setBalloon(0)} />}
+          {balloon > 0 && <Balloon key={balloon} island={theme} onGone={() => setBalloon(0)} />}
           {moment && wide && <Moment key={moment.id} island={island} moment={moment} onClose={closeMoment} />}
         </div>
       )}
       <header class="bar">
-        <button type="button" class="icon-btn" aria-label="Retour à l’archipel" onClick={onBack}>
+        <button type="button" class="icon-btn" aria-label={mini ? 'Retour aux souvenirs' : 'Retour à l’archipel'} onClick={onBack}>
           <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
             <path d="M14 4l-7 7 7 7" />
           </svg>
         </button>
-        <button type="button" class="bar-title" onClick={() => setShowCard(true)} title="Relire le début du chapitre">
+        <button type="button" class="bar-title" onClick={() => setShowCard(true)} title={mini ? 'Règles de la grille secrète' : 'Relire le début du chapitre'}>
           <h1>{island.name}</h1>
           <p>
             <span class="bar-stars" role="img" aria-label={`${stars} étoiles sur 3`}>
@@ -842,7 +883,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
             <div class="band" style={{ height: `${fit.pic}px` }} />
           ) : (
             <div class="pic-wrap" style={{ height: `${fit.pic}px` }}>
-              <ProgressPicture theme={island.id} solved={st.solved.length} total={pz.words.length} />
+              <ProgressPicture theme={theme} solved={st.solved.length} total={pz.words.length} />
             </div>
           ))}
         <div
@@ -989,7 +1030,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
               <button
                 type="button"
                 class="hint-btn letter-btn"
-                title={HINT[island.id]}
+                title={HINT[theme]}
                 aria-label={`Révéler une lettre au hasard, ${starsFor(st.revealed.length + 1)} étoile(s) après confirmation`}
                 onClick={() => {
                   if (!moment?.leaving && Date.now() - closedAt.current >= 400) setPanel('reveal');
@@ -1049,7 +1090,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
       <span class="sr-only" aria-live="polite">
         {say ? `Diddy : ${say.text}` : ''}
       </span>
-      {finale && (
+      {!mini && finale && (
         <IslandFinale
           island={island}
           total={pz.words.length}
@@ -1069,8 +1110,10 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
           }}
         />
       )}
-      {showDone && <IslandOutro island={island} stars={stars} nextLabel={nextLabel} onNext={onNext} onReview={() => setShowDone(false)} code={code} />}
-      {showCard && (
+      {mini && (showDone || showCard) && <MiniCard completed={showDone} onClose={showDone ? onNext : leaveChapter}
+        onRestart={st.entries.some(Boolean) ? () => setAsking(true) : undefined} />}
+      {!mini && showDone && <IslandOutro island={island} stars={stars} nextLabel={nextLabel} onNext={onNext} onReview={() => setShowDone(false)} code={code} />}
+      {!mini && showCard && (
         <ChapterCard
           island={island}
           onClose={leaveChapter}

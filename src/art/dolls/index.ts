@@ -134,13 +134,18 @@ export function mouthOpen(who: Who, now = performance.now()) {
 
 // ---------- drawing ----------
 const charts = new Map<string, Rows>();
+export type Accessory = 'scarf' | 'xmas';
+const chartKey = (who: Who, pose: string, talking: boolean, left: boolean, accessory?: Accessory) =>
+  `${who}:${pose}:${talking ? 1 : 0}:${left ? '<' : '>'}:${accessory ?? ''}`;
 /** the doll's chart in a pose, mouth open or not, facing right or left (cached: the heroes do not change in play) */
-export function chartOf(who: Who, pose: string, talking = false, left = false): Rows {
-  const k = `${who}:${pose}:${talking ? 1 : 0}:${left ? '<' : '>'}`;
+export function chartOf(who: Who, pose: string, talking = false, left = false, accessory?: Accessory): Rows {
+  const k = chartKey(who, pose, talking, left, accessory);
   let c = charts.get(k);
   if (!c) {
     const d = DOLLS[who];
-    c = compose(d, pose, talking && d.pieces['mouth.talk'] ? { mouth: 'mouth.talk' } : undefined);
+    // Only dress this rendering. Replaying the opening still uses the original dolls.
+    const dressed = accessory ? { ...d, off: d.off.filter(slot => slot !== accessory) } : d;
+    c = compose(dressed, pose, talking && d.pieces['mouth.talk'] ? { mouth: 'mouth.talk' } : undefined);
     if (left) c = c.map((r) => [...r].reverse().join(''));
     charts.set(k, c);
   }
@@ -154,10 +159,10 @@ export const threadsOf = (who: Who) => ({ ...ALL_THREADS, ...DOLLS[who].colours 
  * Draws a doll in a pose with the top-left of its standing pose at (x0, y0), in scene stitches, s pixels per scene
  * stitch (the doll's own stitches are half that).
  */
-export function drawPose(ctx: CanvasRenderingContext2D, who: Who, pose: string, x0: number, y0: number, s: number, left = false, talking = false) {
-  const rows = chartOf(who, pose, talking, left);
+export function drawPose(ctx: CanvasRenderingContext2D, who: Who, pose: string, x0: number, y0: number, s: number, left = false, talking = false, accessory?: Accessory) {
+  const rows = chartOf(who, pose, talking, left, accessory);
   const hs = s / 2;
-  const img = stitched(rows, hs, threadsOf(who), `doll:${who}:${pose}:${talking ? 1 : 0}:${left ? '<' : '>'}`);
+  const img = stitched(rows, hs, threadsOf(who), `doll:${chartKey(who, pose, talking, left, accessory)}`);
   const w = rows[0]!.length;
   ctx.drawImage(img, x0 * s, (y0 - TOP / 2) * s, w * hs, rows.length * hs);
 }
@@ -166,10 +171,10 @@ export function drawPose(ctx: CanvasRenderingContext2D, who: Who, pose: string, 
  * Draws an actor with its feet on (x, floor), in scene stitches: x is the centre, rounded to the stitch so the hero sits
  * on the fabric grid. While the hero speaks, the mouth moves with the voice, whatever the animation.
  */
-export function drawDoll(ctx: CanvasRenderingContext2D, who: Who, anim: AnimName, t: number, x: number, floor: number, s: number, left = false) {
+export function drawDoll(ctx: CanvasRenderingContext2D, who: Who, anim: AnimName, t: number, x: number, floor: number, s: number, left = false, accessory?: Accessory) {
   const d = DOLLS[who];
   const pose = poseAt(who, anim, t);
-  drawPose(ctx, who, pose, Math.round(x - d.w / 4), floor - d.h / 2, s, left, mouthOpen(who));
+  drawPose(ctx, who, pose, Math.round(x - d.w / 4), floor - d.h / 2, s, left, mouthOpen(who), accessory);
 }
 
 /** The standing hero without the empty rows on top, for pictures drawn in SVG (feet on the last row). */

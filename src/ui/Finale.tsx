@@ -144,10 +144,12 @@ interface Props {
   onPage: (index: number) => void;
   onBack: () => void;
   onEnd?: () => void;
+  onDiscover: () => void;
+  onBonus: () => void;
   share?: () => string;
 }
 
-export function Finale({ pageIndex: i, onPage, onBack, onEnd, share }: Props) {
+export function Finale({ pageIndex: i, onPage, onBack, onEnd, onDiscover, onBonus, share }: Props) {
   const delivery = i === DELIVERY_PAGE;
   const atLetter = i === LETTER_PAGE;
   useLayoutEffect(() => window.scrollTo(0, 0), [i]);
@@ -226,7 +228,7 @@ export function Finale({ pageIndex: i, onPage, onBack, onEnd, share }: Props) {
             <button type="button" class="link emb-link" onClick={() => (sfx.page(), setBack(true))}>
               Voir l’envers de la broderie
             </button>
-            {back && <EmbroideryBack onClose={() => setBack(false)} />}
+            {back && <EmbroideryBack onDiscover={onDiscover} onBonus={onBonus} onClose={() => setBack(false)} />}
           </>
         ) : (
           <div class="page tapestry-page">

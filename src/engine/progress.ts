@@ -21,6 +21,8 @@ export interface IslandSave {
 
 export interface Save {
   islands: Record<string, IslandSave>;
+  /** The secret crossword has its own progress, outside the six-island voyage. */
+  bonus?: IslandSave;
   /** Numeric bookmarks retain their original meaning (0–13 for the story, 14 for Julien's letter). */
   finalePage?: number | 'delivery';
   /** story pages already shown once: 'prologue', 'opening', 'howto', and each island's chapter card */
@@ -69,17 +71,18 @@ export function markSeen(save: Save, key: string): Save {
 
 /** A save from an older build, or one hurt in storage: every island keeps the shape the game reads. */
 function mend(s: Save): Save {
+  const repair = (x: IslandSave): IslandSave => ({
+    ...x,
+    found: Array.isArray(x.found) ? x.found.filter((id) => typeof id === 'string') : undefined,
+    lastFound: typeof x.lastFound === 'string' ? x.lastFound : undefined,
+    entries: Array.isArray(x.entries) ? x.entries.map((e) => (typeof e === 'string' ? e : '')) : [],
+    revealed: Array.isArray(x.revealed) ? x.revealed.filter((n) => Number.isInteger(n)) : [],
+  });
   const islands: Record<string, IslandSave> = {};
   for (const [id, x] of Object.entries(s.islands)) {
-    if (!x || typeof x !== 'object') continue;
-    islands[id] = {
-      ...x,
-      found: Array.isArray(x.found) ? x.found.filter((id) => typeof id === 'string') : undefined,
-      lastFound: typeof x.lastFound === 'string' ? x.lastFound : undefined,
-      entries: Array.isArray(x.entries) ? x.entries.map((e) => (typeof e === 'string' ? e : '')) : [],
-      revealed: Array.isArray(x.revealed) ? x.revealed.filter((n) => Number.isInteger(n)) : [],
-    };
+    if (x && typeof x === 'object') islands[id] = repair(x);
   }
+  if (s.bonus) return { ...s, islands, bonus: repair(s.bonus) };
   return { ...s, islands };
 }
 
@@ -148,7 +151,13 @@ const starsOf = (hints: number) => (hints === 0 ? 3 : hints <= 2 ? 2 : 1);
  * it) and keeps its best stars.
  */
 export function withIsland(save: Save, id: string, st: PlayState, done: boolean, puzzle?: Puzzle): Save {
-  const prev = save.islands[id];
+  return {
+    ...(done && !st.usedClue && !st.revealed.length ? withStats(save, () => ({ unassisted: true })) : save),
+    islands: { ...save.islands, [id]: saveGrid(save.islands[id], st, done, puzzle) },
+  };
+}
+
+export function saveGrid(prev: IslandSave | undefined, st: PlayState, done: boolean, puzzle?: Puzzle): IslandSave {
   // Older saves have only the entries. Recover their discoveries before a restart clears them.
   const wasSolved = prev && puzzle ? solvedWords(puzzle, prev.entries) : [];
   const known = prev?.found ?? wasSolved;
@@ -156,20 +165,14 @@ export function withIsland(save: Save, id: string, st: PlayState, done: boolean,
   const before = prev?.best ?? (prev?.doneAt ? starsOf(prev.revealed.length) : 0);
   const best = done ? Math.max(before, starsOf(st.revealed.length)) : before;
   return {
-    ...(done && !st.usedClue && !st.revealed.length ? withStats(save, () => ({ unassisted: true })) : save),
-    islands: {
-      ...save.islands,
-      [id]: {
-        entries: st.entries,
-        revealed: st.revealed,
-        usedClue: st.usedClue,
-        lastFound,
-        ...(!done && !prev?.doneAt ? { found: [...new Set([...known, ...st.solved])] } : {}),
-        doneAt: done ? (prev?.doneAt ?? new Date().toString()) : prev?.doneAt,
-        ...(puzzle ? { grid: gridSig(puzzle) } : {}),
-        ...(best ? { best } : {}),
-      },
-    },
+    entries: st.entries,
+    revealed: st.revealed,
+    usedClue: st.usedClue,
+    lastFound,
+    ...(!done && !prev?.doneAt ? { found: [...new Set([...known, ...st.solved])] } : {}),
+    doneAt: done ? (prev?.doneAt ?? new Date().toString()) : prev?.doneAt,
+    ...(puzzle ? { grid: gridSig(puzzle) } : {}),
+    ...(best ? { best } : {}),
   };
 }
 
