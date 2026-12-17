@@ -477,6 +477,19 @@ Keyframes here start with k- so they never meet the scenes' own.
 }
 
 /* ---------- bottom sheets: options, a badge ---------- */
+dialog.sheet-wrap {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+dialog.sheet-wrap::backdrop {
+  background: transparent;
+}
 .sheet-wrap {
   position: fixed;
   inset: 0;

@@ -28,6 +28,19 @@ offlineTest('a confirmed travel code survives a cold offline start and a damaged
     };
   }), SAVE_KEY)).toBe(true);
 
+  // Losing just the date used to leave a 12/12 grid with the next island locked.
+  const date = await page.evaluate(key => {
+    const save = JSON.parse(localStorage.getItem(key)!);
+    const original = save.islands.brume.doneAt;
+    delete save.islands.brume.doneAt;
+    localStorage.setItem(key, JSON.stringify(save));
+    return original;
+  }, SAVE_KEY);
+  await page.reload();
+  await expect(page.locator('.island-btn.done')).toHaveCount(2);
+  await expect(page.locator('.island-btn').nth(1)).toBeEnabled();
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).islands.brume.doneAt, SAVE_KEY)).toBe(date);
+
   await page.evaluate(key => localStorage.setItem(key, '{'), SAVE_KEY);
   await page.close();
   await site.close();

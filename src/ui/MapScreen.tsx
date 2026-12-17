@@ -13,11 +13,10 @@ import { SoundToggle } from './SoundToggle.tsx';
 import { DELIVERY_PAGE, DIDDY_LETTERS, LETTER_PAGE } from '../story/text.ts';
 import type { ThemeId } from '../data.ts';
 import { GOLD_SHOWN, goldLetters } from '../game/gold.ts';
-import { usePageKeys } from './usePageKeys.ts';
+import { SheetDialog } from './SheetDialog.tsx';
 
 /** Diddy's letters, one after each island finished: the newest first. Opening the box marks them read. */
 function Mailbox({ ids, onClose }: { ids: ThemeId[]; onClose: () => void }) {
-  usePageKeys({ dismiss: onClose });
   // Diddy says the start of his newest letter
   useEffect(() => {
     const newest = ids[ids.length - 1];
@@ -25,9 +24,9 @@ function Mailbox({ ids, onClose }: { ids: ThemeId[]; onClose: () => void }) {
     return () => stopVoice('diddy');
   }, []);
   return (
-    <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="sheet mail-sheet" role="dialog" aria-modal="true" aria-labelledby="mail-title">
-        <h2 id="mail-title">Le courrier de Diddy</h2>
+    <SheetDialog titleId="mail-title" onClose={onClose}>
+      <div class="sheet mail-sheet">
+        <h2 id="mail-title" tabIndex={-1}>Le courrier de Diddy</h2>
         {ids.length === 0 && <p class="quiet">Pas encore de lettre. Diddy écrit après chaque île.</p>}
         {[...ids].reverse().map((id) => (
           <div class="paw-letter" key={id}>
@@ -46,7 +45,7 @@ function Mailbox({ ids, onClose }: { ids: ThemeId[]; onClose: () => void }) {
           Fermer
         </button>
       </div>
-    </div>
+    </SheetDialog>
   );
 }
 

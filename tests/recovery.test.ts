@@ -10,7 +10,7 @@ const restore = () => restoreSave(ISLANDS, MINI.puzzle);
 const puzzle = ISLANDS[0]!.puzzle;
 const entries = puzzle.cells.map(c => c?.solution ?? '');
 const grid = { entries, revealed: [], grid: gridSig(puzzle) };
-const backup = JSON.stringify({ islands: { brume: grid }, seen: ['opening'] });
+const backup = JSON.stringify({ islands: { brume: { ...grid, doneAt: 'yesterday' } }, seen: ['opening'] });
 let primary: string | null;
 
 beforeEach(() => {
@@ -35,13 +35,39 @@ it.each([
   },
 );
 
-it.each(['{"islands":{}}', JSON.stringify({ islands: { brume: { entries } } })])(
+const partial = entries.map((v, i) => i === entries.findIndex(Boolean) ? '' : v);
+it.each(['{"islands":{}}', JSON.stringify({ islands: { brume: { entries: partial } } })])(
   'respects resets and legacy saves (%s)', async raw => {
     primary = raw;
     await restore();
     expect(primary).toBe(raw);
   },
 );
+
+it('recovers only the lost completion date from the backup and keeps newer local progress', async () => {
+  const save = { islands: { brume: { ...grid, best: 2 } }, seen: ['opening', 'howto'] };
+  primary = JSON.stringify(save);
+  await restore();
+  expect(JSON.parse(primary)).toEqual({
+    ...save, islands: { brume: { ...save.islands.brume, doneAt: 'yesterday' } },
+  });
+  expect(backupWrite).toHaveBeenLastCalledWith(SAVE_KEY, primary);
+});
+
+it('recognizes solved legacy boards even without a backup, without inventing unassisted stats', async () => {
+  vi.mocked(backupRead).mockResolvedValue(null);
+  primary = JSON.stringify({ islands: { brume: { entries } } });
+  await restore();
+  expect(loadSave().islands.brume?.doneAt).toBeTruthy();
+  expect(loadSave().stats).toBeUndefined();
+});
+
+it('never promotes a full but incorrect grid to finished', async () => {
+  const wrong = entries.map((v, i) => i === entries.findIndex(Boolean) ? (v === 'X' ? 'Z' : 'X') : v);
+  primary = JSON.stringify({ islands: { brume: { ...grid, entries: wrong } } });
+  await restore();
+  expect(loadSave().islands.brume?.doneAt).toBeUndefined();
+});
 
 it('preserves usable islands if the backup is broken too', async () => {
   const raw = '{"islands":{"brume":{"entries":["R",false]},"tapis":null},"seen":true}';

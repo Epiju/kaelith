@@ -204,9 +204,28 @@ function usable(raw: string | null, islands: { id: string; puzzle: Puzzle }[], b
 export async function restoreSave(islands: { id: string; puzzle: Puzzle }[], bonus: Puzzle): Promise<void> {
   const before = readPrimary();
   const backup = usable(await backupRead(SAVE_KEY), islands, bonus);
-  if (!backup || readPrimary() !== before) return;
-  if (backup.fallbackFor !== before && usable(before, islands, bonus)) return;
-  const { raw } = storePrimary(backup.save);
+  if (readPrimary() !== before) return;
+  const primary = usable(before, islands, bonus);
+  const source = backup?.fallbackFor === before ? backup : primary ?? backup;
+  if (!source) return;
+
+  // A solved board cannot be finished again without a restart. Repair just its
+  // completion date, keeping newer edits, stars and bookmarks on this device.
+  let repaired = false;
+  function recoverCompletion(puzzle: Puzzle, grid?: IslandSave, copy?: IslandSave) {
+    if (!grid || grid.doneAt || solvedWords(puzzle, grid.entries).length !== puzzle.words.length) return;
+    grid.doneAt = copy?.doneAt || new Date().toString();
+    repaired = true;
+  }
+  const { save } = source;
+  for (const { id, puzzle } of islands) recoverCompletion(puzzle, save.islands[id], backup?.save.islands[id]);
+  recoverCompletion(bonus, save.bonus, backup?.save.bonus);
+  if (repaired) {
+    await backupWrite(SAVE_KEY, storePrimary(save).backup);
+    return;
+  }
+  if (source === primary || !backup) return;
+  const { raw } = storePrimary(save);
   if (!pending && backup.fallbackFor !== undefined) await backupWrite(SAVE_KEY, raw);
 }
 

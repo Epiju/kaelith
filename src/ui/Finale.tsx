@@ -157,12 +157,15 @@ export function Finale({ pageIndex: i, onPage, onBack, onEnd, onDiscover, onBonu
   const [dodge, setDodge] = useState(0);
   // the credits are on the back of the embroidery
   const [back, setBack] = useState(false);
+  const returnTimer = useRef<number | undefined>(undefined);
+  const cancelReturn = () => window.clearTimeout(returnTimer.current);
+  useLayoutEffect(() => cancelReturn, [i]);
   const leave = () => {
     if (!atLetter || dodge >= 3) return onBack();
     sfx.boing(0.6 + dodge * 0.2);
     if (dodge === 2) {
       sfx.bark();
-      setTimeout(onBack, 1400);
+      returnTimer.current = window.setTimeout(onBack, 1400);
     }
     setDodge(dodge + 1);
   };
@@ -203,10 +206,13 @@ export function Finale({ pageIndex: i, onPage, onBack, onEnd, onDiscover, onBonu
     onPage(Math.max(0, Math.min(i + d, LETTER_PAGE)));
   };
   const next = () => turn(1);
-  usePageKeys({ next: !atLetter && !back ? next : undefined, dismiss: back ? () => setBack(false) : undefined });
+  usePageKeys({ next: !atLetter ? next : undefined });
 
   return (
-    <main class="screen finale story-page">
+    <main class="screen finale story-page" onClickCapture={(e) => {
+      // A different action during Diddy's last bounce takes precedence.
+      if (e.target instanceof Element && e.target.closest('button')) cancelReturn();
+    }}>
       <SoundToggle />
       <div class="story-inner">
         <header class="finale-head">

@@ -3,6 +3,7 @@ import { ISLANDS } from '../../src/data.ts';
 import { SAVE_KEY, type Save } from '../../src/engine/progress.ts';
 import { initialState, typeLetter } from '../../src/engine/puzzle.ts';
 import { applyCode } from '../../src/game/passcode.ts';
+import { FINALE } from '../../src/story/text.ts';
 
 async function open(page: Page, seed: Save = { islands: {}, seen: ['brume'] }, hash = 'brume') {
   await page.addInitScript(({ key, seed }) => {
@@ -12,6 +13,108 @@ async function open(page: Page, seed: Save = { islands: {}, seen: ['brume'] }, h
 }
 
 const saved = (page: Page): Promise<Save> => page.evaluate(key => JSON.parse(localStorage.getItem(key)!), SAVE_KEY);
+
+test.describe('retyping a correct prefix', () => {
+  test.use({ hasTouch: true, isMobile: true });
+  for (const [width, height] of [[390, 844], [667, 375]] as const) {
+    test(`reloading CLO accepts all of CLOCHE at ${width}×${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page, applyCode({ islands: {}, seen: ['tapis'] }, ISLANDS, [3]), 'tapis');
+      const tap = async (keys: string) => {
+        for (const k of keys) await page.locator(`[data-k="${k}"] .hpad`).tap();
+      };
+      await tap('CLO');
+      await page.reload();
+      await tap('CLOCHE');
+      await expect(page.locator('.story-word')).toHaveText('Cloche');
+      expect((await saved(page)).islands.tapis?.entries.filter(Boolean)).toHaveLength(6);
+    });
+  }
+});
+
+test('returning to TAVERN and typing TAVERNE leaves the next clue empty', async ({ page }) => {
+  await open(page, applyCode({ islands: {}, seen: ['perles'] }, ISLANDS, [3, 3]), 'perles');
+  await expect(page.locator('.cursor')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('TAVERN');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.type('TAVERNE');
+  await expect(page.locator('.moment-word')).toHaveText('Taverne');
+  expect((await saved(page)).islands.perles?.entries.filter(Boolean)).toHaveLength(7);
+});
+
+for (const [width, height] of [[1280, 720], [900, 600]] as const) {
+  test(`the next hint stays clear of the previous caption at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await expect(page.locator('.cursor')).toBeVisible();
+    await page.keyboard.type('REGARD');
+    await expect(page.locator('.moment-word')).toHaveText('Regard');
+    await page.locator('.diddy-btn').click();
+    const bubble = page.locator('.diddy-bubble');
+    await expect(bubble).toBeInViewport({ ratio: 1 });
+    const gap = () => bubble.evaluate(async el => {
+      const caption = document.querySelector('.moment.caption')!;
+      await document.fonts.ready;
+      await Promise.all([...el.getAnimations(), ...caption.getAnimations()].map(a => a.finished));
+      return caption.getBoundingClientRect().top - el.getBoundingClientRect().bottom;
+    });
+    expect(await gap()).toBeGreaterThanOrEqual(6);
+    if (width === 1280) {
+      await page.setViewportSize({ width: 1024, height: 600 });
+      await expect.poll(gap).toBeGreaterThanOrEqual(6);
+      await expect(bubble).toBeInViewport({ ratio: 1 });
+    }
+    await expect(page.locator('.moment-text')).toBeVisible();
+  });
+}
+
+const atLetter = (): Save => ({
+  ...applyCode({ islands: {} }, ISLANDS, Array(6).fill(3)), finalePage: FINALE.length,
+});
+
+for (const reread of [true, false]) {
+  test(`the delayed return to the map ${reread ? 'is cancelled by Relire' : 'works when uninterrupted'}`, async ({ page }) => {
+    await page.clock.install();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, atLetter(), 'fin');
+    for (let i = 0; i < 3; i++) await page.locator('button.leave').click();
+    await expect(page.locator('.leave-diddy')).toBeVisible();
+    if (reread) await page.getByRole('button', { name: 'Relire', exact: true }).click();
+    await page.clock.fastForward(1800);
+    if (reread) {
+      await expect(page.locator('.finale-nav .dots')).toHaveAttribute('aria-label', /^Page 1 /);
+      await expect(page).toHaveURL(/#fin$/);
+    } else await expect(page).toHaveURL(/#carte$/);
+  });
+}
+
+for (const mailbox of [true, false]) {
+  test(`${mailbox ? 'mailbox' : 'embroidery credits panel'} keeps keyboard focus inside and returns it on Escape`, async ({ page }) => {
+    await open(page, atLetter(), mailbox ? 'carte' : 'fin');
+    const opener = page.locator(mailbox ? '.mail-chip' : '.emb-link');
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    const sheet = page.getByRole('dialog');
+    await expect(sheet).toBeVisible();
+    const cycle = async () => {
+      for (const key of ['Shift+Tab', 'Tab', 'Tab', 'Shift+Tab']) {
+        await page.keyboard.press(key);
+        await expect(sheet.locator('button:focus')).toHaveCount(1);
+      }
+    };
+    await cycle();
+    if (!mailbox) {
+      await sheet.locator('.fold-paper').click();
+      await expect(sheet.locator('.sketch')).toBeVisible();
+      await cycle();
+    }
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+}
 
 test('leaving the erase button cancels the hold even when the release lands on Cancel', async ({ page }) => {
   await page.clock.install();

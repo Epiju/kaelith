@@ -343,12 +343,14 @@ export function typeLetter(pz: Puzzle, st: PlayState, letter: string): PlayState
   }
   const entries = cur.entries.map((e, i) => (i === at ? letter : e));
   const next = moveOn(pz, settle(pz, { ...cur, entries, skip: [], echo: null }, wordsAt(pz, at)), w, at);
+  // With CLO already entered, the first C can also fill the second C.
+  // A player retyping CLOCHE still needs to pass over L, O, C in that order.
+  const echoes = matches ? [...skip.slice(1), at] : [];
   if (next.solved.includes(w.id) && currentWord(pz, next) !== w) {
-    const cells = w.cells.slice(w.cells.indexOf(at) + 1);
-    if (matches) cells.unshift(at);
+    const cells = [...echoes, ...w.cells.slice(w.cells.indexOf(at) + 1)];
     if (cells.length) return { ...next, tail: cells };
   }
-  if (matches && currentWord(pz, next) === w) return { ...next, skip: [at, ...(next.skip ?? [])] };
+  if (matches && currentWord(pz, next) === w) return { ...next, skip: [...echoes, ...(next.skip ?? [])] };
   return next;
 }
 

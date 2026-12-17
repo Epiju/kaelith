@@ -279,6 +279,8 @@ export function PuzzleScreen({ island, home, saved, onSave, onBack, onNext, next
     prevStars.current = stars;
   }, [stars]);
 
+  const { stage, wide, physical, desk, land, fit, zoom } = usePuzzleLayout(pz, mode, st.cursor, wobble);
+
   /**
    * Where Diddy's bubble goes: from his mouth in the scene when he is in sight (beside his head, on the side
    * with more room), otherwise above the Indice button.
@@ -301,18 +303,21 @@ export function PuzzleScreen({ island, home, saved, onSave, onBack, onNext, next
         // the tail touches his cheek, by the mouth
         const side = x - r.left > r.right - x ? 'left' : 'right';
         const cheek = 5 * f.s;
-        const floor = r.bottom - mr.top;
+        // Reserve the caption's final position even while it is animating in.
+        const caption = box.querySelector<HTMLElement>('.moment.caption');
+        const floor = (caption ? r.top + caption.offsetTop - 12 : r.bottom) - mr.top;
+        const anchorY = Math.min(y - mr.top, floor);
         return side === 'left'
           ? {
               x: x - cheek - mr.left,
-              y: y - mr.top,
+              y: anchorY,
               side,
               room: x - cheek - mr.left - 12,
               floor,
             }
           : {
               x: x + cheek - mr.left,
-              y: y - mr.top,
+              y: anchorY,
               side,
               room: mr.right - (x + cheek) - 12,
               floor,
@@ -325,6 +330,22 @@ export function PuzzleScreen({ island, home, saved, onSave, onBack, onNext, next
     if (b && b.top < mr.top + mr.height / 2) return { x: bx, y: b.bottom - mr.top, side: 'below', room: mr.width - 24 };
     return { x: bx, y: (b ? b.top : mr.height - 200) - mr.top, side: 'above', room: mr.width - 24 };
   };
+
+  // A window resize or a second discovery at a crossing can move the caption
+  // while the same hint is still on screen.
+  useLayoutEffect(() => {
+    const sceneBox = topScene.current;
+    if (!say || !sceneBox) return;
+    const observer = new ResizeObserver(() => {
+      const at = sayAt();
+      setSay(current => current?.n === say.n ? { ...current, at } : current);
+    });
+    observer.observe(root.current!);
+    observer.observe(sceneBox);
+    const caption = sceneBox.querySelector('.moment.caption');
+    if (caption) observer.observe(caption);
+    return () => observer.disconnect();
+  }, [say?.n, moment?.id, wide]);
 
   const closeSay = (n?: number) => {
     if (n === undefined || n === hintN.current) stopVoice('diddy');
@@ -388,7 +409,6 @@ export function PuzzleScreen({ island, home, saved, onSave, onBack, onNext, next
     setSt(next);
   };
 
-  const { stage, wide, physical, desk, land, fit, zoom } = usePuzzleLayout(pz, mode, st.cursor, wobble);
   const act = (f: (s: PlayState) => PlayState) => {
     if (!wide && !isComplete(pz, stRef.current)) dismissMoment('immediate');
     setSt((s) => f(s));

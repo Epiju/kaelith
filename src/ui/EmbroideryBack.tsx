@@ -1,4 +1,5 @@
 import { Sketch } from './Sketch.tsx';
+import { SheetDialog } from './SheetDialog.tsx';
 import { useMemo, useState } from 'preact/hooks';
 import { sfx } from '../audio/sound.ts';
 
@@ -34,8 +35,8 @@ export function EmbroideryBack({ onClose, onDiscover, onBonus }: Props) {
     return { strands, knots };
   }, []);
   return (
-    <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && (sfx.page(), onClose())}>
-      <div class="emb-back" role="dialog" aria-modal="true" aria-labelledby="emb-title">
+    <SheetDialog titleId="emb-title" onClose={() => (sfx.page(), onClose())}>
+      <div class="emb-back">
         <svg class="emb-threads" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <rect width="320" height="220" fill="#efe4cc" />
           {strands.map((s, k) => (
@@ -48,14 +49,14 @@ export function EmbroideryBack({ onClose, onDiscover, onBonus }: Props) {
         <div class="emb-label">
           {unfolded ? (
             <>
-              <h2 id="emb-title">Le croquis d’Ashaël</h2>
+              <h2 id="emb-title" tabIndex={-1}>Le croquis d’Ashaël</h2>
               <Sketch />
               <button type="button" class="btn" onClick={onBonus}>Ouvrir la grille secrète</button>
               <button type="button" class="fold-paper" onClick={() => setUnfolded(false)}>Replier le dessin</button>
             </>
           ) : (
             <>
-              <h2 id="emb-title">L’envers de la broderie</h2>
+              <h2 id="emb-title" tabIndex={-1}>L’envers de la broderie</h2>
               <p class="emb-credit">Une histoire d’Alice · brodée par Julien</p>
               <ul>
                 <li>D’après « Les Aventures des Kawaii Wizards », chapitres 1 à 10 et l’épilogue.</li>
@@ -77,6 +78,6 @@ export function EmbroideryBack({ onClose, onDiscover, onBonus }: Props) {
           </button>
         </div>
       </div>
-    </div>
+    </SheetDialog>
   );
 }
