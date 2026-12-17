@@ -4,8 +4,35 @@ import { BADGES } from '../src/game/badges.ts';
 import { BOOK, ISLANDS } from '../src/data.ts';
 import { normalizeAnswer } from '../src/engine/normalize.ts';
 import { gridSig } from '../src/engine/regrid.ts';
+import { CHRISTMAS, FINALE, OUTROS, PROLOGUE, SPELLS } from '../src/story/text.ts';
 import content from '../content/islands.json';
 import puzzles from '../src/data/puzzles.json';
+
+it('keeps Julien’s Christmas letter in order through the signature', () => {
+  expect(CHRISTMAS).toEqual({
+    greeting: 'Alice,',
+    lines: [
+      'Tu as écrit notre histoire mieux que je n’aurais su la raconter.',
+      'Pour ce chapitre, je n’ai pas cherché de grand sortilège : seulement des mots cachés sur six îles, pour que tu les retrouves un à un.',
+      'Le grimoire n’a pas de fin. J’ai bien l’intention d’y écrire avec toi encore très longtemps.',
+      'Joyeux Noël.',
+      'Je t’aime.',
+    ],
+    signature: 'Julien',
+  });
+});
+
+it('carries the borrowed page, umbrella and walk home through the fourteen-page tapestry', () => {
+  expect(PROLOGUE.lines.join(' ')).toContain('pages blanches');
+  expect(OUTROS.grimoire.beats.at(-1)?.text).toContain('tendit la plume à Jorren');
+  expect(FINALE).toHaveLength(14);
+  expect(FINALE[0]!.text).toContain('goutte d’encre');
+  expect(SPELLS.tapis.sprite).toBe('umbrella');
+  expect(FINALE[4]!.text).toContain('parapluie des Six Charbons');
+  expect(FINALE[7]!.text).toContain('Tu croyais vraiment que je te raccompagnais pour que tu rentres plus vite ?');
+  expect(FINALE.at(-1)?.text).toContain('cinq branches');
+  expect(FINALE.at(-1)?.text).toMatch(/\[\[ensemble\]\]\.$/);
+});
 
 it('documents the secret badges and does not advertise a trial version', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');

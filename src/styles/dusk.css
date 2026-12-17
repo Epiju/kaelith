@@ -2466,3 +2466,116 @@ button.star-row:active {
     transition: none;
   }
 }
+
+/* The red thread, from an almost-hidden scrap on the wall to the stocking itself. */
+.sock-trail {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: clamp(22px, var(--trail-x), 100% - 22px);
+  top: clamp(calc(var(--bar-height) + 21px), var(--trail-y), 100% - 20px);
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  min-width: 44px;
+  min-height: 44px;
+  filter: drop-shadow(0 1px 1px #1b1f3b);
+}
+.sock-trail.compact {
+  position: static;
+  translate: none;
+}
+.sock-trail:is(:hover, :focus-visible) {
+  filter: drop-shadow(0 0 4px #ffe38a);
+}
+.finale .page-text {
+  white-space: pre-line;
+}
+.tapestry .panel {
+  position: relative;
+}
+.ink-star {
+  position: absolute;
+  width: 18%;
+  right: 9%;
+  top: 9%;
+  rotate: 8deg;
+  background: #fbf4e2;
+  box-shadow: 0 0 0 2px #c9a25a, 2px 4px 6px #1b1f3b70;
+  border-radius: 7%;
+}
+.ink-star.finished .blot {
+  opacity: 0;
+}
+.ink-light {
+  transform-origin: center;
+  filter: drop-shadow(0 0 0.6px #f2b21b);
+}
+.delivery {
+  padding: 12px 20px;
+  border: 2px dashed #c9a25a;
+  border-radius: 12px;
+  background: #fbf4e2;
+  color: #2b2118;
+  text-align: center;
+  font: 400 18px/1.4 Kalam, cursive;
+}
+.delivery svg {
+  display: block;
+  margin: auto;
+  max-width: 52%;
+  filter: drop-shadow(0 2px 2px #26142940);
+}
+.delivery p {
+  margin: 6px 0;
+}
+.delivery p:first-of-type, .delivery p:last-child {
+  font-weight: 700;
+  color: #9e1f1a;
+}
+.finale-nav .open-parchment {
+  order: -2;
+  width: 100%;
+}
+.keepsakes {
+  display: grid;
+  gap: 14px;
+  margin: 10px 0 0;
+}
+.keepsakes .btn-patch {
+  padding: 12px 18px;
+  line-height: 1.25;
+}
+.keepsakes svg {
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ink-star.finished .blot {
+    animation: blot-fades 0.8s 1.7s both;
+  }
+  .ink-light {
+    animation: five-points 1.3s steps(8) 1.7s both;
+  }
+  .delivery svg {
+    animation: bring-mail 0.8s steps(12) both;
+  }
+  .stocking {
+    transform-origin: 16px 10px;
+    animation: wag-sock 0.45s 3 alternate ease-in-out;
+  }
+}
+@keyframes blot-fades { from { opacity: 1; } }
+@keyframes five-points {
+  from { scale: 0.15; opacity: 0; }
+  75% { scale: 1.13; opacity: 1; }
+  to { scale: 1; }
+}
+@keyframes bring-mail {
+  from { translate: -60% 0; opacity: 0; }
+  35% { translate: -40% -6%; opacity: 1; }
+  70% { translate: -17% 0; }
+  85% { translate: -8% -4%; }
+  to { translate: 0 0; }
+}
+@keyframes wag-sock { from { rotate: -12deg; } to { rotate: 12deg; } }

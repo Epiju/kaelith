@@ -73,13 +73,17 @@ export async function sendPostcard(island: Island): Promise<PostResult> {
     }
   }
   try {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    downloadPng(blob, name);
     return 'saved';
   } catch {
     return 'failed';
   }
+}
+
+export function downloadPng(blob: Blob, name: string) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }

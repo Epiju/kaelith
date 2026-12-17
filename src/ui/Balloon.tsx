@@ -6,12 +6,12 @@ import { Confetti } from './Confetti.tsx';
 
 /** What the balloons carry: two per island, so the same one never comes twice. */
 const GIFTS: Record<ThemeId, [string, string]> = {
-  brume: ['Dedans : un bon pour un câlin. Valable à vie, sans date d’expiration.', 'Qu’est-ce qui est jaune et qui attend ? Jonathan.'],
-  tapis: ['Dedans : une miette de biscuit. Diddy jure qu’elle était déjà là.', 'Dedans : une plume bleue. Diddy ne sait pas du tout d’où elle vient.'],
-  perles: ['Dedans : un ticket pour un thé aux perles. Offert par Jorren, perles en supplément.', 'Dedans : un dragon en papier, tout petit, qui fait semblant d’être féroce.'],
-  grimoire: ['Que dit un crayon à un autre crayon ? « Tu as bonne mine ! »', 'Dedans : un marque-page brodé. Pour un grimoire sans fin, il en faudra beaucoup.'],
-  chardons: ['Dedans : un dé à vingt faces qui ne fait que des 20. C’est louche.', 'Dedans : un chardon en peluche. Il ne pique pas, promis.'],
-  enfers: ['Dedans : un œuf d’onsen, encore tiède.', 'Dedans : la tong de Jorren. L’autre ! Enfin la paire.'],
+  brume: ['Un parchemin sans destinataire. Enfin… tu sais très bien pour qui il est.', 'Bon pour un premier rendez-vous supplémentaire.'],
+  tapis: ['Une carte de fidélité. Le soixante et unième latté est offert.', 'Un petit mot plié en quatre. Quelqu’un a écrit « Moi aussi » dessus.'],
+  perles: ['Bon pour un thé aux perles. Jorren insiste pour inviter.', 'Une toute petite lanterne qui refuse de s’éteindre.'],
+  grimoire: ['Un marque-page pour un livre sans fin. Optimiste.', 'Gérard le canard. Il va très bien, merci.'],
+  chardons: ['Un dé à vingt faces. Sur chacune d’elles, un vingt.', 'Un parapluie magique. Il ne fonctionne qu’en intérieur.'],
+  enfers: ['Une deuxième tong ! Quelqu’un va être très heureux.', 'Bon pour cinq minutes de plus dans le bain. Renouvelable indéfiniment.'],
 };
 
 /**

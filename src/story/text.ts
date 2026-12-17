@@ -1,7 +1,7 @@
 /**
  * Every line of the storytelling, in one place so it can be rewritten without touching the code.
  * The narration retells "Les Aventures des Kawaii Wizards" in its own words, with her characters' names.
- * The two letters are from Julien to Alice, under their real names: drafts for him to rewrite in his own voice.
+ * The two letters are from Julien to Alice, under their real names.
  * Her ten chapters and the epilogue make the first four islands; the two far lands are new pages, chapter 11 itself.
  */
 import type { ThemeId } from '../data.ts';
@@ -17,9 +17,12 @@ export interface Letter {
 export const PROLOGUE: Letter = {
   greeting: 'Alice,',
   lines: [
-    'Tu as écrit dix chapitres de notre histoire, et un grimoire sans fin.',
-    'Le onzième, c’est moi qui le tiens. Mais une bourrasque d’Oriandre, fidèle à elle-même, en a dispersé les mots sur les îles de l’archipel, et jusque sur deux terres lointaines où ton histoire ne nous avait pas encore menés.',
-    'Retrouve-les, un à un. Le chapitre s’écrira tout seul.',
+    'À la fin de ton histoire, tu as laissé un grimoire avec tout plein de pages blanches.',
+    'Je ne sais pas si c’était une invitation, mais je me suis permis d’en prendre une.',
+    'J’avais prévu de t’écrire un petit quelque chose pour Noël. De fil en aiguille, je me suis un peu emballé.',
+    'Il y a maintenant six îles, une poignée de sortilèges douteux et un chien qui a perdu sa chaussette.',
+    'Quant aux mots de mon chapitre, le vent d’Oriandre les a éparpillés aux quatre coins de l’archipel.',
+    'Tu veux bien m’aider à les retrouver ?',
   ],
   signature: 'Julien',
 };
@@ -32,12 +35,10 @@ export const CHRISTMAS: Letter = {
     'Pour ce chapitre, je n’ai pas cherché de grand sortilège : seulement des mots cachés sur six îles, pour que tu les retrouves un à un.',
     'Le grimoire n’a pas de fin. J’ai bien l’intention d’y écrire avec toi encore très longtemps.',
     'Joyeux Noël.',
+    'Je t’aime.',
   ],
   signature: 'Julien',
 };
-
-/** The gold thread's word, at the foot of the last letter: before it, and after it. */
-export const GOLD_PS = ['P.-S. Le fil d’or de tes six îles disait ', '. Je crois qu’il parlait de toi.'] as const;
 
 export interface StoryCard {
   scene: SceneId;
@@ -52,9 +53,10 @@ export const CHAPTER_CARDS: Record<ThemeId, StoryCard> = {
     scene: 'oriandre',
     kicker: 'Chapitres 1 à 3',
     lines: [
-      'Dans l’archipel de Kaelith vivaient deux sorciers qui soignaient tout le monde, sauf eux-mêmes. Leur magie s’usait sans bruit, aux deux bouts d’une même île.',
-      'Un jour, une bourrasque arracha un message d’un mur d’auberge et le posa sur une joue. Puis vint une longue année d’occasions manquées.',
-      'Chaque mot retrouvé dégage un peu le ciel.',
+      'Dans l’archipel de Kaelith vivaient deux sorciers qui avaient pris l’habitude de soigner tout le monde, sauf eux-mêmes.',
+      'Ils habitaient la même île, fréquentaient les mêmes auberges et riaient parfois aux mêmes histoires.',
+      'Il leur fallut pourtant une bourrasque, un parchemin et presque une année entière pour parvenir à se rencontrer.',
+      'Chaque mot retrouvé dissipe un peu la brume.',
     ],
     action: 'Entrer dans l’auberge',
   },
@@ -62,9 +64,11 @@ export const CHAPTER_CARDS: Record<ThemeId, StoryCard> = {
     scene: 'charbons',
     kicker: 'Chapitres 4 à 8',
     lines: [
-      'Le vingt-sixième jour du sixième mois, un premier rendez-vous. Puis une saison de petits pas, et un rituel doré, toujours à la même table des Six Charbons.',
-      'Sous cette table, tout ce qu’ils n’osaient pas se dire s’entassait en silence, deux mois durant.',
-      'Chaque mot retrouvé glisse dessous… et ça se voit de plus en plus.',
+      'Le vingt-sixième jour du sixième mois, Ashaël poussa la porte des Six Charbons.',
+      'Juste un café.',
+      'Puis un autre. Puis quelques dizaines d’autres.',
+      'À la table du fond, les lattés devenaient de plus en plus dorés et le tapis de moins en moins plat.',
+      'Chaque mot retrouvé ajoute un petit quelque chose sous le tapis.',
     ],
     action: 'S’asseoir à la table du fond',
   },
@@ -72,9 +76,11 @@ export const CHAPTER_CARDS: Record<ThemeId, StoryCard> = {
     scene: 'port',
     kicker: 'Chapitre 9',
     lines: [
-      'Allégés par la vérité, ils prirent les airs le huitième jour des douze lunes.',
-      'Cap sur le royaume des feuilles infusées : Jorren en parlait depuis toujours, et Ashaël n’en avait rien oublié.',
-      'Chaque mot retrouvé allume une lumière au-dessus de l’eau.',
+      'Un jour, entre deux gorgées de latté, Jorren avait parlé d’un royaume lointain qu’il rêvait de visiter.',
+      'Il avait probablement oublié cette conversation.',
+      'Ashaël, elle, n’en avait pas oublié un mot.',
+      'Le huitième jour des douze lunes, une nacelle les attendait au port.',
+      'Chaque mot retrouvé allume une lanterne.',
     ],
     action: 'Débarquer en ville',
   },
@@ -82,9 +88,11 @@ export const CHAPTER_CARDS: Record<ThemeId, StoryCard> = {
     scene: 'promontoire',
     kicker: 'Chapitre 10 et épilogue',
     lines: [
-      'Puis vint la saison des luttes : la mer entre eux, et des parchemins qui arrivaient brûlés sur les bords.',
-      'Aux beaux jours, une voile fendit la brume. Sur un promontoire, un gros volume attendait, encore vierge.',
-      'Chaque réponse trouvée y écrit une ligne.',
+      'Puis vint l’hiver des luttes.',
+      'Il y eut la mer, les départs, les parchemins aux bords brûlés et les soirs où même les plus puissants des sorciers auraient bien aimé qu’on leur tienne la main.',
+      'Et puis, lentement, le printemps revint.',
+      'Sur un promontoire d’Oriandre, un grimoire attendait ses deux auteurs.',
+      'Chaque mot retrouvé y écrit une ligne.',
     ],
     action: 'Prendre la plume',
   },
@@ -92,9 +100,13 @@ export const CHAPTER_CARDS: Record<ThemeId, StoryCard> = {
     scene: 'chardons',
     kicker: 'Chapitre 11 · l’été',
     lines: [
-      'Aux beaux jours, ils mirent les voiles vers le haut de la carte, jusqu’à un royaume de bruine et de cornemuses où ni l’un ni l’autre n’avait jamais mis les pieds.',
-      'Sur un volcan endormi veille une forteresse. Une troupe de joueurs, de ceux qui inventent des mondes en lançant des dés, devait y raconter une histoire pour une seule nuit.',
-      'Chaque mot retrouvé fait tourner le dé d’une face.',
+      'Le premier été du nouveau chapitre, ils partirent vers le nord, là où les journées sont interminables et les étés étonnamment humides.',
+      'Depuis des lunes, ils écoutaient une drôle de troupe de bardes inventer des mondes autour d’une table.',
+      'Cette fois, ils allaient les voir pour de vrai.',
+      'Dans un château.',
+      'Sur un volcan.',
+      'Diddy trouvait ce dernier détail particulièrement préoccupant.',
+      'Chaque mot retrouvé fait tourner le dé.',
     ],
     action: 'Monter au château',
   },
@@ -102,9 +114,11 @@ export const CHAPTER_CARDS: Record<ThemeId, StoryCard> = {
     scene: 'enfers',
     kicker: 'Chapitre 11 · Noël',
     lines: [
-      'Au bout de l’année, ils traversèrent la mer jusqu’à l’archipel du Soleil-Levant, dans une cité où la terre respire : des nuages blancs y montent de mille fissures.',
-      'On y visite sept sources brûlantes aux couleurs étranges, bleues, rouges ou blanches comme le lait. Sur la colline, une chambre les attend, avec une eau chaude face à la baie.',
-      'Chaque mot retrouvé recharge un peu leurs cristaux, et l’astre de la nuit monte sur la baie.',
+      'Pour Noël, les deux sorciers partirent dans une ville où la terre elle-même semblait avoir besoin de prendre un bon bain chaud.',
+      'Sept enfers, mille colonnes de vapeur et une petite chambre tout en haut de la colline les attendaient.',
+      'Sur le balcon, face à la baie, un bassin de pierre fumait doucement.',
+      'Pour une fois, personne n’avait besoin d’être sauvé.',
+      'Chaque mot retrouvé rend un peu de lumière à leurs cristaux.',
     ],
     action: 'Se glisser dans l’eau chaude',
   },
@@ -121,46 +135,53 @@ export const OUTROS: Record<ThemeId, Outro> = {
   brume: {
     scene: 'oriandre',
     beats: [
-      { at: 0, text: 'Après un an d’actes manqués, un parchemin tint bon. Il n’en restait qu’une poignée de mots.' },
+      { at: 0, text: 'De toutes les grandes formules magiques que connaissait Jorren, aucune ne lui avait jamais demandé autant de courage que ce petit mot de trois lettres.' },
       { at: 3.6, text: '« Oui. »', voice: 'jorren' },
-      { at: 5, text: 'Hésitant. Mais un oui tout de même.' },
+      { at: 5, text: 'Et le ciel commença à s’éclaircir.' },
     ],
   },
   tapis: {
     scene: 'charbons',
     beats: [
-      { at: 0, text: 'Le troisième jour des douze lunes, le tapis céda sous tout ce qu’il cachait.' },
+      { at: 0, text: 'Après soixante jours, le vieux tapis des Six Charbons avait atteint les limites de ses capacités.' },
       { at: 3.4, text: '« Je crois que… »', voice: 'jorren' },
       { at: 5.2, text: '« Moi aussi. »', voice: 'ashael' },
+      { at: 6.5, text: 'Le tapis retrouva enfin sa forme d’origine.' },
     ],
   },
   perles: {
     scene: 'port',
     beats: [
-      { at: 0, text: 'Le soir venu, les lanternes turquoise se reflétaient dans l’eau noire.' },
-      { at: 3.6, text: 'La lumière qu’ils ramenaient brillait assez pour tenir tout un hiver.' },
+      { at: 0, text: 'Sous les lanternes turquoise, Jorren contempla longtemps la ville dont il avait tant rêvé.' },
+      { at: 3.2, text: 'Puis il regarda Ashaël.' },
+      { at: 4.8, text: 'De tout le voyage, ce qu’il préférait, c’était qu’elle s’en soit souvenue.' },
     ],
   },
   grimoire: {
     scene: 'promontoire',
     beats: [
       { at: 0, text: '« Nous avançons. Ensemble. »' },
-      { at: 3.6, text: 'Le vent souleva les pages. Il en restait une, toute blanche.' },
+      { at: 2, text: 'Le vent tourna quelques pages du grimoire.' },
+      { at: 3.8, text: 'La suivante était blanche.' },
+      { at: 5.5, text: 'Cette fois, Ashaël tendit la plume à Jorren.' },
     ],
   },
   chardons: {
     scene: 'chardons',
     beats: [
-      { at: 0, text: 'Sur l’esplanade, le dé roula longtemps. Des milliers de voyageurs retenaient leur souffle.' },
-      { at: 3.6, text: 'Vingt.' },
-      { at: 5, text: '« On revient l’été prochain ? »', voice: 'ashael' },
+      { at: 0, text: 'Le dé roula sur la table. Des milliers de voyageurs retinrent leur souffle.' },
+      { at: 3.1, text: 'Vingt.' },
+      { at: 4.3, text: '« On revient l’été prochain ? »', voice: 'ashael' },
+      { at: 6, text: 'Ils n’avaient pas encore quitté le château.' },
     ],
   },
   enfers: {
     scene: 'enfers',
     beats: [
-      { at: 0, text: 'La lune pleine se posa sur la baie. Dans le bain, leurs cristaux brillaient comme au premier jour.' },
-      { at: 3.8, text: '« Joyeux Noël. »', voice: 'jorren' },
+      { at: 0, text: 'Ashaël posa la tête sur l’épaule de Jorren.' },
+      { at: 2, text: 'La lune se leva sur la baie.' },
+      { at: 3.6, text: 'Leurs cristaux se remplirent doucement, sans que personne ait eu besoin de prononcer la moindre formule.' },
+      { at: 6.6, text: '« Joyeux Noël. »', voice: 'jorren' },
     ],
   },
 };
@@ -170,8 +191,6 @@ export interface FinaleScene {
   /** for the living scenes: how far along the place is (the mist lifting, the bump growing...) */
   progress?: number;
   text: string;
-  /** seconds before moving on by itself */
-  hold?: number;
 }
 
 /**
@@ -183,100 +202,138 @@ export const FINALE: FinaleScene[] = [
   {
     scene: 'promontoire',
     progress: 1,
-    text: 'Ce chapitre-là, pour une fois, ce ne fut pas Ashaël qui l’écrivit. Un soir, Jorren ouvrit le [[grimoire]] à la première page blanche, prit la [[plume]] qu’elle lui tendait, et resta longtemps immobile, comme on hésite au bord d’une eau froide.',
+    text: 'Le premier [[mot]] du onzième chapitre fut « Zut ».\nJorren venait de laisser tomber une grosse goutte d’encre au beau milieu de la première [[page]] blanche du [[grimoire]].\nDiddy, qui supervisait les opérations, éternua.',
   },
   {
     scene: 'promontoire',
     progress: 1,
-    text: 'Il n’avait jamais su écrire comme elle. Alors il fit ce qu’il savait faire : il tissa des runes, cacha des [[mots]] sur six îles et laissa le [[vent]] d’Oriandre les disperser. « Elle les retrouvera, dit-il à Diddy. Elle retrouve toujours tout. »',
+    text: 'Ashaël avait écrit dix chapitres. Jorren avait réussi à faire une tache.\nIl reposa sa [[plume]], réfléchit longtemps, puis décida de procéder autrement. Il broda des runes, cacha des mots et demanda au [[vent]] d’Oriandre un tout petit service.\nLe vent, comme à son habitude, en fit beaucoup trop.',
   },
   {
     scene: 'chardons',
     progress: 0,
-    text: 'L’[[été]] venu, ils mirent les voiles vers le [[nord]], plus haut que toutes les cartes de Kaelith. Le Royaume des [[Chardons]] les accueillit sous une [[pluie]] fine qui ne s’arrêtait jamais tout à fait, au son des cornemuses, sous l’œil des [[licornes]] de pierre.',
+    text: 'L’[[été]] venu, ils mirent les voiles vers le [[nord]], plus haut que toutes les cartes de Kaelith.\nLe Royaume des [[Chardons]] les accueillit avec des cornemuses, des [[licornes]] de pierre et une [[pluie]] si fine que ses habitants refusaient catégoriquement de reconnaître son existence.',
   },
   {
     scene: 'chardons',
-    progress: 0.4,
-    text: 'Ils grimpèrent jusqu’à la [[citadelle]] perchée sur son volcan endormi, sursautèrent quand le canon tonna à une heure pile, et se perdirent dans une librairie où chaque [[livre]] avait un avis sur tout. Le soir, une odeur d’[[épices]] les ramenait toujours à la même petite table.',
+    progress: 0.25,
+    text: 'Ils grimpèrent jusqu’à la [[citadelle]], sursautèrent à une heure pile et se perdirent dans une petite librairie où chaque [[livre]] avait une opinion bien arrêtée.\nAshaël les aurait volontiers écoutés jusqu’au lendemain.\nJorren connaissait heureusement le chemin d’une maison aux mille [[épices]].',
   },
   {
     scene: 'chardons',
-    progress: 0.7,
-    text: 'Ils passèrent un après-midi à appeler le monstre trop timide d’un [[lac]]. Il ne vint pas. Il plut, évidemment, et pour la première fois un sort raté de Jorren servit à quelque chose : son vieux parapluie les abrita tous les trois. Diddy en garda le meilleur coin.',
+    progress: 0.45,
+    text: 'Ils consacrèrent un après-midi entier à appeler le monstre d’un [[lac]]. Il ne vint pas.\nLa pluie, en revanche, vint.\nJorren sortit alors le vieux parapluie des Six Charbons.\n« Je t’avais dit qu’il servirait. »\nDiddy obtint, comme de coutume, la meilleure place.',
+  },
+  {
+    scene: 'chardons',
+    progress: 0.75,
+    text: 'Puis vint la nuit des [[bardes]].\nCes voix qui, depuis si longtemps, leur tenaient compagnie le soir à travers leurs cristaux étaient là, devant eux, en chair et en os.\nSous les remparts du château, des milliers d’inconnus se retrouvèrent à tenir un [[rôle]] dans le même [[conte]].',
   },
   {
     scene: 'chardons',
     progress: 1,
-    text: 'Puis vint la nuit des [[bardes]], ceux-là mêmes qu’ils écoutaient depuis des lunes à travers leurs cristaux, et qui inventent des mondes avec des dés. Des milliers de voyageurs retenaient leur souffle. Ce soir-là, chacun tenait un [[rôle]] dans le même [[conte]].',
+    text: 'Le dé roula.\nIl hésita.\n[[Vingt]].\nAshaël cria. Jorren cria. Diddy aboya sans savoir pourquoi, mais avec une conviction admirable.\nEt pendant quelques instants, le vieux volcan dut se demander qui, exactement, venait de se réveiller.',
   },
   {
     scene: 'chardons',
     progress: 1,
-    text: 'Le dé roula longtemps. [[Vingt]]. Ashaël cria, Jorren cria, Diddy aboya, et des milliers d’inconnus avec eux. En redescendant, les yeux encore pleins d’étincelles, elle lui prit le bras : « On revient l’été prochain ? »',
+    text: 'En redescendant du château, ils passèrent devant leur auberge.\nPuis une deuxième fois.\n« Tu sais, dit Jorren, quand tu me raccompagnais après les Six Charbons, je faisais exprès de marcher tout doucement. »\nAshaël lui prit le bras.\n« Tu croyais vraiment que je te raccompagnais pour que tu rentres plus vite ? »\nIls firent encore un tour.',
   },
   {
     scene: 'enfers',
-    progress: 0,
-    text: 'Au bout de l’année, quand le givre gagna Kaelith, ils traversèrent la mer jusqu’à l’archipel du Soleil-Levant, dans une cité où la terre respire. La [[vapeur]] montait des toits, des trottoirs et des flancs de la colline, comme si la ville entière avait le souffle chaud.',
+    progress: 0.15,
+    text: 'Au bout de l’année, ils gagnèrent l’archipel du Soleil-Levant.\nLà-bas, la [[vapeur]] montait des toits, des trottoirs et des flancs de la colline.\nIls visitèrent sept [[enfers]] aux couleurs merveilleuses, où la [[boue]] grommelait et où Diddy découvrit que la terre savait faire cuire des [[œufs]].',
   },
   {
     scene: 'enfers',
-    progress: 0.3,
-    text: 'Ils visitèrent les sept [[enfers]], qui n’en étaient pas : des bassins bleus comme le ciel, rouges comme la braise, blancs comme le lait, où la [[boue]] faisait des bulles en grommelant. Diddy mangea deux [[œufs]] cuits dans la vapeur et sentit le soufre jusqu’au soir.',
-  },
-  {
-    scene: 'enfers',
-    progress: 0.6,
-    text: 'À l’auberge, on leur prêta un [[kimono]] de coton léger. Sur le [[balcon]], un [[bain]] de pierre fumait face à la baie. Ashaël posa la tête sur l’[[épaule]] de Jorren, qui n’osa plus bouger d’un poil.',
+    progress: 0.55,
+    text: 'À l’auberge, ils enfilèrent chacun un [[kimono]] de coton léger.\nSur le [[balcon]], un [[bain]] de pierre fumait face à la baie.\nAshaël posa la tête sur l’[[épaule]] de Jorren.\nJorren décida qu’il n’aurait probablement plus jamais besoin de cette épaule pour autre chose.',
   },
   {
     scene: 'enfers',
     progress: 1,
-    text: 'Dans l’eau chaude, quelque chose se répara qu’aucun sort n’avait jamais su réparer. Leurs cristaux, qui avaient tant donné aux autres, se remplirent lentement, pour eux seuls, pendant que la [[lune]] sortait de la mer, toute ronde.',
+    text: 'Au loin, une tour clignotait comme un sapin de [[Noël]].\nLa [[lune]] sortit de la mer.\nEt pendant que les deux sorciers, pour une fois, ne s’occupaient absolument de rien, leurs cristaux se remplirent lentement de lumière.\nIls laissèrent faire.',
   },
   {
     scene: 'enfers',
     progress: 1,
-    text: 'C’était presque [[Noël]]. Diddy retrouva enfin sa chaussette à rayures, roulée au fond d’une [[serviette]], et ne la lâcha plus. Jorren, qui n’avait fait apparaître qu’une [[tong]] la veille, leva la main pour un dernier sort de fête, sans trop y croire.',
+    text: 'Diddy, coiffé de sa [[serviette]], surveillait la baie avec le sérieux d’un amiral.\nÀ côté de lui flottait l’unique [[tong]] que Jorren avait réussi à faire apparaître.\nIl restait quelques minutes avant le vingt-cinquième jour des douze lunes.\nJorren décida de tenter sa chance une dernière fois.',
   },
   {
     scene: 'taverne',
     progress: 1,
-    text: 'Pour la première fois, le sort marcha : un bouquet, couleur [[safran]], comme le chapeau d’Ashaël. Diddy éternua dedans. Des étincelles d’or retombèrent sur la page encore humide d’encre.',
-    hold: 8,
+    text: 'Il leva la main.\nUne petite lumière dansa au creux de sa paume, hésita, puis s’ouvrit en un bouquet de fleurs couleur [[safran]], exactement comme le chapeau d’Ashaël.\n« Oh », fit Jorren, sincèrement surpris.\nDiddy éternua dedans.\nIl neigea des étincelles d’or.',
   },
   {
     scene: 'promontoire',
     progress: 1,
-    text: 'Jorren relut ce qu’il avait écrit. Ce n’était pas aussi beau que les chapitres d’Ashaël, mais c’était vrai, et il restait après lui beaucoup de pages blanches. Il posa la plume près de la sienne. Ils avançaient. [[Ensemble]].',
-    hold: 8,
+    text: 'Lorsque Jorren eut terminé, Ashaël lui emprunta sa plume.\nElle revint à la toute première page, celle de la grosse tache d’encre, et lui dessina cinq branches.\nPuis elle glissa sa main dans la sienne.\nIl restait encore beaucoup de pages blanches.\nIls les rempliraient [[ensemble]].',
   },
 ];
+
+export const DELIVERY_PAGE = FINALE.length;
+export const LETTER_PAGE = DELIVERY_PAGE + 1;
 
 /**
  * Jorren's party spell, at the end of each island: it never conjures what he meant. Until chapter 11.
  * (One running gag; the other is Diddy's sock, in his letters.)
  */
 export const SPELLS: Record<ThemeId, { sprite: 'turnip' | 'umbrella' | 'teapot' | 'duck' | 'haggis' | 'flipflop'; text: string }> = {
-  brume: { sprite: 'turnip', text: 'Jorren lance un sort de fête… et fait apparaître un navet.' },
-  tapis: { sprite: 'umbrella', text: 'Nouveau sort de fête. Un parapluie. Il ne pleut même pas.' },
-  perles: { sprite: 'teapot', text: 'Jorren se concentre très fort. Une théière. « Presque », dit-il.' },
-  grimoire: { sprite: 'duck', text: 'Cette fois, c’est un canard en plastique. Diddy l’adopte aussitôt.' },
-  chardons: { sprite: 'haggis', text: 'Le sort produit un haggis. Les bardes applaudissent quand même.' },
-  enfers: { sprite: 'flipflop', text: 'Une tong. Une seule. Jorren soupire dans son bain.' },
+  brume: { sprite: 'turnip', text: 'Pour fêter ça, Jorren tente un sortilège. Un navet apparaît. C’est un début.' },
+  tapis: { sprite: 'umbrella', text: 'Un parapluie. En pleine auberge. Jorren prétend que c’est pour plus tard.' },
+  perles: { sprite: 'teapot', text: 'Une théière. Pour une fois, Jorren estime qu’il était plutôt proche du résultat attendu.' },
+  grimoire: { sprite: 'duck', text: 'Un canard en plastique. Diddy décide immédiatement qu’il s’appelle Gérard.' },
+  chardons: { sprite: 'haggis', text: 'Un haggis. Diddy est le seul à considérer ce sortilège comme une réussite incontestable.' },
+  enfers: { sprite: 'flipflop', text: 'Une tong. Une seule. Jorren la regarde flotter en silence.' },
 };
-/** ...and at the very end, the spell finally works. */
-export const LAST_SPELL = 'Et pour la première fois, le sort de fête de Jorren a marché : un bouquet, couleur safran.';
 
 /** Diddy writes after each island. He has lost his striped sock. */
 export const DIDDY_LETTERS: Record<ThemeId, string[]> = {
-  brume: ['Wouf.', 'J’ai perdu ma chaussette préférée, celle à rayures rouges. Si tu la vois, aboie.', 'Bisous, Diddy'],
-  tapis: ['Wouf !', 'Elle n’est pas sous le tapis. J’ai vérifié. Plusieurs fois. Il est un peu bosselé maintenant, pardon.', 'Diddy'],
-  perles: ['Toujours pas de chaussette.', 'Par contre, j’ai trouvé une perle de thé sous mon coussin. Je la garde. C’est la mienne.', 'Diddy (enrhumé)'],
-  grimoire: ['J’ai cherché dans le grimoire.', 'Il n’y a que des mots. Pas une seule chaussette. Quel livre bizarre.', 'Diddy'],
-  chardons: ['Là-bas, les gens portent des jupes et pas de chaussettes ! Mystère total.', 'J’ai fait un vingt naturel en éternuant. Personne n’a vu.', 'Diddy'],
-  enfers: ['JE L’AI RETROUVÉE !!!', 'Elle était dans la serviette du bain. Elle sent un peu le soufre. Je l’adore.', 'Joyeux Noël. Wouf. Diddy'],
+  brume: [
+    'Wouf, Ashaël !',
+    'J’ai un problème très grave.',
+    'J’ai perdu ma chaussette préférée. La rouge à rayures. Celle qui sent exactement comme il faut.',
+    'Si tu la vois, aboie.',
+    'Bisous, Diddy',
+  ],
+  tapis: [
+    'Rapport d’enquête n° 1.',
+    'La chaussette n’est pas sous le tapis.',
+    'J’ai vérifié sept fois.',
+    'Par contre, j’ai trouvé deux miettes de biscuit et beaucoup de sentiments.',
+    'Diddy, détective',
+  ],
+  perles: [
+    'J’ai cru reconnaître ma chaussette dans une taverne flottante.',
+    'C’était un poisson.',
+    'Il n’a pas beaucoup apprécié.',
+    'Diddy, détective mouillé',
+  ],
+  grimoire: [
+    'J’ai fouillé le grimoire.',
+    'Aucune chaussette.',
+    'Mais j’ai surpris Jorren en train d’écrire quelque chose pour toi.',
+    'Il m’a demandé de garder le secret.',
+    'Je suis extrêmement discret.',
+    'Diddy',
+  ],
+  chardons: [
+    'Ici, les hommes portent des jupes et de très grandes chaussettes.',
+    'J’en ai interrogé huit.',
+    'Aucun ne parle chien.',
+    'L’enquête piétine.',
+    'Diddy, enquêteur international',
+  ],
+  enfers: [
+    'JE L’AI RETROUVÉE !!!',
+    'Elle était roulée dans ma serviette depuis tout ce temps.',
+    'Mais il y a quelque chose dedans.',
+    'Un parchemin.',
+    'Et dessus, c’est écrit « Pour Alice ».',
+    'Je crois que c’est pour toi.',
+    'Joyeux Noël. Wouf.',
+    'Diddy',
+  ],
 };
 
 /** What the three of them answer when touched by the fire, on the title screen. */

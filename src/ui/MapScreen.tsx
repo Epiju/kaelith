@@ -8,7 +8,7 @@ import { islandStars, MAX_STARS, totalStars } from '../game/badges.ts';
 import type { Island } from '../data.ts';
 import type { Save } from '../engine/progress.ts';
 import { SoundToggle } from './SoundToggle.tsx';
-import { DIDDY_LETTERS, FINALE } from '../story/text.ts';
+import { DELIVERY_PAGE, DIDDY_LETTERS, LETTER_PAGE } from '../story/text.ts';
 import type { ThemeId } from '../data.ts';
 import { GOLD_SHOWN, goldLetters } from '../game/gold.ts';
 
@@ -190,7 +190,9 @@ interface Props {
 
 export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, onVoyageDone, onOpen, bookmark, onFinale, onLetter, onMenu, onSeen }: Props) {
   const [mail, setMail] = useState(false);
-  const letters = islands.filter((isl) => !!save.islands[isl.id]?.doneAt).map((isl) => isl.id);
+  // Don't give away what's inside the stocking before Diddy delivers it.
+  const delivered = save.seen?.includes('mail-enfers') || bookmark >= DELIVERY_PAGE;
+  const letters = islands.filter(({ id }) => save.islands[id]?.doneAt && (id !== 'enfers' || delivered)).map(isl => isl.id);
   const unread = letters.filter((id) => !save.seen?.includes(`mail-${id}`)).length;
   useMusic('tavern', { volume: 0.45 });
   const travelling = voyage !== undefined && voyage + 1 < islands.length ? voyage : undefined;
@@ -325,7 +327,8 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
         {allDone ? (
           <>
             <button type="button" class="btn big" onClick={() => onFinale(false)}>
-              {bookmark === FINALE.length ? 'Relire la lettre de Noël' : bookmark ? `Reprendre à la page ${bookmark + 1}` : 'Lire le chapitre 11'}
+              {bookmark === LETTER_PAGE ? 'Relire la lettre de Noël' : bookmark === DELIVERY_PAGE ? 'Retrouver Diddy' :
+                bookmark ? `Reprendre à la page ${bookmark + 1}` : 'Lire le chapitre 11'}
             </button>
             {bookmark > 0 && <button type="button" class="link" onClick={() => onFinale(true)}>Relire le chapitre 11 du début</button>}
           </>

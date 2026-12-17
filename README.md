@@ -48,7 +48,7 @@ The words and clues all live in `content/islands.json`:
 - Aim for 12 words per island, of at most 9 letters: about 8 words of the story and 4 everyday words from the chapter's world. Grids are at most 11 columns by 9 rows: wider than tall, so on a phone held upright the scene keeps the room above the grid. The generator places about 12 words in that space (some lists of 12 fail: shorter words help, and `npm run layout` says so).
 - **Clues.** Mix everyday definitions with playful misdirection and memories from the story. Match the answer’s grammar and keep the answer out of its own clue. Give Diddy an easier way in from a different angle.
 - **Changing a grid that has been played.** Each saved island remembers a fingerprint of its grid (`src/engine/regrid.ts`). After a change, a finished island stays finished (shown complete, with its stars), and an unfinished one starts that grid over.
-- **The gold thread.** Each grid has one cell stitched in gold, and the six gold letters, in the islands' order, spell a secret word (`GOLD_WORD` in `src/game/gold.ts`, now `ETOILE`). The i-th letter must appear somewhere in the i-th island's grid; `npm test` checks it. The word signs the P.S. of the Christmas letter (`GOLD_PS` in `src/story/text.ts`).
+- **The gold thread.** Each grid has one cell stitched in gold. The six letters spell **ÉTOILE** on the map as the player completes the islands. `npm test` checks that each grid contains its letter from `GOLD_WORD` in `src/game/gold.ts`.
 
 After any change, run:
 
@@ -90,14 +90,17 @@ Everything is cross-stitched, and everything moves a whole stitch at a time, lik
 
 ## The story
 
-Everything else that is told lives in `src/story/text.ts`:
+The main story lives in `src/story/text.ts`.
 
-- the parchment that opens the game and Jorren's Christmas letter at the end (with the gold thread's P.S.);
-- Jorren's party spell at the end of each island, which always conjures the wrong thing (`SPELLS`), until the last page;
-- Diddy's letters, one after each island, delivered to the mailbox on the map (`DIDDY_LETTERS`): he has lost his favourite sock;
-- the chapter card shown when each island opens;
-- the captions of each island's ending;
-- the fourteen pages of chapter 11 (`FINALE`, each on a living scene; `[[mot]]` stitches a found word in gold, and a test checks each one is an answer).
+- the parchment that opens the game and Julien's Christmas letter at the end
+- Jorren's six misfired party spells (`SPELLS`) and the bouquet on page 13
+- Diddy's six letters about his missing sock (`DIDDY_LETTERS`)
+- the chapter card shown when each island opens and the captions of its ending
+- the fourteen pages of chapter 11 (`FINALE`). Wrap a found word in `[[mot]]` to stitch it in gold. A test checks each marked word against the answers.
+
+The first five letters appear in the map mailbox after their islands. Each puzzle scene hides a small discovery from Diddy’s investigation (`src/ui/SockTrail.tsx`). On very short screens it moves beside the chapter title. Tapping it counts as a secret and leaves hints, combos and stars alone. The balloons in `src/ui/Balloon.tsx` carry two possible messages per island.
+
+The ink blot from the opening page becomes a star on page 14. Diddy then brings his last note and the striped stocking. His note is now available in the mailbox too. **Ouvrir le parchemin** opens Julien's Christmas letter. Two buttons save local 1440 × 1800 PNGs of the adventure and the illustrated letter (`src/ui/keepsake.ts`). Both use the same embroidery as the game and work offline.
 
 The opening film's lines are in `src/ui/IntroFilm.tsx`.
 
@@ -130,7 +133,7 @@ The three heroes in the tavern can be tapped (they wave and talk in their own ba
 
 **Travel codes** (`src/game/passcode.ts`) carry completed islands and their stars. Type the two words in Options (« J’ai un code de voyage ») or open the link from « Envoyer ». Both show the islands and stars first. « Reprendre » applies the code, keeping your best stars and any later islands. « Annuler » leaves progress untouched. New codes avoid all crossword answers. Older codes still work.
 
-**Chapter 11** remembers the current page on this device, including the Christmas letter. Reloading the chapter returns to that page. The map offers a choice to resume or reread from the beginning. Starting the voyage over clears the bookmark.
+**Chapter 11** remembers the current page on this device, including Diddy’s delivery and the Christmas letter. Older letter bookmarks still open the letter. The map offers a choice to resume or reread from the beginning. Starting the voyage over clears the bookmark.
 
 ## Playing on her iPhone
 

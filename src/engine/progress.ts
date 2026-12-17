@@ -19,8 +19,8 @@ export interface IslandSave {
 
 export interface Save {
   islands: Record<string, IslandSave>;
-  /** Zero-based bookmark, including the letter after the final page. */
-  finalePage?: number;
+  /** Numeric bookmarks retain their original meaning (0–13 for the story, 14 for Julien's letter). */
+  finalePage?: number | 'delivery';
   /** story pages already shown once: 'prologue', 'opening', 'howto', and each island's chapter card */
   seen?: string[];
   /** badges earned, with the date they were */

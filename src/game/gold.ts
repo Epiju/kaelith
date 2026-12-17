@@ -1,7 +1,6 @@
 /**
  * The gold thread: one cell of each grid is stitched in gold. Finished, each island gives its gold letter to
- * the sampler on the map, and the six letters, in the islands' order, spell a secret word that signs
- * Jorren's Christmas letter. It never stands in the way of anything: it is only there to be noticed.
+ * the sampler on the map. The six letters, in the islands' order, spell a secret word.
  *
  * To change the word: six letters, the i-th found somewhere in the i-th island's grid (the test checks it).
  */

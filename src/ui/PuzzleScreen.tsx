@@ -25,6 +25,7 @@ import { lineLength, say as speak, stopVoice } from '../audio/voice.ts';
 import { IslandFinale } from './IslandFinale.tsx';
 import { Balloon } from './Balloon.tsx';
 import { DiddySays, type SayAt } from './DiddySays.tsx';
+import { SockTrail, TRAIL } from './SockTrail.tsx';
 import { StitchG } from '../art/Stitched.tsx';
 import { starsFor } from '../game/badges.ts';
 import { CHAPTER_SCENES } from '../scenes/index.ts';
@@ -506,20 +507,23 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
     later(0.3, () => setSay((v) => (v?.leaving && (n === undefined || v.n === n) ? null : v)));
   };
 
+  const diddySays = (text: string) => {
+    const n = Date.now();
+    setSay({ text, n, at: sayAt(), leaving: false });
+    setPulse({ id: 'diddy', n });
+    hintN.current = n;
+    void speak('diddy', text);
+    later(Math.max(4.5, text.length / 15 + 2, lineLength('diddy', text) / 1000 + 0.8), () => closeSay(n));
+  };
+
   /** Free: Diddy says the word's easier clue, in his own voice, from where he sits in the scene. */
   const askDiddy = () => {
     if (done || !word.hint || st.solved.includes(word.id) || Date.now() - closedAt.current < 400) return;
-    const n = Date.now();
     // help, even free, ends the combo: a combo is words found all alone
     combo.current = 0;
     setSt((s) => s.usedClue ? s : { ...s, usedClue: true });
     setAsked((a) => (a.includes(word.id) ? a : [...a, word.id]));
-    setSay({ text: word.hint, n, at: sayAt(), leaving: false });
-    setPulse({ id: 'diddy', n });
-    hintN.current = n;
-    void speak('diddy', word.hint);
-    // long enough to read it (about a second for every fifteen letters) or to hear it, then it goes; the clue bar keeps it
-    later(Math.max(4.5, word.hint.length / 15 + 2, lineLength('diddy', word.hint) / 1000 + 0.8), () => closeSay(n));
+    diddySays(word.hint);
   };
 
   /** The grid starts over: every letter goes, and the little states that went with them. */
@@ -719,6 +723,15 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
   const wrongCells = useMemo(() => new Set(st.wrong ? pz.wordById.get(st.wrong)!.cells : []), [st.wrong]);
 
   const story = moment && !wide ? moment : null;
+  const compact = !fit.pic && !wide && !land;
+  const trail = (
+    <SockTrail island={island.id} bar={wide || land ? 0 : fit.top} compact={compact}
+      onFind={(line) => {
+        onEvent?.({ type: 'secret' });
+        diddySays(line);
+      }}
+    />
+  );
 
   return (
     <main ref={root} class={`screen puzzle theme-${island.id} dusk isl-${island.id}`}>
@@ -733,9 +746,18 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
             progress={st.solved.length / pz.words.length}
             pulse={pulse}
             nap={nap}
-            onFrame={(f) => (sceneFrame.current = f)}
+            onFrame={(f) => {
+              sceneFrame.current = f;
+              // Position the secret without reflowing the puzzle inside the canvas resize observer.
+              const { x, y } = TRAIL[island.id];
+              const style = topScene.current!.style;
+              style.setProperty('--trail-x', `${(x - f.x0) * f.s}px`);
+              style.setProperty('--trail-y', `${(y - f.y0) * f.s}px`);
+              style.setProperty('--trail-stitch', `${Math.max(2.5, f.s)}px`);
+            }}
             onTouch={(id) => (sfx.secret(id), onEvent?.({ type: 'secret' }))}
           />
+          {!compact && trail}
           {balloon > 0 && <Balloon key={balloon} island={island.id} onGone={() => setBalloon(0)} />}
           {moment && wide && <Moment key={moment.id} island={island} moment={moment} onClose={closeMoment} />}
         </div>
@@ -768,6 +790,7 @@ export function PuzzleScreen({ island, saved, onSave, onBack, onNext, nextLabel,
             </span>
           </p>
         </button>
+        {compact && trail}
       </header>
 
       <div class="stage" ref={stage}>

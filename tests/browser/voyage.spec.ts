@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { ISLANDS } from '../../src/data.ts';
 import { SAVE_KEY, type Save } from '../../src/engine/progress.ts';
 import { applyCode } from '../../src/game/passcode.ts';
-import { FINALE } from '../../src/story/text.ts';
+import { CHRISTMAS, DIDDY_LETTERS, FINALE } from '../../src/story/text.ts';
 
 async function start(page: Page, hash: string, save: Save) {
   await page.addInitScript(({ key, save }) => {
@@ -131,6 +132,7 @@ test('Chapter 11 resumes after reload, with a separate option to start again', a
   await page.reload();
   await expect(dots).toHaveAttribute('aria-label', /^Page 2 /);
   await page.getByText('Archipel', { exact: true }).click();
+  await expect(page.getByRole('img', { name: 'Le fil d’or : ÉTOILE' })).toBeVisible();
   await page.getByText('Reprendre à la page 2').click();
   await expect(dots).toHaveAttribute('aria-label', /^Page 2 /);
   await page.getByText('Archipel', { exact: true }).click();
@@ -139,15 +141,123 @@ test('Chapter 11 resumes after reload, with a separate option to start again', a
   expect((await saved(page)).finalePage).toBe(0);
 });
 
-test('the last page and letter can both be bookmarked and reread', async ({ page }) => {
+test('the final crossword leads through all fourteen pages to the delivery and Christmas letter', async ({ page }) => {
+  test.setTimeout(60_000);
+  const { id, puzzle } = ISLANDS.at(-1)!;
+  const gap = puzzle.cells.find(c => c?.across && !c.down)!;
+  const save = applyCode({ islands: {}, seen: [id] }, ISLANDS, [3, 3, 3, 3, 3]);
+  save.islands[id] = { entries: puzzle.cells.map(c => c === gap ? '' : c?.solution ?? ''), revealed: [] };
+  await start(page, id, save);
+  await expect(page.locator('.cursor')).toBeVisible();
+  await page.keyboard.press(gap.solution);
+  await page.locator('.moment').click();
+  await page.locator('.finale-skip').click();
+  await expect(page.locator('.outro .spell')).toContainText('Une tong. Une seule.');
+  await page.getByText('Lire le chapitre 11', { exact: true }).click({ timeout: 15_000 });
+  for (const scene of FINALE) {
+    await expect(page.locator('.page-text')).toHaveText(scene.text.replace(/\[\[|\]\]/g, ''));
+    // Hold each click long enough to clear the double-tap guard between pages.
+    await page.getByText('Suivant', { exact: true }).click({ delay: 450 });
+  }
+  await expect(page.locator('.delivery')).toContainText('Pour Alice');
+  await expect.poll(async () => (await saved(page)).badges?.sock).toBeTruthy();
+  await page.getByText('Ouvrir le parchemin').click({ delay: 450 });
+  await expect(page.locator('.missive p').last()).toHaveText('Julien');
+  await expect.poll(async () => (await saved(page)).badges?.finale).toBeTruthy();
+});
+
+test('the last page, Diddy’s delivery and the letter can all be bookmarked and reread', async ({ page }) => {
   const save = applyCode({ islands: {} }, ISLANDS, [1, 2, 3, 1, 2, 3]);
+  await page.setViewportSize({ width: 320, height: 568 });
   await start(page, 'fin', { ...save, finalePage: FINALE.length - 1 });
+  await expect(page.locator('.ink-star.finished .ink-light')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.ink-star.finished .blot')).toHaveCSS('opacity', '0');
   await page.getByRole('button', { name: 'Suivant', exact: true }).click();
-  await expect(page.locator('.missive')).toBeVisible();
+  await expect(page.locator('.delivery p')).toHaveText(DIDDY_LETTERS.enfers);
+  await expect(page.locator('.missive')).toHaveCount(0);
+  expect((await saved(page)).stats?.finale).toBeFalsy();
   await page.reload();
-  await expect(page.locator('.missive')).toBeVisible();
+  await expect(page.locator('.delivery')).toBeVisible();
+  await page.getByText('Archipel', { exact: true }).click();
+  await page.getByText('Retrouver Diddy').click();
+  await page.getByText('Ouvrir le parchemin').click();
+  const letter = [CHRISTMAS.greeting, ...CHRISTMAS.lines, CHRISTMAS.signature];
+  await expect(page.locator('.missive p')).toHaveText(letter);
+  await expect.poll(async () => (await saved(page)).stats?.finale).toBe(true);
+  await page.reload();
+  await expect(page.locator('.missive p')).toHaveText(letter);
   await page.getByText('Relire', { exact: true }).click();
   await expect(page.locator('.finale-nav .dots')).toHaveAttribute('aria-label', /^Page 1 /);
+  await expect(page.locator('.ink-star:not(.finished) .blot')).toBeVisible();
+});
+
+test('the mailbox preserves the surprise until the end of the tapestry', async ({ page }) => {
+  const save = applyCode({ islands: {} }, ISLANDS, [3, 3, 3, 3, 3, 3]);
+  await start(page, 'carte', { ...save, finalePage: FINALE.length - 1 });
+  const mail = page.getByRole('button', { name: /Le courrier de Diddy/ });
+  await mail.click();
+  await expect(page.locator('.paw-letter')).toHaveCount(5);
+  await page.getByText('Fermer', { exact: true }).click();
+  await page.getByText('Reprendre à la page 14').click();
+  await page.getByText('Suivant', { exact: true }).click();
+  await page.locator('.delivery').waitFor();
+  await page.getByText('Archipel', { exact: true }).click();
+  await mail.click();
+  await expect(page.locator('.paw-letter')).toHaveCount(6);
+  await expect(page.locator('.paw-letter').first()).toContainText('Pour Alice');
+});
+
+test('a legacy letter bookmark opens both downloadable PNG keepsakes offline', async ({ page }) => {
+  const save = applyCode({ islands: {} }, ISLANDS, [1, 2, 3, 1, 2, 3]);
+  await start(page, 'fin', { ...save, finalePage: 14 });
+  await expect(page.locator('.missive > :last-child')).toHaveText('Julien');
+  await page.evaluate(() => document.fonts.ready);
+  await page.context().setOffline(true);
+  for (const [label, filename] of [
+    ['Garder un souvenir de notre aventure', 'kaelith-noel-2026.png'],
+    ['Télécharger la lettre de Noël', 'lettre-pour-alice.png'],
+  ] as const) {
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: label }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe(filename);
+    const png = await readFile(await file.path());
+    expect(png.toString('ascii', 1, 4)).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1440, 1800]);
+  }
+});
+
+test.describe('optional sock trail', () => {
+  test.use({ hasTouch: true, isMobile: true });
+  test('each discovery works by touch without asking for help', async ({ page }) => {
+    const save = applyCode({ islands: {} }, ISLANDS, [3, 3, 3, 3, 3, 3]);
+    for (const island of Object.values(save.islands)) island.entries = [];
+    await page.setViewportSize({ width: 390, height: 844 });
+    await start(page, 'brume', save);
+    const lines = ['Une piste !', 'Fausse alerte. C’est une écharpe.', 'Nous ne parlerons plus de cet incident.',
+      'Portrait-robot.', 'Suspect n° 8.', 'WOUF !!!'];
+    for (const [i, { id }] of ISLANDS.entries()) {
+      if (i) await page.goto('./#' + id);
+      await page.locator(`.isl-${id} .sock-trail`).tap();
+      await expect(page.locator('.diddy-bubble')).toHaveText(lines[i]!);
+      const after = await saved(page);
+      expect(after.stats?.secrets).toBe(i + 1);
+      expect(after.islands[id]?.usedClue).toBeFalsy();
+      expect(after.islands[id]?.revealed).toEqual([]);
+    }
+  });
+});
+
+test('the optional thread on the noticeboard preserves an unassisted combo', async ({ page }) => {
+  await start(page, 'brume', { islands: {}, seen: ['brume'] });
+  await expect(page.locator('.cursor')).toBeVisible();
+  await page.keyboard.type('REGARD');
+  await page.locator('.moment').click();
+  await page.getByRole('button', { name: 'Un fil rouge sur le mur' }).click();
+  await expect(page.locator('.diddy-bubble')).toHaveText('Une piste !');
+  await page.keyboard.type('CRISTAL');
+  await expect.poll(async () => (await saved(page)).stats?.bestCombo).toBe(2);
+  expect((await saved(page)).islands.brume?.usedClue).toBeFalsy();
 });
 
 test('Diddy breaks a combo without spending a star', async ({ page }) => {

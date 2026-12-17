@@ -15,7 +15,7 @@ import { Title } from './ui/Title.tsx';
 import { Toast, Wipe } from './ui/Toasts.tsx';
 import { Prologue } from './ui/Prologue.tsx';
 import { Finale } from './ui/Finale.tsx';
-import { FINALE } from './story/text.ts';
+import { DELIVERY_PAGE, FINALE, LETTER_PAGE } from './story/text.ts';
 import { VoyagePreview } from './ui/VoyagePreview.tsx';
 
 /**
@@ -184,8 +184,12 @@ export function App() {
   const allDone = atelier || ISLANDS.every((_, i) => done(i));
   const seen = (k: string) => !!save.seen?.includes(k);
   const bookmark = save.finalePage ?? 0;
-  const page = Number.isInteger(bookmark) && bookmark >= 0 && bookmark <= FINALE.length ? bookmark : 0;
-  const rememberPage = (i: number) => update((s) => ({ ...s, finalePage: i }));
+  const page = bookmark === 'delivery' ? DELIVERY_PAGE : bookmark === FINALE.length ? LETTER_PAGE
+    : Number.isInteger(bookmark) && bookmark >= 0 && bookmark < FINALE.length ? bookmark : 0;
+  const rememberPage = (i: number) => update((s) => ({
+    ...(i === DELIVERY_PAGE ? markSeen(s, 'mail-enfers') : s),
+    finalePage: i === DELIVERY_PAGE ? 'delivery' : i === LETTER_PAGE ? FINALE.length : i,
+  }));
 
   // remember which islands were already finished, to notice the moment one is
   const wasDone = useRef(ISLANDS.map((_, i) => done(i)));
