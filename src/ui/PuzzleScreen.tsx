@@ -155,9 +155,10 @@ export function PuzzleScreen({ island, home, saved, onSave, onBack, onNext, next
 
   const hintN = useRef(0);
 
+  // Persist before paint so a refresh cannot lose a letter already visible on screen.
   // Mounting, navigation and typing over a crossing must not rewrite the save.
   const previous = useRef(st);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const prev = previous.current;
     previous.current = st;
     if (st.entries === prev.entries && st.revealed === prev.revealed && st.usedClue === prev.usedClue) return;

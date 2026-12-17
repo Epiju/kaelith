@@ -50,7 +50,9 @@ test('a new voyage displays every discovery and reaches the Christmas letter', a
   await page.clock.fastForward(500);
   await page.getByText('Ouvrir le parchemin').click();
   await expect(page.locator('.missive p')).toHaveText([CHRISTMAS.greeting, ...CHRISTMAS.lines, CHRISTMAS.signature]);
-  const save: Save = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!), SAVE_KEY);
-  expect(save.stats?.finale).toBe(true);
+  // The letter records its completion in a post-render effect.
+  const readSave = (): Promise<Save> => page.evaluate(key => JSON.parse(localStorage.getItem(key)!), SAVE_KEY);
+  await expect.poll(async () => (await readSave()).stats?.finale).toBe(true);
+  const save = await readSave();
   expect(ISLANDS.map(({ id }) => save.islands[id]?.best)).toEqual(ISLANDS.map(() => 3));
 });

@@ -38,6 +38,25 @@ test('chapter and restart dialogs own the keyboard, arrows stay on the same answ
   await expect(page.locator('.clue-label')).toHaveText('1 vertical');
 });
 
+test('the first frame showing a letter already has a durable save', async ({ page }) => {
+  await openGrid(page);
+  const savedAtRender = await page.evaluate(key => new Promise<string | undefined>(resolve => {
+    const cell = document.querySelector('.cursor')!;
+    const index = Number(cell.getAttribute('data-i'));
+    const observer = new MutationObserver(() => {
+      if (cell.querySelector('.letter')?.textContent !== 'R') return;
+      observer.disconnect();
+      const save = JSON.parse(localStorage.getItem(key)!) as Save;
+      resolve(save.islands.brume?.entries[index]);
+    });
+    observer.observe(cell, { childList: true, characterData: true, subtree: true });
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r' }));
+  }), SAVE_KEY);
+  expect(savedAtRender).toBe('R');
+  await page.reload();
+  await expect(page.locator('.letter:not(:empty)')).toHaveText(['R']);
+});
+
 test('an older tab follows progress and navigation never writes a save', async ({ page, context }) => {
   await openGrid(page);
   const other = await context.newPage();
