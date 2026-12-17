@@ -23,7 +23,7 @@ In development, [#atelier](http://localhost:5173/kaelith/#atelier) opens every i
 
 Playwright builds the production app and starts a preview on port 5179. It tests a fresh voyage through the Christmas letter, checks every discovery, and covers cross-tab edits, refreshes, travel codes and offline recovery. The mobile screenshots use Chromium touch emulation at 320 × 568, 390 × 844 and 667 × 375. They hide the moving scene canvas so the keyboard, clue and grid can be compared consistently.
 
-After an intentional visual change, run `npm run test:browser -- mobile.spec.ts --update-snapshots` and review the PNGs in `tests/browser/snapshots/` before committing them. Check haptics and home-screen installation on an iPhone separately.
+Chromium renders the embedded fonts slightly differently on macOS and Linux. Each platform has its own baseline. After an intentional visual change, on each platform run `npm run test:browser -- mobile.spec.ts --update-snapshots` and review the PNGs in `tests/browser/snapshots/` before committing them. Check haptics and home-screen installation on an iPhone separately.
 
 ## Words and clues
 

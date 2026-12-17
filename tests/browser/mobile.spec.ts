@@ -17,7 +17,7 @@ for (const [width, height] of [[320, 568], [390, 844], [667, 375]] as const) {
     await page.evaluate(() => document.fonts.ready);
     await expect(page).toHaveScreenshot(`grid-${width}.png`, {
       animations: 'disabled',
-      maxDiffPixelRatio: 0.01,
+      maxDiffPixelRatio: 0.003,
     });
   });
 }
