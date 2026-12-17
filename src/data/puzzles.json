@@ -2,7 +2,6 @@
  "title": "Les Aventures des Kawaii Wizards",
  "chapter": "Chapitre 11",
  "chapterName": "Le vingt-cinquième jour des douze lunes",
- "placeholder": true,
  "islands": [
   {
    "id": "brume",
@@ -118,7 +117,7 @@
      {
       "id": "brume-3",
       "display": "Kx8UFgA=",
-      "clue": "Pierre laiteuse qui a donné son nom à une côte de la Manche",
+      "clue": "Pierre précieuse aux reflets changeants, parfois blanche comme du lait.",
       "fragment": "KAoGWghMCxAdRRIUHxAWBEQJGxpFsMMOVQ8LSEwUAAuwzQpVHoet9RoeBB8BT09aCUhMFxwKBg0DGRsXSUwYDxcaCk8GmOW0DQEaBAEADhwORV0AAB1FAhEKVR4ADR4UBxYcCkE=",
       "hint": "KAoGWghMCxAdRRwKG1UeCkMCtsdFAAsBVRQKQEy2zkUfhu/sGwtDr9wLRRyn1lUIDEgCVQCH8/0OBwgMWw1bTiAfCApVGBdEABkLSVMJDhwJRUgAGQtFHQFPBh9FQA0bCQBTFA4GWl8NBpfu/BINTwO5zF8FEwem2ko=",
       "enumeration": "(5)"
@@ -134,7 +133,7 @@
      {
       "id": "brume-5",
       "display": "MgobDg==",
-      "clue": "Il souffle et fait s’envoler les chapeaux",
+      "clue": "Facteur d’Oriandre, il livre aussi les feuilles mortes.",
       "fragment": "MQFVCQpYChMCAFMACgYZAEMIHBpFFwEcVRIEWBgQGxcASE8UCBdMDx0PRR8BTxMfEEQAGQsRUwAaVRcQX0wQGkUfAU8FFRZMTAYbF1MIDlUQClgJVQqH8/0uBhIE7scZQkUQCwIYH0VYAlUeBAMNAxkVCw2v3B4QGhes3FQ=",
       "hint": "JwoZDwwNCJfu/DwWBhQUAV8JVQ9FGQsattNFQQkGTgMSBxsQDxdeTE9ODB9EDlUepoQcGh2m2kQaG1oISB8GDwIWRBwACEVYAhBODxwRCltaKEIFWU4MH0QCEFoXSBgaGxcdAU8ZHxYNAwcLDB8ICgZU",
       "enumeration": "(4)"
@@ -142,7 +141,7 @@
      {
       "id": "brume-6",
       "display": "Kxoc",
-      "clue": "Le contraire de non",
+      "clue": "Il leur a fallu un an pour dire le contraire de non.",
       "fragment": "LQNVFAANHhAdERING1ULEM/s7BsLFkQfGhMCQ6/cC0UXAU8YFRFeQlU7C1MLGhxaDe7FBgcREgobW1owQ0waGwxTEAAADkVJCVUDptkJCls=",
       "hint": "LKzcCQxZDRsaSVMJDhwJRVgCVTE6LEQbGg8RDQgQTgiwzgIQVEVgAxtOCBwQTwUIpoQKtscXsM1PFAoX7sQGTqfYRA0UFgRJCVWs3l0=",
       "enumeration": "(3)"
@@ -190,7 +189,7 @@
      {
       "id": "brume-12",
       "display": "NgoSGxdJ",
-      "clue": "On l’échange les yeux dans les yeux",
+      "clue": "On peut le croiser sans échanger un seul mot.",
       "fragment": "LQMGWhVMHgEPArDMHRAUEQ0AEB1FHqfFGB8WDRwZDxEASE8HExdIAgFOBAYcTxi5z0AJBk4NGhcbGhMXSB9ZTggSDRxVFgBYHgZOFxYDDgceFg0fEE4IEgoeALnNXwkbGks=",
       "hint": "JRpVChdIARwLF1MArNsUAF9AVQ8WAA0cVRwETglVrcVTAg4WH0kNBRkdRR2G7+wfCw0DGxpFAwUcVbnMTgQUAAKwzU8AFEVeCQACS1MpABxWRUcJVQgMCwFPARUQWUwZC0UeCwERH0s=",
       "enumeration": "(6)"
@@ -328,7 +327,7 @@
      {
       "id": "tapis-5",
       "display": "MA4FExY=",
-      "clue": "Il couvre le sol du salon et vole dans les contes d’Orient",
+      "clue": "D’habitude, on glisse la poussière dessous. Eux, leurs sentiments.",
       "fragment": "KAoACEVdABQNAFOnxgEbDFlMFBtFFQsBEVZFXR62xhZTAI314xBDTAEPFRoXTxQUBkQJG04EBhxPGBURRAoGTgAVAg4WucxeTE9OEB1EHxAPRV+v1x6m2khPABRFXQkATgcSCgwUFkkNChQNDB8BT7baRUQLGwEXFhZB",
       "hint": "IwMcCRZIHlUdCgYXTxkfRXIzKkJFEIbv7B8WWUwWDwYbAR1VGQANHQCM5eoLAVUUh631Gh0AUxQOBloBRB4QQEU+CwZZWg/P7OwXRRAFDB0fRV4ZBxoKBhBPGB8WDQ8HARQGARsBHxYD",
       "enumeration": "(5)"
@@ -336,7 +335,7 @@
      {
       "id": "tapis-6",
       "display": "JgAGCQA=",
-      "clue": "Le dromadaire n’en a qu’une, le chameau deux",
+      "clue": "Elle grandissait chaque fois qu’ils changeaient de sujet.",
       "fragment": "NwAACUVBCQAcFlMUBhAeFgFMAAAAUxQKARMRSEwXARYAAU8UChVMHgAaSVMJBhsPFk4ZGQtLUzQaHAlFSAAZC0UUFg4bHgxZQFUKh/P9GhsfRe7FBQ8MABcKAAhFSQlVHgQBBwcQFwxDQFUeEBoXTxEfRUkJABZJUxQaHAlFSQ0DDwsHBQgQVA==",
       "hint": "LgpVF4et9RAARRUFBgZaEEMJVQ8QUwIdGhQRDR0ADwsXRAUQWgNCAhYLRRcFAQZaEENMBQcAF0QLEFoRTA4ZC0tTJwoZFgANCBBOCZHk9hQPB0geEgtFFBYOGx4MXh8UBxFTFwAACUVBCQAcFlMUBhAeFg1WVQ0AUwqN9eOmhBgUBxFTFA4GWghCBVlOFQELAhwJRQw=",
       "enumeration": "(5)"
@@ -344,7 +343,7 @@
      {
       "id": "tapis-7",
       "display": "NwAcAgRDGBA=",
-      "clue": "Trois fois vingt, ou six fois dix",
+      "clue": "Le nombre de jours qu’a duré leur petit manège aux Six Charbons.",
       "fragment": "NAobHgRDGFUdChocDhsOAA0GGhsXAEhPGR8QX0wHBxEGAQNVFAANDx0PCxQBDlUKF0gfBBsAUxQOBlRFYA0cHUUHCxoBWgZITAQbDFMXClUODF4fFAcRUwUaARUQX0wRjOXqARoNVkVeBVs=",
       "hint": "JwAYFwANABAdRR4NAQAOAF5MEYzl6hEBEFoNSBkHC0lTCxpVFgBeTB8BEAEXTxEfRV4DBxoMH6fHEh8WDQEACxEASk84FQwBTAYbF1MJCgZaFUwYAQsWX0QFEFoLSEwWAQgDEApVCxBITB8bFgIRjfXjpo1MBBsEBxYKWw==",
       "enumeration": "(8)"
@@ -352,7 +351,7 @@
      {
       "id": "tapis-8",
       "display": "KQAcWgRYHwYH",
-      "clue": "Réponse à « Je t’aime » quand c’est réciproque",
+      "clue": "Deux mots pour finir la phrase que Jorren n’osait pas terminer.",
       "fragment": "psRVMAANDwcBDABEHgAfh63KVazeX0QMGhcISAK2yQRTLgAHCABDQFUDBBoXTwYbRVsDHBZFAAFPFwgMXg1bTiQADA620QkNBRsdFRoWDlUeClgPEAMAHRBBVbjODSEaB0USERwGE0Xv11lOARoQQhAWCUhMBgcIAwgKGB8LWUI=",
       "hint": "psRVMIet9RQHRRUFBhhaRA2O9fpFLDswVVtF79dVVEUQhu/sHxZZTBgPRQGnxgUVC14JVa3FUxAAAA5LDS0GBgSwzwNVFoet9RROARoQT7baRWcDBxwAHUhPEA5FTglVAIfz/azcDgREGFUeBABEHxoPFw0AEE4CHKfUAR8XAw==",
       "enumeration": "(3, 5)"
@@ -360,7 +359,7 @@
      {
       "id": "tapis-9",
       "display": "NAAHDgA=",
-      "clue": "On la pousse pour entrer, on la claque en partant",
+      "clue": "On peut la tenir à quelqu’un ou la lui claquer au nez.",
       "fragment": "NRoUFAENLQYGBLDPA1UKClgfBg9FHwVPBRUXWQlZTi8cFh0QFEXuxQEPDAdEC7bTD+7MVQKm00pPPBYWDQIQThYSEg4cHwtZTAUPFlMBARYVF0hMBBuH8/0GGQlFWwkbDwwWChtVHoet9RAARRwRGQcTFw0ZGwtFEhEbBx9L",
       "hint": "JRwdG6aGAFUCh/P9DlUKClgfBq3MFkhPEA5FZwMHHAAdRA5VFgBbr9xOCRYXTwwfEFVCVSMKGkhPHx9FSh4UGhEWRAsQCRZYH1UKptsXTwQPAA0Gl+78FgobEBQBXky3xUUDFgAYHwtMCBBOp8hK",
       "enumeration": "(5)"
@@ -490,7 +489,7 @@
      {
       "id": "perles-1",
       "display": "NqzfDAA=",
-      "clue": "On le fait en dormant, et on l’oublie souvent le matin",
+      "clue": "On en fait la nuit. Ashaël a réalisé celui de Jorren.",
       "fragment": "LQNVHwsNDQMPDAdEHxQICe7FVQ0KHgkKVRULDQ8aAAMaAU8AFEVbBRAbHVMWrN8MAA0NAB8QFghPGhRFQwlVDRccDRtVCglYH1UYFxINAhAUEQNMMBpFAwsaBw4EQxhZTiQADA620QkNDQMPDAdEHRAOAEMZVQ0NEhUaEFoIQhhb",
       "hint": "JwoZDwwNCBBOLxwWHRAURe7FAQ8MB0QbGg8RDRocCxALSE8QDkVsHx0PptgITwaY5bQJG04AABBPBhUQWwkbGwBTCQABWhVCGQdOCBwQQVU2AA0BHAsLU15PABRFQh9VCRcSCgtVGQpAARBOEB0BTxgVC1kNEgAAXQ==",
       "enumeration": "(4)"
@@ -506,7 +505,7 @@
      {
       "id": "perles-3",
       "display": "Jw4RHwRY",
-      "clue": "On l’offre emballé, pour un anniversaire",
+      "clue": "Pour son anniversaire, Jorren en reçut un qui nécessitait de faire ses valises.",
       "fragment": "JRkUFBENHQALRR8BHFUMAEMYBk4LFkQDEAlFXq/cHgQBAQEBVkVsHx0PptgITxQMBEQYVQqm2gcGEbnMDQkbThYaCAobGQANHQALRRABTwMVHEwLEE4WFhYOHA5FXgMbTgYSAAoUD0VJjvX3BB0KBgMfF14NHBwAUxQAAAhFZwMHHAAdSg==",
       "hint": "JwpVDApUDRILSVMHjfXjpoQYFAcRUwcKGQ8MDQiX7vwyFwcUuc5BTAUBEAFEJRoIF0gCWU4CEhYLttNFXgkWHAAHRAUACRRYjvX3BAZEDRoPEQ1NVSMKGkhPH5jltAMTCBcWRAsQCUVPr9caCh0XQ1UfEQ0cEBwWHAoBEFoLSEwZCxZTAKzcGARBABBA",
       "enumeration": "(6)"
@@ -530,7 +529,7 @@
      {
       "id": "perles-6",
       "display": "KA4bDgBfAhA=",
-      "clue": "Lampe abritée derrière des vitres, qu’on porte ou qu’on suspend",
+      "clue": "Suspendue au-dessus du port, chacune avait sa jumelle dans l’eau noire.",
       "fragment": "LQwcVkVBCQZOBhwRAxAPF15MBgsIEQgOHB8LWUwFCwwdEAoGWhVMHlUbC1MJDhIfRUgUFAmm2has3FZFSBhVAgAARAMUFBFIHhsLFlMXGgYKAEMIAAsWU6fGARsMSAIBThYaRAEaFwdfCQAdAABEHgCY5bQDG04EBhYOHA5FSQUBThAdRAwcHwkNBRsYAAEXrNxU",
       "hint": "JwcUCxBITBgBEVMQHRoPE+7FVQsLUwUDGQ8ISEwAAABTBRpYHgBeHwAdRRcRTwUVF1lMVE4psMRCFxsWAUwQAgkWF0+20xFMBRAAEVMQGgcLEEIFBgtJUwEbVRCHrfUUB0USBgAMucwNHwAcRR8FTwUIAEAFtsYXFko=",
       "enumeration": "(8)"
@@ -538,7 +537,7 @@
      {
       "id": "perles-7",
       "display": "NAoHFgBe",
-      "clue": "Petites billes nacrées qu’on enfile pour faire un collier",
+      "clue": "Dans un collier, on les enfile. Ici, on les aspire avec une paille.",
       "fragment": "LQMGWgJCr84aptsWChsORUgCEwcLUwcKBloHQgUGHQodF08WFQteGBACCbDNCgZaAUhMBQsRGhAKBloVSB4ZCxZTCgAcCABeQFUfEBpErNwZCUwYFAcAHRBPBhUQXkwZD0UXAQEBWgZCARgLRRcBHFUcF0wLGAsLBxdPER9FQxkcGkUAEQwHucxIQg==",
       "hint": "KA5VLAxBABBOARYXTyolOg0cGhwRFkQNHB8LDR8aAEUdCwJVQEVEDxxCRRYIAxAJRV4DGxpFHQsGBx8WDQkBThYGBx220wBeQlUkh/P9ChtaBERMFg8GG6fGVQ8LSEwGARAARAIaFEVOAwAdFhoKQQ==",
       "enumeration": "(6)"
@@ -692,7 +691,7 @@
      {
       "id": "grimoire-2",
       "display": "NB0cFBFIAQUd",
-      "clue": "Saison qui commence en mars, quand les arbres bourgeonnent",
+      "clue": "La saison où reviennent les hirondelles. Et Jorren.",
       "fragment": "KApVChdEAgELCAMXTxQIF0QaFE4JFgobEBcAQxhZTgYcCQIQWhVCGQdOCRYRHVUWBEQfBgsXUwgKVQ4AQBwGTgEWRByX+vxUTAUcptoUDgcfFwNMOQsWUwgaAQ4AXkwQGkUfBU8FGxFECRsNAFMFGRQTAEMYVR4KARCs3FoJSBkHHUUVFhocDhYD",
       "hint": "LgAHCABDTBmM5eoFTwUICkAFBk4BEgocVQkEDQAQGhEBAU9PWqeGTD8LRQEBGRwfC15MFBtFLDswW1qnlkw/jOXqBQZVGQpAHAGtzFMICgZaD0IZBx1FABEdVRcAXkwFDxEHARxZWgxBTBiM5eoBAVUXBEMdAA8MB0o=",
       "enumeration": "(9)"
@@ -708,7 +707,7 @@
      {
       "id": "grimoire-4",
       "display": "Kg4DExdI",
-      "clue": "Grand bateau qui traverse les océans",
+      "clue": "Il emporta Jorren loin d’elle, toutes voiles dehors.",
       "fragment": "LgAHCABDTBgBCwcFTwYPFw0ZG04LEhIGBx9FTBkNThMcDQMQCUVPHhwCCRIKGxAJSw0tBgYEsM8DVQgAXhgUThYGFk8ZH0VcGRQHRRkRHAQPh631ts5FEAFPBA8ADR8UThYaCAcaDwBZGBBOFhZECxwJFkIAAwtFFwUBBloJTEwXHBAeAUE=",
       "hint": "JwoZDwwNCBBOLxwWHRAURUwaFAcRUwAKBloTQgUZCxZTBh0cFglMAgELFl1EJhlaAF4YVR4EARAGWVoMQUwQHRFTFgoDHwtYQFULEVMJABxWRUcJVQKH8/0OHFoWTAAArcxTAApVFgQNHBQaERZEAxAJRUkJABZFFQsGBlQ=",
       "enumeration": "(6)"
@@ -716,7 +715,7 @@
      {
       "id": "grimoire-5",
       "display": "IQEGHwhPABA=",
-      "clue": "Côte à côte, l’un avec l’autre",
+      "clue": "Même avec une mer entre eux, c’est ainsi qu’ils avançaient.",
       "fragment": "LQMGWqaEDwcHExoWChsORU4JBk4VGxYOBh8WDR8cAxUfARxVQEXvx1UgCgYXTxQMBEOv0gELAEpPMBQWSAEXAgBdRD8UCUVdAwAcRRQRrNwIDF9MAQEQB0QDEFoIQgIRC0lTCQ4cCUVdAwAcRRIUHwcfC0keEE6m00QCFAgGRQkHTgESChxVFApZHhBOFQELHwcfRUEZGAem2xYKW1qnlg==",
       "hint": "KAoACEVZAwAaAFMACgcUDO7EBwtFAwwdFAkADVZVrM5TKgAACUVMGhQAptQLAQZURXIzKkBFsd9PMA5FQAMcQkUZAU8BCApZGBwAAFMFGlUXDEEFEBtJU6fGAxMBSAEYCwsHSg==",
       "enumeration": "(8)"
@@ -756,7 +755,7 @@
      {
       "id": "grimoire-10",
       "display": "Ih0aEwE=",
-      "clue": "Il fait grelotter ceux qui sortent sans manteau",
+      "clue": "On peut l’attraper dehors ou en jeter un à table.",
       "fragment": "LQNVHARBABQHEVMIGgEOAF9MFgELBxYKVRYAXkwDCwsHF0NVGQpDGAcLRR8BTxMICkQIWU4GHAobBx9FQQkGTgEcERsQCUVcGRxOFpHk9hwUFkQCAA8MFgobVRYEDQIABxFd",
       "hint": "Jh0HCEUMTDgLFlMHAAAJFkQCEBoWUwgKVR6mhBgQHREWChtVQEVHCVUDBAEHBxBaFlgeVRoXHA0cVQoEWRgQHUUDCxoHWgBDTBIPFxcBHVUPC0hMFBtFEAwOAB5L",
       "enumeration": "(5)"
@@ -893,7 +892,7 @@
      {
       "id": "chardons-2",
       "display": "KAYWFRdDCQ==",
-      "clue": "Créature de légende : un cheval blanc avec une corne sur le front",
+      "clue": "Cheval de légende qui aurait bien du mal à enfiler un pull.",
       "fragment": "NxoHWglIH1UICh0QDhwUAF5AVQIAAEQNGRsWQgIGQkUfARxVHwteCRwJCxYXT09aAUgfVQIMEAsdGx8WA0wxBwEXHU8QFEVeDRkbBFMRARBaAUhMBQcAARYKWVoRX6/dHUUDCwMcFwBDGFs=",
       "hint": "KKzVVwdMH1lOBpHk9hAJEQ0Al+78EgoGGBsJDQgAThUSHRxVQEVEAFUXRRYKTxRaFlgeVRoKBhAKBloJSB9VCAodEA4cFABeQlUkh/P9DhxaA0wFAU4JFkQNEBsQDQgQGAQdEE8AFAANCRtOFRoBHQcfRRdMEAIJFkQBl/r8TEwYrc8eAU8FGxYNDhobArDNQQ==",
       "enumeration": "(7)"
@@ -925,7 +924,7 @@
      {
       "id": "chardons-6",
       "display": "Jg4HHgBe",
-      "clue": "Poètes chanteurs des Gaulois et des anciens Celtes",
+      "clue": "Ces poètes celtes ont troqué leur lyre contre des dés.",
       "fragment": "IAoGWgdMHhELFlMVGpf6/EQABk6m2gcAAA4ERAkbGkUXAR8AExYNCBAdRR8RARAJSQ0AEE4WHA0dWVqmjUwBHAQFAR0GWglIGQcdRRAWBgYOBFgUW041HBEdVQ8LSEwGCxAfAU8bDwxZQFUHCQBEDhkWBEQJGxpFHwEcVQwKRB5VCwtTEh0UE0s=",
       "hint": "JwAYFwANDxACEBpECwBaFUgYHBpFBQ0DGRsCSEwSDxAfCwYGVkVcGZfu/BwKTxQOEUwPHQtFAwEBERsLWUwZC0URBQEEDwBZQlUtAAYcQhm5xQFMGgBFHwEcVbnMTgMAGgBTXk8cFhYNBRsYAB0QChsORUkJBk4IHAoLEAlFTBoQDUUXARxVHqaEH1s=",
       "enumeration": "(6)"
@@ -933,7 +932,7 @@
      {
       "id": "chardons-7",
       "display": "NqzBFgA=",
-      "clue": "Personnage qu’un comédien interprète",
+      "clue": "Au théâtre, on l’apprend. Autour d’une table, on se l’invente.",
       "fragment": "NxoHWglMTAYNptsKClUeF0gfBq3MFkQOAFoVRAkRTgEGRAwducdZCRQbSVMFGgEVEF9MEYzl6hEBEFoWRAEFAgBTEA4XFgABTBYGBAIRClUQClgJABxFBwEBFBMRDRkbThew0AMQVEV4AlUDCh0AClUfC1kFEBxFHQUeABMRDQ0ATgMaCE8RHxYNCLbHFl0=",
       "hint": "LgoAWgFITCoxOlNeTxoURUENGw0AUwAKBloB7sUGTgAHRAAbWgFIGhwLCwdEDB0fE0wAHK3NAQFDVQwKQQkAHEUcEU8RCARKAxtART4LBllaD0hMBRwAHQAcVQ4KWAYaGxcARAMQWgFfDRIBC10=",
       "enumeration": "(4)"
@@ -941,7 +940,7 @@
      {
       "id": "chardons-8",
       "display": "MgYbHRE=",
-      "clue": "Deux fois dix : nos doigts et nos orteils réunis",
+      "clue": "Le nombre qui fit hurler de joie toute une forteresse.",
       "fragment": "JRpVFwpACRsaRRenxhYTFkQKWU4QHUQFGg8AWB5VAgQdp8gUWglITBIcCgBEC7bTSw0lGU4XHBEDFFZFRa/cHQwHBY313EV7BRsJEV1EKxAJRUAFGQIMFhYcVR4ADRoaBx1TBx0cuc1fCRsaRRYKTxi5z0AJVRoAHhQcWw==",
       "hint": "KA5VCglYH1UGBAYQClUcBE4JVQoQUwMdGglFSa/cTgEWF08fFRBIGQcdRUlEHbbTEF4fHBoAUwcdHA4MXBkQTkRTLo314wRETB0bFx+nxlUeAA0GGgcAUwUZEBlFSQkGTggaCAMcHxdeTBELRRQBAQZU",
       "enumeration": "(5)"
@@ -965,7 +964,7 @@
      {
       "id": "chardons-11",
       "display": "NAMAEwA=",
-      "clue": "Elle tombe des nuages et mouille les passants",
+      "clue": "La seule à les avoir accompagnés presque tous les jours, même en juillet.",
       "fragment": "MQEQWhVBGRwLRRUNARBaCUgfVQ8GEBEKHBYJRBhVHRABRAMQWhRYDRxCRRYQTwAUAA0PGhwLFgkaBh9FTBlVAgoaCkFVNqaNQRcPFl9EHxAIFkICGwtFHYbv7BUQWx4UBxFTAApVCgRfDQUCEBoBT09aCkNMGQ9FHwUGBgkERBhVCAQaFgpb",
       "hint": "KKzVVwdMH1lOAB8IClUKBF4fEE4BGhYKVRgKQwYaGxdTEAAACUVBCQZODxwRHQZWRUCv3wMAUwEBVRAQRAAZCxFfRAK20AhITAYbF1MICgZaCEgfBgcABhYcVR8LDQYAHgBTp89VGQRfHhAPEAtKTzgfFg0cGRsIFhdPEwgMXgkbGks=",
       "enumeration": "(5)"
@@ -973,7 +972,7 @@
      {
       "id": "chardons-12",
       "display": "JwAbDgA=",
-      "clue": "Récit merveilleux qui commence par « Il était une fois »",
+      "clue": "Il commence souvent par quatre mots et finit par beaucoup d’enfants.",
       "fragment": "NAobHgRDGFUCAFMDHRQUAQ0KEB0RGhIOGVZFQQ1VGAwfCApVHwtZBbbGFxZECxAMDEMYVRsLFkQcFrnNQwlVVEUGCk8WFQtZCVWtxVMHBxQLEEhMFgEMHUQLEFoXWAlZThAdRBwFHwZZDRYCAFMADhsJRU4EFB8QFkQMFAwAAw==",
       "hint": "JwobHhdEABkBC1MLGlUWAA08EBoMB0QsHRsVSB4aAEUBCxoSH0VIAlUdCh0QQVU2AA0BHAsLUwcAGBcAQw8QThUSFk+30UVkAFWtzAcFBgFaEEMJVQ0XHBUaEA4RSEy31Us=",
       "enumeration": "(5)"
@@ -1087,7 +1086,7 @@
      {
       "id": "enfers-1",
       "display": "Mg4FHxBf",
-      "clue": "Fumée blanche qui s’échappe de la casserole quand l’eau bout",
+      "clue": "Dans cette ville, même les trottoirs en laissent échapper.",
       "fragment": "NA4HDgpYGFlOCRJEGRQKAFgeVQMKHRAOHA5FSQlVAgRTBwAZFgxDCVlOARYXTwEVDFkfWU4BFhdPFhsLRBoQDxALSE8WFQhACVUdDFMIDlUOAF8eEE4AHwgKWBemhwEQThcWFx8cCAREGFs=",
       "hint": "IA4bCUVOCQEaAFMSBhkWAAFMAQEQB0QJABcADQ8aAwgWRBobH0VbBRAHCR8BTxkVBkIBGhoMBQFPttpFcjMqTl9TCAoGWhFCBQEdSVMICgZaEV8DARoKGhYcWVoI7sYYC0UfARxVucxKAwAaFl1EJRBaCEhMBhsMAEQMBw9FSQ0bHUUGCgpVGApYBRkCChoWCls=",
       "enumeration": "(6)"
@@ -1103,7 +1102,7 @@
      {
       "id": "enfers-3",
       "display": "of0AHA==",
-      "clue": "La poule le pond ; on le mange dur ou à la coque",
+      "clue": "Il cuit dans sa coquille au-dessus des sources brûlantes.",
       "fragment": "IAoGWqC+GRMdRRARBgEJRUkNGx1FHwFPBhUQSwoZC0UQDA4AHkVJCVUCBFMQCgcIAANMMQcBFx1PEBRFX6/cDQkSCQ5VDwsBTAUbDABEGhtaAUgZDQem2wkKWVoVWAUGTgkWRB8UFAxIHlULCwcNCgdU",
       "hint": "MQEQWgZCHQAHCR8BQ1UPCw0OGQ8LEEhPABRFRw0AAABdRCYWE0kNAxtOCRZEDAATEQ0NAEMBFhccAAlFSQkGThEBCxoGWgNYARQAEQBECxBaCUxMFgEJHw0BEFpfDQUZThYWChtVDwsNHBAbRR8BTwYVEEseEEJFGYbv7B8LDQ0cTggSCgi200VJCQAWSw==",
       "enumeration": "(4)"
@@ -1143,7 +1142,7 @@
      {
       "id": "enfers-8",
       "display": "KBobHw==",
-      "clue": "Elle éclaire la nuit, pleine ou en croissant",
+      "clue": "Toute ronde, elle a choisi la baie pour se mirer.",
       "fragment": "JwpVCQpEHlgCptNITxkbRUEZGwtFAAFPGR8TTEBVHgkWDQEQVkVMGVgKAAAXGgZaAUhMGQ9FEQUGEFRFYQkAHBZTBx0cCRFMGQ1OBwENAxkbDEgCAU4GHAkCEFoEWEwFHAAeDQoHWg9CGQdA",
       "hint": "JwpVCQpEHllOAB8IClUfFllMBgEXBw0KVR4ADQAUTggWFk8BFRBZCVUcCh0ACllaBkIBGAtFBgpPFxsJQQMbQEU5hu/sGwwNDRcBHLDNTxEfFl4ZBkJFAwUdVQoXRAIWBxUWSg==",
       "enumeration": "(4)"
@@ -1175,7 +1174,7 @@
      {
       "id": "enfers-12",
       "display": "p+YFGxBBCQ==",
-      "clue": "Partie du corps entre le cou et le bras",
+      "clue": "Juste entre le cou de Jorren et la joue d’Ashaël.",
       "fragment": "JRwdG6aGAFUeCgAFTxkbRVmv3xoAUxcaB1oJz+zsrcwDBRoZH0VJCVUkCgEWChtURX0JBx0KHQoKVRQADQgcGkUBDQobWl8NDxBOC5Hk9rbTEUwFAU4VEhdPG7nMTgkGHQQaFgpb",
       "hint": "KwFVA0VdAwcaAFMXABtaFkwPWU4KBkQAG1ocDRwaHQBTCA5VDqaHGBBARTIXBxS5zkFMFE4GGwsGBhNFQQ1VGqbZEApZWgBZTD8BFwEBAVUUh631FE4VHxEcVRUW7sVVDAoGAwoHWgHP7OwbC1MUABwWSw==",
       "enumeration": "(6)"

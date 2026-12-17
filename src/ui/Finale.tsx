@@ -1,12 +1,13 @@
 import { Fragment } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { Stitched } from '../art/Stitched.tsx';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Stitched, StitchG, StitchRows } from '../art/Stitched.tsx';
 import { sfx, useMusic } from '../audio/sound.ts';
 import { say as speak, stopVoice } from '../audio/voice.ts';
 import { BOOK } from '../data.ts';
 import { Scene, type SceneId } from '../story/scenes.tsx';
-import { CHRISTMAS, FINALE, GOLD_PS } from '../story/text.ts';
-import { GOLD_SHOWN } from '../game/gold.ts';
+import { CHRISTMAS, DELIVERY_PAGE, DIDDY_LETTERS, FINALE, LETTER_PAGE } from '../story/text.ts';
+import { Keepsakes } from './Keepsakes.tsx';
+import { usePageKeys } from './usePageKeys.ts';
 import { LetterPaper } from './Letter.tsx';
 import { SoundToggle } from './SoundToggle.tsx';
 import { ShareButton } from './ShareButton.tsx';
@@ -70,6 +71,30 @@ const PANELS = FINALE.reduce<{ scene: SceneId; pages: number[] }[]>((acc, f, k) 
 const PANEL_OF = FINALE.map((_, k) => PANELS.findIndex((g) => g.pages.includes(k)));
 const SEAM = 26;
 
+function InkStar({ finished }: { finished: boolean }) {
+  return (
+    <svg class={finished ? 'ink-star finished' : 'ink-star'} viewBox="0 0 16 14" aria-hidden="true">
+      <StitchRows rows={['..K..', '.KKK.', 'KKKKK', '.KKK.', '...K.']} x={5.5} y={4.5} s={1} class="blot" />
+      {finished && <StitchG name="star" s={1.7} x={2} y={1} class="ink-light" />}
+    </svg>
+  );
+}
+
+function Delivery() {
+  return (
+    <section class="delivery" aria-label="Le courrier de Diddy">
+      <svg viewBox="0 0 30 21" width="180" role="img" aria-label="Diddy apporte une chaussette rayée avec un parchemin">
+        <StitchG name="diddy" s={1} x={5} grounded={false} />
+        <g class="stocking">
+          <StitchG name="parchment" s={0.65} x={14} y={8} />
+          <StitchG name="sock" s={1.3} x={11.8} y={10.2} />
+        </g>
+      </svg>
+      {DIDDY_LETTERS.enfers.map(line => <p key={line}>{line}</p>)}
+    </section>
+  );
+}
+
 /**
  * The strip: every place in a row, the one being read in the middle, its neighbours peeking in at the edges.
  * Only the place in view and its two neighbours are alive; the others wait as bare linen until the camera comes.
@@ -102,6 +127,7 @@ function Tapestry({ page, onNext }: { page: number; onNext: () => void }) {
               {k > 0 && <span class="seam" aria-hidden="true" />}
               <span class={k === cur ? 'panel on' : 'panel'} aria-hidden={k !== cur}>
                 {near && w > 0 ? <Scene id={g.scene} progress={progress} /> : <span class="panel-linen" />}
+                {k === cur && (page === 0 || page === FINALE.length - 1) && <InkStar finished={page !== 0} />}
               </span>
             </Fragment>
           );
@@ -113,19 +139,33 @@ function Tapestry({ page, onNext }: { page: number; onNext: () => void }) {
 
 const DODGE = ['Pas tout de suite…', 'Encore un petit peu ?', 'Diddy l’a léché. Bon, d’accord.'];
 
-export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: () => void; share?: () => string }) {
-  const [i, setI] = useState(0);
-  const atLetter = i >= FINALE.length;
+interface Props {
+  pageIndex: number;
+  onPage: (index: number) => void;
+  onBack: () => void;
+  onEnd?: () => void;
+  onDiscover: () => void;
+  onBonus: () => void;
+  share?: () => string;
+}
+
+export function Finale({ pageIndex: i, onPage, onBack, onEnd, onDiscover, onBonus, share }: Props) {
+  const delivery = i === DELIVERY_PAGE;
+  const atLetter = i === LETTER_PAGE;
+  useLayoutEffect(() => window.scrollTo(0, 0), [i]);
   // on the letter, the way out is shy: it dodges twice ("not yet…"), then Diddy licks it and it gives in
   const [dodge, setDodge] = useState(0);
   // the credits are on the back of the embroidery
   const [back, setBack] = useState(false);
+  const returnTimer = useRef<number | undefined>(undefined);
+  const cancelReturn = () => window.clearTimeout(returnTimer.current);
+  useLayoutEffect(() => cancelReturn, [i]);
   const leave = () => {
     if (!atLetter || dodge >= 3) return onBack();
     sfx.boing(0.6 + dodge * 0.2);
     if (dodge === 2) {
       sfx.bark();
-      setTimeout(onBack, 1400);
+      returnTimer.current = window.setTimeout(onBack, 1400);
     }
     setDodge(dodge + 1);
   };
@@ -145,7 +185,13 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
     if (first.current) first.current = false;
     else sfx.page();
     shown.current = i;
-    if (i >= FINALE.length) return void stopVoice();
+    if (delivery) {
+      stopVoice();
+      sfx.bark();
+      const t = setTimeout(() => void speak('diddy', DIDDY_LETTERS.enfers[0]!), 600);
+      return () => clearTimeout(t);
+    }
+    if (atLetter) return void stopVoice();
     // Jorren reads his page, once the camera has come to its place
     const t = setTimeout(() => void speak('jorren', FINALE[i]!.text), moved ? 1300 : 450);
     return () => clearTimeout(t);
@@ -157,12 +203,16 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
   const turn = (d: 1 | -1) => {
     if (Date.now() - turned.current < 400) return;
     turned.current = Date.now();
-    setI((n) => Math.max(0, Math.min(n + d, FINALE.length)));
+    onPage(Math.max(0, Math.min(i + d, LETTER_PAGE)));
   };
   const next = () => turn(1);
+  usePageKeys({ next: !atLetter ? next : undefined });
 
   return (
-    <main class="screen finale story-page">
+    <main class="screen finale story-page" onClickCapture={(e) => {
+      // A different action during Diddy's last bounce takes precedence.
+      if (e.target instanceof Element && e.target.closest('button')) cancelReturn();
+    }}>
       <SoundToggle />
       <div class="story-inner">
         <header class="finale-head">
@@ -170,7 +220,7 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
           <p>{BOOK.chapterName}</p>
         </header>
 
-        {atLetter ? (
+        {delivery ? <Delivery /> : atLetter ? (
           <>
             <div class="christmas-art" aria-hidden="true">
               <HeartRain />
@@ -178,24 +228,13 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
               <Stitched name="heart" s={3} />
               <Stitched name="jorren" s={3.4} />
             </div>
-            <LetterPaper
-              letter={CHRISTMAS}
-              voice="jorren"
-              start={0.6}
-              step={1.6}
-              ps={
-                <>
-                  {GOLD_PS[0]}
-                  <b class="gold-word">{GOLD_SHOWN}</b>
-                  {GOLD_PS[1]}
-                </>
-              }
-            />
+            <LetterPaper letter={CHRISTMAS} voice="jorren" start={0.6} step={1.6} />
+            <Keepsakes />
             {share && <ShareButton text={share} class="btn-patch finale-share" />}
             <button type="button" class="link emb-link" onClick={() => (sfx.page(), setBack(true))}>
               Voir l’envers de la broderie
             </button>
-            {back && <EmbroideryBack onClose={() => setBack(false)} />}
+            {back && <EmbroideryBack onDiscover={onDiscover} onBonus={onBonus} onClose={() => setBack(false)} />}
           </>
         ) : (
           <div class="page tapestry-page">
@@ -207,6 +246,7 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
         )}
 
         <nav class="finale-nav" aria-label="Lecture">
+          {!atLetter && <small class="page-keys">Entrée pour continuer</small>}
           {i > 0 && !atLetter && (
             <button type="button" class="icon-btn page-back" aria-label="Page précédente" onClick={() => turn(-1)}>
               <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
@@ -229,18 +269,18 @@ export function Finale({ onBack, onEnd, share }: { onBack: () => void; onEnd?: (
               </span>
             )}
           </span>
-          <span class="dots" role="img" aria-label={`Page ${Math.min(i + 1, FINALE.length + 1)} sur ${FINALE.length + 1}`}>
-            {[...FINALE, null].map((_, k) => (
+          <span class="dots" role="img" aria-label={`Page ${i + 1} sur ${LETTER_PAGE + 1}`}>
+            {[...FINALE, null, null].map((_, k) => (
               <span key={k} class={k === i ? 'dot on' : k < i ? 'dot past' : 'dot'} />
             ))}
           </span>
           {atLetter ? (
-            <button type="button" class="btn" onClick={() => setI(0)}>
+            <button type="button" class="btn" onClick={() => onPage(0)}>
               Relire
             </button>
           ) : (
-            <button type="button" class="btn" onClick={next}>
-              Suivant
+            <button type="button" class={delivery ? 'btn open-parchment' : 'btn'} onClick={next}>
+              {delivery ? 'Ouvrir le parchemin' : 'Suivant'}
             </button>
           )}
         </nav>

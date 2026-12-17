@@ -5,14 +5,13 @@
  * The two words are a number: how many islands are done (in order) and the stars of each, base 3.
  * The words are gentle things that are not in the crosswords, so a code never gives an answer away.
  */
-import type { Island } from '../data.ts';
 import type { Save } from '../engine/progress.ts';
 import { initialState, type Puzzle } from '../engine/puzzle.ts';
 import { gridSig } from '../engine/regrid.ts';
 import { islandStars } from './badges.ts';
 
 export const CODE_WORDS = [
-  'MIEL', 'NEIGE', 'SAPIN', 'NUAGE', 'FLAMME', 'HIBOU', 'RENARD', 'BISCUIT', 'BOUGIE', 'CANNELLE', 'CERISE', 'CITRON',
+  'FLOCON', 'NEIGE', 'SAPIN', 'NUAGE', 'FLAMME', 'HIBOU', 'RENARD', 'BRIOCHE', 'BOUGIE', 'CANNELLE', 'CERISE', 'CITRON',
   'COLIBRI', 'GALET', 'GIVRE', 'LAVANDE', 'LUCIOLE', 'MOUFLE', 'MURE', 'NOISETTE', 'ORAGE', 'PAPILLON', 'PIVOINE', 'PRUNE',
   'RUISSEAU', 'SUCRE', 'TISANE', 'TRUFFE', 'VELOURS', 'VIOLETTE', 'CHOUETTE', 'ECUREUIL', 'FOUGERE', 'MANDARINE', 'COQUILLE', 'ORTIE',
 ] as const;
@@ -57,7 +56,8 @@ export function readCode(text: string, islandCount: number): number[] | null {
     .split(/[^A-Z]+/)
     .filter(Boolean);
   if (words.length !== 2) return null;
-  const [a, b] = words.map((w) => CODE_WORDS.indexOf(w as (typeof CODE_WORDS)[number]));
+  // Keep the original slot numbers for codes issued before the clue and bonus updates.
+  const [a, b] = words.map((w) => w === 'MIEL' ? 0 : w === 'BISCUIT' ? 7 : CODE_WORDS.findIndex((word) => word === w));
   if (a! < 0 || b! < 0) return null;
   return fromNumber(a! * N + b!, islandCount);
 }

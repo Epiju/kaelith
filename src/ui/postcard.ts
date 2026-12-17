@@ -5,6 +5,21 @@
 import type { Island } from '../data.ts';
 import { CHAPTER_SCENES } from '../scenes/index.ts';
 
+/** WebKit can leave a font pending forever if the first visit goes offline.
+ * Canvas can still render with the fallback families in each font declaration. */
+export async function loadCanvasFonts(fonts: string[]): Promise<void> {
+  if (!document.fonts) return;
+  let timer: number | undefined;
+  try {
+    await Promise.race([
+      Promise.all(fonts.map(font => document.fonts.load(font).catch(() => []))),
+      new Promise<void>(resolve => { timer = window.setTimeout(resolve, 1500); }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function postcardBlob(island: Island): Promise<Blob | null> {
   const scene = CHAPTER_SCENES[island.id];
   if (!scene) return null;
@@ -43,8 +58,7 @@ export async function postcardBlob(island: Island): Promise<Blob | null> {
   ctx.strokeRect(16, 16, W - 32, H - 32);
   ctx.setLineDash([]);
   // the caption
-  await document.fonts?.load('600 40px "Pixelify Sans"').catch(() => {});
-  await document.fonts?.load('400 30px "Kalam"').catch(() => {});
+  await loadCanvasFonts(['600 40px "Pixelify Sans"', '400 30px "Kalam"']);
   ctx.fillStyle = '#1b1f3b';
   ctx.textBaseline = 'alphabetic';
   ctx.font = '600 40px "Pixelify Sans", monospace';
@@ -73,13 +87,17 @@ export async function sendPostcard(island: Island): Promise<PostResult> {
     }
   }
   try {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    downloadPng(blob, name);
     return 'saved';
   } catch {
     return 'failed';
   }
+}
+
+export function downloadPng(blob: Blob, name: string) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }

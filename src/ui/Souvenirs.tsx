@@ -1,12 +1,16 @@
-import { useEffect, useState } from 'preact/hooks';
+import { MusicBox } from './MusicBox.tsx';
+import { Encore } from './Encore.tsx';
+import type { Home } from '../scenes/home.ts';
+import { PerfectNote } from './PerfectNote.tsx';
+import { useState } from 'preact/hooks';
+import { usePageKeys } from './usePageKeys.ts';
 import { Patch } from '../art/Patch.tsx';
 import { Stitched } from '../art/Stitched.tsx';
 import { sfx } from '../audio/sound.ts';
-import type { Island } from '../data.ts';
+import { BOOK, type Island } from '../data.ts';
 import type { Save } from '../engine/progress.ts';
 import { BADGES, MAX_STARS, islandStars, totalStars, badgeById } from '../game/badges.ts';
 import { shareText } from '../game/share.ts';
-import { BOOK } from '../data.ts';
 import { ShareButton } from './ShareButton.tsx';
 import { solvedWords } from '../engine/puzzle.ts';
 import { sendPostcard } from './postcard.ts';
@@ -17,7 +21,8 @@ import { sendPostcard } from './postcard.ts';
  */
 function Carnet({ island, save, onClose }: { island: Island; save: Save; onClose: () => void }) {
   const pz = island.puzzle;
-  const found = new Set(solvedWords(pz, save.islands[island.id]?.entries ?? []));
+  const saved = save.islands[island.id];
+  const found = new Set(saved?.doneAt ? pz.words.map(w => w.id) : saved?.found ?? solvedWords(pz, saved?.entries ?? []));
   const words = [...pz.words].sort((a, b) => a.number - b.number || (a.dir === 'across' ? -1 : 1));
   return (
     <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -80,19 +85,23 @@ const fmt = (d: string) => {
   return isNaN(+date) ? '' : date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 };
 
+interface Props {
+  save: Save;
+  islands: Island[];
+  home: Home;
+  onBack: () => void;
+  onBonus: () => void;
+}
+
 /** The album: stars won on each island and the embroidered badges, earned or still to win. */
-export function Souvenirs({ save, islands, onBack }: { save: Save; islands: Island[]; onBack: () => void }) {
+export function Souvenirs({ save, islands, home, onBack, onBonus }: Props) {
+  const [encore, setEncore] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [carnet, setCarnet] = useState<Island | null>(null);
   const earned = BADGES.filter((b) => save.badges?.[b.id]).length;
   const b = open ? badgeById(open) : undefined;
   const got = b ? save.badges?.[b.id] : undefined;
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, [open]);
+  usePageKeys({ dismiss: carnet ? () => setCarnet(null) : open ? () => setOpen(null) : undefined });
   return (
     <main class="screen souvenirs">
       <header class="page-head">
@@ -126,7 +135,18 @@ export function Souvenirs({ save, islands, onBack }: { save: Save; islands: Isla
         })}
       </section>
 
+      {totalStars(save) === MAX_STARS && <PerfectNote />}
+      {save.seen?.includes('dessin') && <button class="btn-patch" type="button" onClick={onBonus}>
+        <Stitched name="paw" s={2} />La grille secrète
+      </button>}
+      <MusicBox encore={encore} />
       <h2 class="album-title">Badges brodés</h2>
+      {earned === BADGES.length && (
+        <button class="btn-patch" type="button" onClick={() => setEncore(true)}>
+          <Stitched name="star" s={3} />Voir la scène bonus
+        </button>
+      )}
+      {encore && <Encore home={home} onClose={() => setEncore(false)} />}
       <div class="badge-grid">
         {BADGES.map((badge, k) => {
           const has = !!save.badges?.[badge.id];

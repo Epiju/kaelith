@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { seeded } from '../art/shapes.ts';
 import { stitchMarkup, SPRITES } from '../art/sprites.ts';
 
@@ -22,17 +22,6 @@ export function NightSky({ snow = true }: { snow?: boolean }) {
     }
     return out;
   }, []);
-  const flakes = useMemo(() => {
-    const rnd = seeded(7);
-    return Array.from({ length: 18 }, () => ({
-      left: `${(rnd() * 100).toFixed(1)}%`,
-      dur: `${(9 + rnd() * 9).toFixed(1)}s`,
-      delay: `-${(rnd() * 18).toFixed(1)}s`,
-      sway: `${(14 + rnd() * 26).toFixed(0)}px`,
-      size: 6 + Math.round(rnd() * 5),
-    }));
-  }, []);
-  const flake = useMemo(() => stitchMarkup(SPRITES.snow, 2), []);
   const cloud = useMemo(() => stitchMarkup(SPRITES.cloud, 4), []);
 
   // the phone's status bar takes the colour of the night while it is shown
@@ -53,15 +42,55 @@ export function NightSky({ snow = true }: { snow?: boolean }) {
       </svg>
       <svg class="cloud c1" viewBox="0 0 56 20" dangerouslySetInnerHTML={{ __html: cloud }} />
       <svg class="cloud c2" viewBox="0 0 56 20" dangerouslySetInnerHTML={{ __html: cloud }} />
-      {snow && (
-        <div class="snowfall">
-          {flakes.map((f, i) => (
-            <span key={i} class="flake" style={{ left: f.left, '--dur': f.dur, '--delay': f.delay, '--sway': f.sway }}>
-              <svg width={f.size} height={f.size} viewBox="0 0 10 10" dangerouslySetInnerHTML={{ __html: flake }} />
-            </span>
-          ))}
-        </div>
-      )}
+      {snow && <Snowfall />}
     </div>
   );
+}
+
+function Snowfall() {
+  const flakes = useMemo(() => {
+    const rnd = seeded(7);
+    return Array.from({ length: 18 }, () => ({
+      left: `${(rnd() * 100).toFixed(1)}%`,
+      dur: `${(9 + rnd() * 9).toFixed(1)}s`,
+      delay: `-${(rnd() * 18).toFixed(1)}s`,
+      sway: `${(14 + rnd() * 26).toFixed(0)}px`,
+      size: 6 + Math.round(rnd() * 5),
+    }));
+  }, []);
+  const flake = useMemo(() => stitchMarkup(SPRITES.snow, 2), []);
+  return (
+    <div class="snowfall">
+      {flakes.map((f, i) => (
+        <span key={i} class="flake" style={{ left: f.left, '--dur': f.dur, '--delay': f.delay, '--sway': f.sway }}>
+          <svg width={f.size} height={f.size} viewBox="0 0 10 10" dangerouslySetInnerHTML={{ __html: flake }} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function christmasDay(date: Date) {
+  return date.getMonth() === 11 && [24, 25].includes(date.getDate());
+}
+
+/** The map follows local midnight, even if left open over Christmas. */
+export function ChristmasSnow() {
+  const [snow, setSnow] = useState(() => christmasDay(new Date()));
+  useEffect(() => {
+    let timer: number;
+    const refresh = () => {
+      clearTimeout(timer);
+      const now = new Date();
+      setSnow(christmasDay(now));
+      timer = window.setTimeout(refresh, new Date(now).setHours(24, 0, 0, 0) - now.getTime());
+    };
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+  return snow ? <div class="christmas-snow" aria-hidden="true"><Snowfall /></div> : null;
 }

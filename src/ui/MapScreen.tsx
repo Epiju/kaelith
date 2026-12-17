@@ -1,3 +1,4 @@
+import { PerfectNote } from './PerfectNote.tsx';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { islandRows } from '../art/shapes.ts';
 import { stitchMarkup } from '../art/sprites.ts';
@@ -7,10 +8,12 @@ import { sayAll, stopVoice } from '../audio/voice.ts';
 import { islandStars, MAX_STARS, totalStars } from '../game/badges.ts';
 import type { Island } from '../data.ts';
 import type { Save } from '../engine/progress.ts';
+import { ChristmasSnow } from './NightSky.tsx';
 import { SoundToggle } from './SoundToggle.tsx';
-import { DIDDY_LETTERS } from '../story/text.ts';
+import { DELIVERY_PAGE, DIDDY_LETTERS, LETTER_PAGE } from '../story/text.ts';
 import type { ThemeId } from '../data.ts';
 import { GOLD_SHOWN, goldLetters } from '../game/gold.ts';
+import { SheetDialog } from './SheetDialog.tsx';
 
 /** Diddy's letters, one after each island finished: the newest first. Opening the box marks them read. */
 function Mailbox({ ids, onClose }: { ids: ThemeId[]; onClose: () => void }) {
@@ -21,9 +24,9 @@ function Mailbox({ ids, onClose }: { ids: ThemeId[]; onClose: () => void }) {
     return () => stopVoice('diddy');
   }, []);
   return (
-    <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="sheet mail-sheet" role="dialog" aria-modal="true" aria-labelledby="mail-title">
-        <h2 id="mail-title">Le courrier de Diddy</h2>
+    <SheetDialog titleId="mail-title" onClose={onClose}>
+      <div class="sheet mail-sheet">
+        <h2 id="mail-title" tabIndex={-1}>Le courrier de Diddy</h2>
         {ids.length === 0 && <p class="quiet">Pas encore de lettre. Diddy écrit après chaque île.</p>}
         {[...ids].reverse().map((id) => (
           <div class="paw-letter" key={id}>
@@ -42,7 +45,7 @@ function Mailbox({ ids, onClose }: { ids: ThemeId[]; onClose: () => void }) {
           Fermer
         </button>
       </div>
-    </div>
+    </SheetDialog>
   );
 }
 
@@ -180,16 +183,19 @@ interface Props {
   voyage?: number;
   onVoyageDone: () => void;
   onOpen: (id: string) => void;
-  onFinale: () => void;
+  bookmark: number;
+  onFinale: (restart: boolean) => void;
   onLetter: () => void;
   onMenu: () => void;
   /** a letter from Diddy has been read */
   onSeen: (key: string) => void;
 }
 
-export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, onVoyageDone, onOpen, onFinale, onLetter, onMenu, onSeen }: Props) {
+export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, onVoyageDone, onOpen, bookmark, onFinale, onLetter, onMenu, onSeen }: Props) {
   const [mail, setMail] = useState(false);
-  const letters = islands.filter((isl) => !!save.islands[isl.id]?.doneAt).map((isl) => isl.id);
+  // Don't give away what's inside the stocking before Diddy delivers it.
+  const delivered = save.seen?.includes('mail-enfers') || bookmark >= DELIVERY_PAGE;
+  const letters = islands.filter(({ id }) => save.islands[id]?.doneAt && (id !== 'enfers' || delivered)).map(isl => isl.id);
   const unread = letters.filter((id) => !save.seen?.includes(`mail-${id}`)).length;
   useMusic('tavern', { volume: 0.45 });
   const travelling = voyage !== undefined && voyage + 1 < islands.length ? voyage : undefined;
@@ -223,6 +229,7 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
 
   return (
     <main class="screen map">
+      <ChristmasSnow />
       <nav class="map-top">
         <button type="button" class="chip" onClick={() => (sfx.tap(), onMenu())}>
           <svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true">
@@ -321,10 +328,15 @@ export function MapScreen({ islands, save, unlocked, allDone, atelier, voyage, o
         })}
       </div>
       <footer class="map-foot">
+        {totalStars(save) === MAX_STARS && <PerfectNote />}
         {allDone ? (
-          <button type="button" class="btn big" onClick={onFinale}>
-            Lire le chapitre 11
-          </button>
+          <>
+            <button type="button" class="btn big" onClick={() => onFinale(false)}>
+              {bookmark === LETTER_PAGE ? 'Relire la lettre de Noël' : bookmark === DELIVERY_PAGE ? 'Retrouver Diddy' :
+                bookmark ? `Reprendre à la page ${bookmark + 1}` : 'Lire le chapitre 11'}
+            </button>
+            {bookmark > 0 && <button type="button" class="link" onClick={() => onFinale(true)}>Relire le chapitre 11 du début</button>}
+          </>
         ) : (
           <p class="quiet">Le chapitre 11 s’écrira à la fin du voyage.</p>
         )}

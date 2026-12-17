@@ -15,6 +15,55 @@ import {
 } from '../src/engine/puzzle.ts';
 import { encode, decode } from '../src/engine/codec.ts';
 import data from '../src/data/puzzles.json';
+import { MINI } from '../src/game/mini.ts';
+import { ISLANDS } from '../src/data.ts';
+
+describe('typing across solved crossings', () => {
+  for (const { id, puzzle: pz } of ISLANDS) {
+    it(`accepts every whole answer on ${id} without spilling into the next one`, () => {
+      let st = initialState(pz);
+      for (const word of pz.words) {
+        expect(currentWord(pz, st).id).toBe(word.id);
+        const expected = [...st.entries];
+        for (const i of word.cells) expected[i] = pz.cells[i]!.solution;
+        for (const ch of word.answer) st = typeLetter(pz, st, ch);
+        expect(st.entries, word.answer).toEqual(expected);
+        expect(st.solved).toContain(word.id);
+      }
+      expect(isComplete(pz, st)).toBe(true);
+    });
+  }
+
+  for (const { id, puzzle: pz } of [...ISLANDS, MINI]) {
+    it(`accepts whole answers in reverse order after reopening ${id}`, () => {
+      let state = initialState(pz);
+      for (const word of [...pz.words].reverse()) {
+        if (state.solved.includes(word.id)) continue;
+        state = selectWord(pz, initialState(pz, state), word.id);
+        const expected = [...state.entries];
+        for (const index of word.cells) expected[index] = pz.cells[index]!.solution;
+        for (const letter of word.answer) state = typeLetter(pz, state, letter);
+        expect(state.entries, word.id).toEqual(expected);
+        expect(state.solved).toContain(word.id);
+      }
+      expect(isComplete(pz, state)).toBe(true);
+    });
+  }
+
+  it('allows skipping the last crossing and cancels the echo after explicit navigation', () => {
+    const pz = ISLANDS[0]!.puzzle;
+    const pick = (answer: string) => pz.words.find((w) => w.answer === answer)!;
+    let st = selectWord(pz, initialState(pz), pick('CRISTAL').id);
+    for (const ch of 'CRISTAL') st = typeLetter(pz, st, ch);
+    st = selectWord(pz, st, pick('VENT').id);
+    for (const ch of 'VEN') st = typeLetter(pz, st, ch);
+    expect(currentWord(pz, st).answer).toBe('PLUME');
+    expect(typeLetter(pz, st, 'T').entries).toEqual(st.entries);
+    expect(typeLetter(pz, st, 'P').entries[st.cursor]).toBe('P');
+    const explicit = selectWord(pz, st, pick('PLUME').id);
+    expect(typeLetter(pz, explicit, 'T').entries[st.cursor]).toBe('T');
+  });
+});
 
 describe('normalize', () => {
   it('drops accents, cedillas, spaces and splits ligatures', () => {
@@ -309,4 +358,50 @@ describe('word breaks in the grid', () => {
     expect(wordBreaks('Aujourd’hui')).toEqual([]);
     expect(wordBreaks('Parchemin')).toEqual([]);
   });
+});
+
+describe('resuming and retyping real answers', () => {
+  for (const { id, puzzle } of [...ISLANDS, MINI]) {
+    it(`${id} accepts whole answers and gaps after every correct prefix and crossing combination`, () => {
+      for (const w of puzzle.words) {
+        const crossings = w.cells.filter(i => puzzle.cells[i]!.across && puzzle.cells[i]!.down);
+        for (let mask = 0; mask < 2 ** crossings.length; mask++) {
+          const before = initialState(puzzle);
+          crossings.forEach((cell, n) => {
+            if (mask & (1 << n)) before.entries[cell] = puzzle.cells[cell]!.solution;
+          });
+          const expected = [...before.entries];
+          for (const i of w.cells) expected[i] = puzzle.cells[i]!.solution;
+          // Include every partial answer, even when no crossing is filled.
+          for (const cell of w.cells) {
+            if (before.entries[cell]) continue;
+            const gaps = w.cells.filter(i => !before.entries[i]).map(i => expected[i]).join('');
+            for (const keys of [gaps, w.answer]) {
+              let state = selectWord(puzzle, initialState(puzzle, before), w.id);
+              for (const key of keys) state = typeLetter(puzzle, state, key);
+              // Comparing the entire board also catches spill into the next clue.
+              const label = w.answer + ' missing ' + gaps + ' typed ' + keys;
+              expect(state.entries, label).toEqual(expected);
+              expect(state.solved, label).toContain(w.id);
+            }
+            before.entries[cell] = expected[cell]!;
+          }
+        }
+      }
+    });
+
+    it(`${id} can correct a partial guess by retyping from the start`, () => {
+      for (const w of puzzle.words) {
+        for (let i = 0; i < w.answer.length - 1; i++) {
+          let state = selectWord(puzzle, initialState(puzzle), w.id);
+          const guess = w.answer.slice(0, i) + (w.answer[i] === 'X' ? 'Z' : 'X');
+          for (const key of guess) state = typeLetter(puzzle, state, key);
+          state = selectWord(puzzle, initialState(puzzle, state), w.id);
+          for (const key of w.answer) state = typeLetter(puzzle, state, key);
+          expect(state.solved, w.answer + ' after ' + guess).toContain(w.id);
+          expect(state.entries.filter(Boolean)).toHaveLength(w.cells.length);
+        }
+      }
+    });
+  }
 });

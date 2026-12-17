@@ -149,6 +149,10 @@
 }
 .dusk .bar-title p {
   text-shadow: 0 1px 0 rgb(13 15 28 / 0.8);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 .dusk .hint-btn {
   -webkit-backdrop-filter: blur(6px);
@@ -159,9 +163,6 @@
 }
 .dusk .key.wide {
   color: var(--accent);
-}
-.dusk .clue {
-  box-shadow: inset 0 0 0 1px rgb(244 236 220 / 0.08);
 }
 .dusk .cell.solved .letter {
   text-shadow: none;
@@ -194,15 +195,24 @@
 }
 
 /* ---------- on a computer: the scene on its side of the window, the puzzle in a panel beside it ---------- */
-.clue-list {
+.physical-panel {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+.clue-list {
+  min-height: 0;
   overflow-y: auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px 18px;
-  margin: 12px 16px 0;
-  padding: 2px 4px 18px;
+  margin: 8px 16px 0;
+  padding: 4px 6px 12px;
+  background: rgb(10 13 34 / 0.35);
+  border-radius: 12px;
   scrollbar-width: thin;
   scrollbar-color: #4a3f6b transparent;
 }
@@ -227,7 +237,7 @@
   border-radius: 8px;
   background: none;
   color: #e6dccb;
-  font: 400 15px/1.3 var(--f-clue);
+  font: 400 clamp(15px, 1.2vw, 18px)/1.3 var(--f-clue);
   text-align: left;
   cursor: pointer;
 }
@@ -257,10 +267,10 @@
   color: var(--accent);
 }
 .cl-help {
-  grid-column: 1 / -1;
-  margin: 10px 0 0;
+  text-align: center;
+  margin: 10px 8px 0;
   font: 400 13px/1.4 var(--f-ui);
-  color: #8a8fa8;
+  color: #cbc9df;
 }
 .cl-help kbd {
   padding: 1px 5px;
@@ -273,7 +283,7 @@
 @media (min-width: 900px) and (min-height: 560px) {
   .puzzle.dusk {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(540px, 46vw);
+    grid-template-columns: minmax(0, 1fr) min(700px, 46vw);
     grid-template-rows: auto minmax(0, 1fr) auto minmax(0, auto);
   }
   /* the chapter's place, framed like an embroidery on the wall beside the puzzle */
@@ -301,7 +311,7 @@
   .puzzle.dusk > .stage,
   .puzzle.dusk > .clue,
   .puzzle.dusk > .keyboard,
-  .puzzle.dusk > .clue-list {
+  .puzzle.dusk > .physical-panel {
     grid-column: 2;
   }
   .puzzle.dusk > .bar {
@@ -313,19 +323,13 @@
   .puzzle.dusk > .clue {
     margin: 4px 18px 0;
   }
-  .puzzle.dusk > .clue-list {
-    max-height: 34vh;
+  .puzzle.dusk > .physical-panel {
+    max-height: 36dvh;
   }
   .puzzle.dusk > .keyboard {
+    --kw: min(40px, calc((46vw - 58px) / 10));
     padding-bottom: 14px;
   }
-}
-
-.dusk .bar-title p {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
 }
 .bar-prog {
   overflow: hidden;
@@ -334,9 +338,6 @@
 
 /* ---------- the hub at night: map, letters, rules, album, chapter 11 ---------- */
 /* the same night as the puzzles; what is held (letters, cards, pages) stays cream linen */
-body {
-  background: #1b1f3b;
-}
 .map,
 .prologue,
 .finale,
@@ -348,59 +349,6 @@ body {
     #1b1f3b;
   color: #f4ecdc;
 }
-.btn {
-  background: #f4ecdc;
-  color: #1b1f3b;
-  box-shadow: 0 4px 0 #0d0f1c;
-}
-.btn:active {
-  box-shadow: 0 1px 0 #0d0f1c;
-}
-.btn.ghost {
-  background: transparent;
-  color: #f4ecdc;
-  box-shadow: inset 0 0 0 2px rgb(244 236 220 / 0.6);
-}
-.link {
-  color: #f2c28a;
-}
-.quiet {
-  color: #a7a3b8;
-}
-.chip {
-  border-color: rgb(244 236 220 / 0.55);
-  background: rgb(22 26 48 / 0.55);
-  color: #f4ecdc;
-}
-.page-head .icon-btn {
-  border-color: rgb(244 236 220 / 0.55);
-  background: rgb(22 26 48 / 0.55);
-  color: #f4ecdc;
-}
-.demo-wrap {
-  color: #c9c2b6;
-}
-/* the map: the route in apricot thread, the islands' names on cream cards */
-.route {
-  stroke: #f2c28a;
-  opacity: 0.8;
-}
-.far-line path {
-  stroke: #f4ecdc;
-}
-.far-line text {
-  fill: #f4ecdc;
-}
-.island-btn {
-  border-color: #0d0f1c;
-  box-shadow: 0 3px 0 #0d0f1c;
-  color: #1b1f3b;
-}
-.island-btn.locked {
-  background: rgb(244 236 220 / 0.12);
-  border-color: rgb(244 236 220 / 0.4);
-  color: #f4ecdc;
-}
 .island-btn.locked .island-status {
   color: #c9c2b6;
 }
@@ -409,26 +357,6 @@ body {
 .badge-cell.earned {
   color: #1b1f3b;
 }
-.badge-cell {
-  background: rgb(244 236 220 / 0.1);
-  box-shadow: inset 0 0 0 1.5px rgb(244 236 220 / 0.18);
-  color: #c9c2b6;
-}
-.badge-cell.earned {
-  background: #fffaf0;
-}
-.howto-card p {
-  color: #e6dccb;
-}
-.howto-dots .dot::after {
-  background: rgb(244 236 220 / 0.25);
-}
-.howto-dots .dot.on::after {
-  background: #f2c28a;
-}
-.page-head p {
-  color: #c9c2b6;
-}
 .dots .dot {
   background: #f4ecdc;
   opacity: 0.25;
@@ -436,13 +364,6 @@ body {
 .dots .dot.on {
   background: #f2c28a;
   opacity: 1;
-}
-.finale-head p {
-  color: #f2c28a;
-}
-.sound-btn.off {
-  color: #a7a3b8;
-  border-color: #a7a3b8;
 }
 /* sheets that slide up (install help) keep their cream paper */
 .sheet .quiet,
@@ -619,8 +540,40 @@ body {
   font: 500 14px/1.35 'Rubik', system-ui, sans-serif;
   color: #9e1f1a;
 }
-.code-msg.ok {
-  color: #0e7c7b;
+.play-panel,
+.voyage-preview {
+  width: min(480px, 100%);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  margin: auto auto 0;
+}
+.play-panel::backdrop,
+.voyage-preview::backdrop {
+  background: rgb(11 18 48 / 0.55);
+}
+.play-panel p,
+.voyage-preview :is(p, ul) {
+  margin: 0;
+  padding: 0;
+}
+.voyage-preview li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 4px;
+  border-bottom: 1px solid rgb(27 31 59 / 0.15);
+}
+.voyage-preview li span {
+  flex: none;
+  color: #865405;
+}
+.voyage-preview .sheet-confirm-row {
+  flex-wrap: wrap;
+}
+.voyage-preview .sheet-confirm-row .btn {
+  flex-basis: 120px;
 }
 
 /* the sound button on the title, beside the options */
@@ -745,6 +698,7 @@ body {
     margin: 4px 10px 0 4px;
     min-height: 58px;
   }
+  .puzzle.dusk > .physical-panel,
   .puzzle.dusk > .keyboard {
     grid-column: 2;
     grid-row: 4;
@@ -967,6 +921,7 @@ body {
 /* ---------- juice: letters stitch themselves in, words click shut ---------- */
 /* a letter pops in with a little overshoot, and its square squashes for a blink */
 .cell .letter.stamp {
+  display: inline-block;
   animation: k-stitch-letter 0.14s cubic-bezier(0.34, 1.8, 0.6, 1) both;
 }
 .cell:has(.letter.stamp) {
@@ -1775,19 +1730,17 @@ button.star-row:active {
   z-index: 30;
   gap: 3px;
   padding: 8px 12px 9px;
-  /* she keeps playing: taps go through it */
-  pointer-events: none;
-}
-.puzzle .moment.banner {
-  top: calc(env(safe-area-inset-top) + 6px);
+  cursor: pointer;
 }
 .puzzle .moment.caption {
   top: auto;
   bottom: 14px;
-  left: 14px;
-  right: 14px;
-  width: auto;
-  translate: none;
+  left: 50%;
+  right: auto;
+  width: min(calc(100% - 28px), 620px);
+  translate: -50% 0;
+  animation: k-caption-in 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  padding: 12px 16px 13px;
 }
 .moment-head {
   display: flex;
@@ -1815,15 +1768,8 @@ button.star-row:active {
   font-weight: 700;
 }
 .puzzle .moment-text {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
   font-size: 15px;
   line-height: 1.32;
-}
-.puzzle .moment.caption {
-  animation: k-caption-in 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both;
 }
 .puzzle .moment.caption.leaving {
   animation: k-caption-out 0.35s ease-in both;
@@ -1840,29 +1786,7 @@ button.star-row:active {
     transform: translateY(12px);
   }
 }
-/* over the title bar (no room above the grid): it keeps within the bar, the story in two lines */
-.puzzle .moment.over-bar {
-  max-height: calc(var(--bar-h, 70px) - 4px);
-  overflow: hidden;
-  padding: 5px 10px 6px;
-  gap: 1px;
-}
-.puzzle .moment.over-bar .moment-word {
-  font-size: 15px;
-}
-.puzzle .moment.over-bar .moment-text {
-  -webkit-line-clamp: 2;
-  font-size: 13px;
-  line-height: 1.25;
-}
 /* on a computer the caption reads at the scene's scale */
-.puzzle .moment.caption {
-  left: 50%;
-  right: auto;
-  width: min(calc(100% - 28px), 620px);
-  translate: -50% 0;
-  padding: 12px 16px 13px;
-}
 .puzzle .moment.caption .moment-word {
   font-size: 21px;
 }
@@ -2072,6 +1996,7 @@ button.star-row:active {
 
 /* ---------- the clue card: the clue, and the two kinds of help at its top right ---------- */
 .dusk .clue {
+  box-shadow: inset 0 0 0 1px rgb(244 236 220 / 0.08);
   position: relative;
   align-items: stretch;
   gap: 0;
@@ -2083,6 +2008,7 @@ button.star-row:active {
   align-self: stretch;
 }
 .clue-main {
+  container-type: inline-size;
   position: relative;
   flex: 1;
   min-width: 0;
@@ -2096,7 +2022,7 @@ button.star-row:active {
   display: flex;
   align-items: center;
   min-height: 28px;
-  padding-right: 170px;
+  padding-right: 190px;
 }
 .clue-main .hint-pair {
   position: absolute;
@@ -2134,10 +2060,16 @@ button.star-row:active {
 }
 
 /* ---------- a found word, told in the clue card for a moment: a tap (or a key) and the next clue is back ---------- */
+/* Let the fragment size the row. The stage gives up space before a line is lost. */
+.dusk .clue.telling {
+  flex: none;
+  padding: 0;
+}
+.clue.telling > :is(.clue-main, .icon-btn) {
+  display: none;
+}
 .clue-story {
-  position: absolute;
-  z-index: 4;
-  inset: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2188,10 +2120,6 @@ button.star-row:active {
   background: var(--accent);
 }
 .story-line {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
   font: 400 14.5px/1.28 var(--f-clue);
 }
 @keyframes k-story-in {
@@ -2457,4 +2385,390 @@ button.star-row:active {
   .tapestry .strip {
     transition: none;
   }
+}
+
+/* The red thread, from an almost-hidden scrap on the wall to the stocking itself. */
+.sock-trail {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: clamp(22px, var(--trail-x), 100% - 22px);
+  top: clamp(calc(var(--bar-height) + 21px), var(--trail-y), 100% - 20px);
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  min-width: 44px;
+  min-height: 44px;
+  filter: drop-shadow(0 1px 1px #1b1f3b);
+}
+.sock-trail.compact {
+  position: static;
+  translate: none;
+}
+.sock-trail:is(:hover, :focus-visible) {
+  filter: drop-shadow(0 0 4px #ffe38a);
+}
+.finale .page-text {
+  white-space: pre-line;
+}
+.tapestry .panel {
+  position: relative;
+}
+.ink-star {
+  position: absolute;
+  width: 18%;
+  right: 9%;
+  top: 9%;
+  rotate: 8deg;
+  background: #fbf4e2;
+  box-shadow: 0 0 0 2px #c9a25a, 2px 4px 6px #1b1f3b70;
+  border-radius: 7%;
+}
+.ink-star.finished .blot {
+  opacity: 0;
+}
+.ink-light {
+  transform-origin: center;
+  filter: drop-shadow(0 0 0.6px #f2b21b);
+}
+.delivery {
+  padding: 12px 20px;
+  border: 2px dashed #c9a25a;
+  border-radius: 12px;
+  background: #fbf4e2;
+  color: #2b2118;
+  text-align: center;
+  font: 400 18px/1.4 Kalam, cursive;
+}
+.delivery svg {
+  display: block;
+  margin: auto;
+  max-width: 52%;
+  filter: drop-shadow(0 2px 2px #26142940);
+}
+.delivery p {
+  margin: 6px 0;
+}
+.delivery p:first-of-type, .delivery p:last-child {
+  font-weight: 700;
+  color: #9e1f1a;
+}
+.finale-nav .open-parchment {
+  order: -2;
+  width: 100%;
+}
+.keepsakes {
+  display: grid;
+  gap: 14px;
+  margin: 10px 0 0;
+}
+.keepsakes .btn-patch {
+  padding: 12px 18px;
+  line-height: 1.25;
+}
+.keepsakes svg {
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ink-star.finished .blot {
+    animation: blot-fades 0.8s 1.7s both;
+  }
+  .ink-light {
+    animation: five-points 1.3s steps(8) 1.7s both;
+  }
+  .delivery svg {
+    animation: bring-mail 0.8s steps(12) both;
+  }
+  .stocking {
+    transform-origin: 16px 10px;
+    animation: wag-sock 0.45s 3 alternate ease-in-out;
+  }
+}
+@keyframes blot-fades { from { opacity: 1; } }
+@keyframes five-points {
+  from { scale: 0.15; opacity: 0; }
+  75% { scale: 1.13; opacity: 1; }
+  to { scale: 1; }
+}
+@keyframes bring-mail {
+  from { translate: -60% 0; opacity: 0; }
+  35% { translate: -40% -6%; opacity: 1; }
+  70% { translate: -17% 0; }
+  85% { translate: -8% -4%; }
+  to { translate: 0 0; }
+}
+@keyframes wag-sock { from { rotate: -12deg; } to { rotate: 12deg; } }
+
+/* Reading and playing at your own pace */
+.quick-start {
+  justify-content: safe center;
+}
+.quick-start .demo-wrap {
+  max-width: min(320px, 36dvh);
+}
+.quick-start p + p {
+  margin-top: 8px;
+}
+.page-keys {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .page-keys {
+    display: block;
+    order: 1;
+    flex-basis: 100%;
+    text-align: center;
+    font: 400 13px/1.4 var(--f-ui);
+    opacity: 0.85;
+  }
+}
+.play-panel,
+.sheet[aria-labelledby="opt-title"] {
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheet[aria-labelledby="opt-title"] > * {
+  flex-shrink: 0;
+}
+.play-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+}
+.play-choice select {
+  padding: 9px 6px;
+  border: 1px solid #786a54;
+  border-radius: 10px;
+  background: #fffaf0;
+  font: 500 16px var(--f-ui);
+  color: inherit;
+}
+.play-choice input {
+  width: 24px;
+  height: 24px;
+  accent-color: #176764;
+}
+.play-panel .reading-line {
+  margin-block: 8px;
+  font: 500 23px/1.45 var(--f-clue);
+}
+.reveal-cost {
+  font-weight: 700;
+  color: #835108;
+}
+.play-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  border-radius: 22px;
+  background: rgb(22 26 48 / 0.72);
+  box-shadow: inset 0 0 0 1px rgb(244 236 220 / 0.22);
+}
+.play-tools :is(.icon-btn, .sound-btn) {
+  position: static;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  color: #fff8ea;
+  background: none;
+  border: none;
+  backdrop-filter: none;
+}
+.play-tools .sound-btn.off {
+  color: #ffcd83;
+}
+.play-tools circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.dusk .bar-title {
+  min-width: 0;
+}
+@media (max-width: 460px), (min-width: 900px) and (max-width: 1080px) {
+  .bar-prog .progress-name {
+    display: none;
+  }
+}
+/* The clue can be narrower in landscape, even on a wider phone. */
+@container (max-width: 300px) {
+  .clue-main .hint-pair .letter-btn svg {
+    display: none;
+  }
+  .clue-main .hint-pair .hint-btn {
+    padding-inline: 6px;
+  }
+  .clue-main .clue-label {
+    padding-right: 152px;
+  }
+}
+@media (max-width: 360px) {
+  .dusk .bar {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  .dusk .bar-title {
+    padding-inline: 6px;
+  }
+}
+@container (max-width: 260px) {
+  .clue-main .hint-pair .diddy-btn svg {
+    display: none;
+  }
+  .clue-main .clue-label {
+    padding-right: 0;
+  }
+}
+@container (max-width: 230px) {
+  .clue-main .hint-pair .hint-btn,
+  .clue-main .clue-label {
+    font-size: 11px;
+  }
+  .clue-main .hint-pair .hint-btn {
+    padding-inline: 4px;
+  }
+}
+.puzzle.dusk.zoom-grid .stage {
+  pointer-events: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 10px;
+}
+.zoom-grid .board {
+  flex: none;
+  width: max-content;
+  margin: auto;
+}
+.zoom-grid .cell {
+  scroll-margin: 6px;
+}
+
+/* The little extras tucked inside the book */
+.christmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snow {
+    display: none;
+  }
+}
+.perfect-note {
+  width: min(100%, 460px);
+  margin: 8px auto;
+  padding: 16px 22px 10px;
+  background: repeating-linear-gradient(#fff5dc 0 25px, #ecd8b4 25px 26px);
+  border-radius: 4px;
+  color: #503f41;
+  font: 400 18px/26px 'Kalam', cursive;
+  text-align: left;
+  box-shadow: 0 4px 0 #12162e;
+}
+.perfect-note span {
+  display: block;
+  text-align: right;
+  color: #0b5d63;
+}
+.emb-label .fold-paper {
+  padding: 10px 6px;
+  background: #f6e6c5;
+  border: 1px dashed #b89260;
+  color: #0b5d63;
+  font: 400 18px/1.2 'Kalam', cursive;
+  border-radius: 4px 4px 16px 4px;
+}
+.sketch {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+.music-box {
+  width: min(100%, 520px);
+  padding: 14px 16px 12px;
+  margin-top: 6px;
+  border-radius: 16px;
+  border: 1px solid #988361;
+  background: #272946;
+  outline: 1px dashed #6d6070;
+  outline-offset: -6px;
+  text-align: center;
+}
+.music-box label,
+.encore h2 {
+  color: #ffe0a4;
+  font: 600 21px/1.25 'Pixelify Sans', monospace;
+}
+.music-box select {
+  display: block;
+  width: 100%;
+  padding: 9px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 8px;
+  color: #1b1f3b;
+  background: #fff3db;
+  font: 500 16px 'Rubik', system-ui, sans-serif;
+  text-align: center;
+}
+.music-box > div {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.music-box button {
+  min-height: 44px;
+  min-width: 44px;
+  background: #161a30;
+  border: 1px solid #696682;
+  border-radius: 12px;
+  font: 500 24px/1 var(--f-ui);
+}
+.music-box .music-play {
+  width: 11em;
+  font-size: 15px;
+}
+.music-play[aria-pressed="true"] {
+  background: #0b666a;
+}
+.encore {
+  width: min(96vw, 760px);
+  padding: 12px 12px 20px;
+  max-height: 94dvh;
+  margin: auto;
+  border: 2px solid #e3b04b;
+  border-radius: 18px;
+  background: #1b1f3b;
+  text-align: center;
+}
+.encore::backdrop {
+  background: rgb(11 14 36 / 0.85);
+}
+.encore h2 {
+  margin: 0 0 10px;
+}
+.encore .living {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 14px;
+  border-radius: 10px;
+}
+.mini-card .story-inner {
+  text-align: center;
+}
+.mini-card svg {
+  align-self: center;
+}
+.mini-card p {
+  max-width: 30em;
+  line-height: 1.5;
 }

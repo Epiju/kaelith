@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AnimName, Who } from '../art/actor.ts';
 import { StitchedLogo } from '../art/Logo.tsx';
 import { StitchG } from '../art/Stitched.tsx';
@@ -6,11 +6,14 @@ import { audioReady, getPrefs, music, onSoundChange, setPrefs, sfx, useMusic, ty
 import { BOOK } from '../data.ts';
 import { brushes, type Hit, type SceneState } from '../scenes/kit.ts';
 import { LivingView } from '../scenes/LivingView.tsx';
-import { heroes, SPOTS, TAVERNE } from '../scenes/taverne.ts';
-import { FILM_LOGO, IntroFilm, SHOTS, WALK_START, WAVE_AT } from './IntroFilm.tsx';
+import { decoratedTavern, type Home } from '../scenes/home.ts';
+import { heroes, SPOTS } from '../scenes/taverne.ts';
+import { FILM_LOGO, IntroFilm, WALK_START, WAVE_AT } from './IntroFilm.tsx';
 import { NightSky } from './NightSky.tsx';
 import { SoundToggle } from './SoundToggle.tsx';
-import { setComfort, touchDevice, useComfort } from './prefs.ts';
+import { setComfort, touchDevice, useComfort, useKeyboardMode } from './prefs.ts';
+import { KeyboardSettings } from './PuzzlePanel.tsx';
+import { usePageKeys } from './usePageKeys.ts';
 import { DESK, useMedia, WIDE } from './useMedia.ts';
 import { TITLE_LINES } from '../story/text.ts';
 import { say as speakLine } from '../audio/voice.ts';
@@ -113,6 +116,7 @@ const AddIcon = () => (
  * `first`: the very first open, with the choice to read in Safari anyway (`onHere`).
  */
 function InstallSheet({ onClose, onDone, first, started, code, onHere }: { onClose: () => void; onDone: () => void; first?: boolean; started?: boolean; code?: string | null; onHere?: () => void }) {
+  usePageKeys({ dismiss: onClose });
   return (
     <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div class="sheet install-sheet" role="dialog" aria-modal="true" aria-labelledby="install-title">
@@ -172,13 +176,27 @@ function HoldButton({ label, onDone, ms = 2000 }: { label: string; onDone: () =>
     timer.current = undefined;
     setHeld(false);
   };
-  useEffect(() => stop, []);
+  useEffect(() => {
+    // A release can land on another control, or outside the tab altogether.
+    window.addEventListener('blur', stop);
+    document.addEventListener('visibilitychange', stop);
+    return () => {
+      clearTimeout(timer.current);
+      window.removeEventListener('blur', stop);
+      document.removeEventListener('visibilitychange', stop);
+    };
+  }, []);
   return (
     <button
       type="button"
       class={`btn small danger hold${held ? ' held' : ''}`}
       style={{ '--hold': `${ms}ms` }}
-      onPointerDown={(e) => (e.preventDefault(), start())}
+      onBlur={stop}
+      onPointerDown={(e) => {
+        if (e.button !== 0 || !e.isPrimary) return;
+        e.preventDefault();
+        start();
+      }}
       onPointerUp={stop}
       onPointerLeave={stop}
       onPointerCancel={stop}
@@ -193,10 +211,10 @@ function HoldButton({ label, onDone, ms = 2000 }: { label: string; onDone: () =>
 }
 
 /** Typing a travel code from another phone or computer: the voyage comes back where it was. */
-function CodeForm({ onCode, startOpen = false }: { onCode: (text: string) => number | null; startOpen?: boolean }) {
+function CodeForm({ onCode, startOpen = false }: { onCode: (text: string) => boolean; startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const [text, setText] = useState('');
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [invalid, setInvalid] = useState(false);
   if (!open)
     return (
       <button type="button" class="sheet-row" onClick={() => (sfx.tap(), setOpen(true))}>
@@ -208,24 +226,19 @@ function CodeForm({ onCode, startOpen = false }: { onCode: (text: string) => num
       class="code-form"
       onSubmit={(e) => {
         e.preventDefault();
-        const n = onCode(text);
-        if (n === null) {
-          sfx.wrong();
-          setMsg({ ok: false, text: 'Ce code ne mène nulle part… Vérifie les deux mots.' });
-        } else {
-          sfx.tada();
-          setMsg({ ok: true, text: n > 1 ? `Voyage retrouvé : ${n} îles terminées.` : 'Voyage retrouvé : une île terminée.' });
-        }
+        const valid = onCode(text);
+        setInvalid(!valid);
+        if (!valid) sfx.wrong();
       }}
     >
       <label for="code-in">Les deux mots notés à la fin d’une île</label>
       <div class="code-row">
-        <input id="code-in" type="text" value={text} autocomplete="off" autocapitalize="characters" spellcheck={false} placeholder="NEIGE · HIBOU" onInput={(e) => (setText((e.target as HTMLInputElement).value), setMsg(null))} />
+        <input id="code-in" type="text" value={text} autocomplete="off" autocapitalize="characters" spellcheck={false} placeholder="LUTIN · RUBAN" onInput={(e) => (setText((e.target as HTMLInputElement).value), setInvalid(false))} />
         <button type="submit" class="btn small">
-          Valider
+          Vérifier
         </button>
       </div>
-      {msg && <p class={msg.ok ? 'code-msg ok' : 'code-msg'}>{msg.text}</p>}
+      {invalid && <p class="code-msg" role="alert">Ce code ne mène nulle part… Vérifie les deux mots.</p>}
     </form>
   );
 }
@@ -250,7 +263,7 @@ function Options({
   /** the travel code of the voyage so far, to note before wiping */
   code?: string | null;
   onInstall?: () => void;
-  onCode: (text: string) => number | null;
+  onCode: (text: string) => boolean;
   /** opened to type a travel code straight away */
   codeOpen?: boolean;
 }) {
@@ -260,6 +273,8 @@ function Options({
   const big = useComfort('big');
   const gentle = useComfort('gentle');
   const haptics = useComfort('haptics');
+  const [mode, onMode] = useKeyboardMode();
+  usePageKeys({ dismiss: () => wipe ? setWipe(false) : confirm ? setConfirm(false) : onClose() });
   useEffect(() => onSoundChange(setP), []);
   return (
     <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -275,6 +290,7 @@ function Options({
         <Toggle label="Grand texte" on={big} onChange={(v) => setComfort('big', v)} />
         <Toggle label="Mode tout doux (lettres fausses signalées)" on={gentle} onChange={(v) => setComfort('gentle', v)} />
         {touchDevice() && <Toggle label="Vibrations du clavier" on={haptics} onChange={(v) => setComfort('haptics', v)} />}
+        <KeyboardSettings mode={mode} onMode={onMode} />
         <button type="button" class="sheet-row" onClick={onReplay}>
           Revoir l’introduction
         </button>
@@ -336,6 +352,7 @@ function Options({
 }
 
 interface Props {
+  home: Home;
   started: boolean;
   /** the travel code of the voyage so far (null before the first island is finished) */
   code?: string | null;
@@ -355,8 +372,8 @@ interface Props {
   onReset: () => void;
   /** everything goes, as on the first day */
   onWipe: () => void;
-  /** a travel code typed in the options: how many islands it brought back, or null if it is not a code */
-  onCode: (text: string) => number | null;
+  /** Preview a travel code typed in Options. Returns false for an invalid code. */
+  onCode: (text: string) => boolean;
   onPhase?: (p: Phase) => void;
 }
 
@@ -412,15 +429,10 @@ export function Title(p: Props) {
     setLogo(0);
     setCaption(undefined);
     setFilmKey((k) => k + 1);
-    seek(0);
-  };
-
-  /** Puts the film (and its music, so they stay together) at a time in seconds. */
-  const seek = (T: number) => {
-    music('tavern', { intro: true, restart: true, from: T });
+    music('tavern', { intro: true, restart: true, from: 0 });
     // the film runs on the music's clock (its notes start a little after the call)
-    t0.current = performance.now() + 120 - T * 1000;
-    lastT.current = T - 0.01;
+    t0.current = performance.now() + 120;
+    lastT.current = -0.01;
   };
 
   /** The film's own little sounds and the title, on its clock: a jump ahead skips the sounds it passed. */
@@ -441,13 +453,9 @@ export function Title(p: Props) {
     p.onOpeningSeen();
   };
 
-  /** Passer: on to the next part of the film; from the last one, the menu. */
   const skip = () => {
     sfx.whoosh();
-    const T = (performance.now() - t0.current) / 1000;
-    const next = SHOTS.find((x) => x.from > T + 0.3);
-    if (!next) toMenu();
-    else seek(next.from);
+    toMenu();
   };
 
   const openBook = () => {
@@ -513,7 +521,7 @@ export function Title(p: Props) {
       const ago = since(who);
       const sneezing = who === 'did' && sneezes.current.some((at) => t - at < 1.95);
       const anim: AnimName = who === 'did' ? (sneezing ? 'sneeze' : 'idle') : ago < 2.2 ? 'wave' : 'idle';
-      return { who, x: SPOTS[who].x, anim, t: anim === 'idle' ? t + (who === 'jor' ? 1.3 : who === 'did' ? 0.6 : 0) : sneezing ? t - Math.max(...sneezes.current) : ago };
+      return { who, accessory: p.home.clothes[who], x: SPOTS[who].x, anim, t: anim === 'idle' ? t + (who === 'jor' ? 1.3 : who === 'did' ? 0.6 : 0) : sneezing ? t - Math.max(...sneezes.current) : ago };
     });
     heroes(ctx, s, cast);
     for (const who of ['ash', 'jor', 'did'] as Who[]) {
@@ -524,6 +532,7 @@ export function Title(p: Props) {
     }
   };
 
+  const room = useMemo(() => decoratedTavern(p.home), [p.home]);
   const menu = phase === 'menu';
 
   return (
@@ -567,7 +576,7 @@ export function Title(p: Props) {
           </button>
         )}
         {phase === 'opening' && (
-          <button type="button" class="skip-btn" onClick={skip}>
+          <button type="button" class="skip-btn" aria-label="Passer l’introduction" onClick={skip}>
             Passer
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
               <path d="M3 3l5 4-5 4M8 3l5 4-5 4" />
@@ -603,7 +612,7 @@ export function Title(p: Props) {
         {phase === 'opening' && (
           <IntroFilm key={filmKey} clock={() => (performance.now() - t0.current) / 1000} onEnd={toMenu} onCaption={setCaption} onTime={onFilmTime} />
         )}
-        {menu && <LivingView scene={TAVERNE} fit={wide ? 'cover' : 'focus'} overlay={menuHeroes} hits={HERO_HITS} onTouch={onTouch} start={30} />}
+        {menu && <LivingView scene={room} fit={wide ? 'cover' : 'focus'} overlay={menuHeroes} hits={HERO_HITS} onTouch={onTouch} start={30} />}
       </div>
 
       <div class="title-bottom">

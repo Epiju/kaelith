@@ -1,4 +1,4 @@
-import raw from './data/puzzles.json';
+import raw from './data/puzzles.json' with { type: 'json' };
 import { decode } from './engine/codec.ts';
 import { buildPuzzle, type Puzzle } from './engine/puzzle.ts';
 import type { Dir } from './engine/layout.ts';
@@ -17,7 +17,6 @@ export const BOOK = {
   title: raw.title,
   chapter: raw.chapter,
   chapterName: raw.chapterName,
-  placeholder: raw.placeholder,
 };
 
 export const ISLANDS: Island[] = raw.islands.map((isl) => ({

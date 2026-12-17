@@ -240,7 +240,7 @@ Keyframes here start with k- so they never meet the scenes' own.
   flex-direction: column;
   justify-content: flex-end;
 }
-.caption {
+.title .caption {
   margin: 0 auto 44px;
   max-width: 19em;
   font: italic 400 23px/1.3 'Newsreader', Georgia, serif;
@@ -477,6 +477,19 @@ Keyframes here start with k- so they never meet the scenes' own.
 }
 
 /* ---------- bottom sheets: options, a badge ---------- */
+dialog.sheet-wrap {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+dialog.sheet-wrap::backdrop {
+  background: transparent;
+}
 .sheet-wrap {
   position: fixed;
   inset: 0;
@@ -645,6 +658,7 @@ Keyframes here start with k- so they never meet the scenes' own.
   border-radius: 22px;
   background: #fffaf0;
   box-shadow: 0 0 0 2px rgb(27 31 59 / 0.1), 0 12px 26px rgb(80 60 20 / 0.16);
+  color: #c9c2b6;
 }
 .demo-wrap::before {
   content: '';
@@ -670,7 +684,7 @@ Keyframes here start with k- so they never meet the scenes' own.
   max-width: 24em;
   font-size: 16px;
   line-height: 1.45;
-  color: #3d3a30;
+  color: #e6dccb;
   text-wrap: pretty;
 }
 .howto-dots {
@@ -693,13 +707,13 @@ Keyframes here start with k- so they never meet the scenes' own.
   width: 10px;
   height: 10px;
   border-radius: 5px;
-  background: #cbbfa6;
+  background: rgb(244 236 220 / 0.25);
   transition: all 0.25s;
 }
 .howto-dots .dot.on::after {
   left: 2px;
   width: 24px;
-  background: #0e7c7b;
+  background: #f2c28a;
 }
 .howto-foot {
   width: 100%;
@@ -839,16 +853,17 @@ Keyframes here start with k- so they never meet the scenes' own.
 .page-head p {
   margin: 2px 0 0;
   font-size: 14px;
-  color: #5b5446;
+  color: #c9c2b6;
 }
 .page-head .icon-btn {
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
-  border: 2px solid #1b1f3b;
+  border: 2px solid rgb(244 236 220 / 0.55);
   border-radius: 50%;
-  background: #fff8e8;
+  background: rgb(22 26 48 / 0.55);
+  color: #f4ecdc;
 }
 .album-stars {
   width: 100%;
@@ -897,10 +912,10 @@ Keyframes here start with k- so they never meet the scenes' own.
   padding: 12px 6px 10px;
   border: 0;
   border-radius: 16px;
-  background: #f6eedc;
-  box-shadow: 0 0 0 2px rgb(27 31 59 / 0.06);
+  background: rgb(244 236 220 / 0.1);
+  box-shadow: inset 0 0 0 1.5px rgb(244 236 220 / 0.18);
   font: 500 12.5px/1.25 'Rubik', system-ui, sans-serif;
-  color: #7a705c;
+  color: #c9c2b6;
   text-align: center;
   animation: k-pop-in 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
@@ -1008,9 +1023,6 @@ Keyframes here start with k- so they never meet the scenes' own.
 }
 
 /* ---------- puzzle rewards ---------- */
-.board {
-  position: relative;
-}
 .bar-stars {
   display: inline-flex;
   gap: 1px;
@@ -1022,10 +1034,6 @@ Keyframes here start with k- so they never meet the scenes' own.
 }
 .bar-star.lost {
   animation: k-star-lost 0.9s ease-out both;
-}
-.cell .letter.stamp {
-  display: inline-block;
-  animation: k-stamp 0.22s cubic-bezier(0.3, 1.7, 0.5, 1) both;
 }
 .cell.pop {
   animation: k-wave 0.55s ease-out calc(var(--k, 0) * 55ms) both;
@@ -1107,19 +1115,16 @@ Keyframes here start with k- so they never meet the scenes' own.
   align-items: center;
   gap: 6px;
   padding: 0 14px 0 10px;
-  border: 1.5px solid #1b1f3b;
+  border: 1.5px solid rgb(244 236 220 / 0.55);
   border-radius: 20px;
-  background: rgb(255 250 240 / 0.75);
-  color: #1b1f3b;
+  background: rgb(22 26 48 / 0.55);
+  color: #f4ecdc;
   font: 600 14px/1 'Rubik', system-ui, sans-serif;
 }
 .star-chip {
   padding: 0 12px 0 10px;
   font-family: 'Pixelify Sans', monospace;
   font-size: 15px;
-}
-.island-btn {
-  animation: k-scale-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 .island-stars {
   display: flex;
@@ -1655,22 +1660,10 @@ Keyframes here start with k- so they never meet the scenes' own.
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.puzzle {
-  -webkit-touch-callout: none;
-}
-/* keys are labels around a hidden switch (a haptic tick on iPhone) */
-.key {
-  position: relative;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform 0.06s ease-out;
-}
+/* The keyboard touch targets include a hidden switch for iPhone haptics. */
 .key:focus-visible {
   outline: 3px solid #e07b12;
   outline-offset: 2px;
-}
-.key:active {
-  transform: translateY(2px) scale(1.04, 0.92);
 }
 .haptic {
   position: absolute;
@@ -1680,13 +1673,6 @@ Keyframes here start with k- so they never meet the scenes' own.
   margin: 0;
   opacity: 0;
   pointer-events: none;
-}
-.clue {
-  position: relative;
-}
-.clue-text {
-  touch-action: none;
-  overflow: hidden;
 }
 .clue-in {
   display: flex;

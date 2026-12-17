@@ -3,6 +3,9 @@ import { Patch } from '../art/Patch.tsx';
 import type { SpriteName } from '../art/sprites.ts';
 import { StitchG } from '../art/Stitched.tsx';
 import { sfx } from '../audio/sound.ts';
+import { useKeyRows } from './prefs.ts';
+import { SPELLING_TIP } from './PuzzlePanel.tsx';
+import { usePageKeys } from './usePageKeys.ts';
 
 /**
  * How to play, shown with a little grid that plays itself: a magic wand points, taps and types,
@@ -22,7 +25,6 @@ const CLUES = {
   across: { label: '2 horizontal', text: 'Sort de la baguette d’Ashaël', enumeration: '(5)' },
   down: { label: '1 vertical', text: 'Passe dans le chas de l’aiguille', enumeration: '(3)' },
 };
-const KEYS = ['AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN'];
 
 type Target = { cell: number } | { key: string } | 'hint' | 'none';
 
@@ -60,7 +62,7 @@ const STEPS: { title: string; text: string; frames: Frame[] }[] = [
   },
   {
     title: 'Écris ta réponse',
-    text: 'Tape les lettres sur le clavier. Un mot juste se brode en or… et fait avancer l’histoire.',
+    text: `Tape les lettres sur le clavier. ${SPELLING_TIP} Un mot juste fait avancer l’histoire.`,
     frames: [
       { dur: 0.6, word: 'across', cursor: 5, point: { key: 'M' } },
       ...['M', 'A', 'G', 'I', 'E'].flatMap((k, n): Frame[] => [
@@ -81,7 +83,7 @@ const STEPS: { title: string; text: string; frames: Frame[] }[] = [
   },
   {
     title: 'Un coup de pouce ?',
-    text: 'Bloquée ? « Indice » : Diddy te souffle une définition plus facile, c’est gratuit. Encore bloquée ? « Lettre » en révèle une au hasard, mais cette aide-là peut coûter une étoile.',
+    text: '« Indice » te donne une autre définition gratuitement. « Lettre » indique le coût en étoiles avant de révéler une lettre au hasard. Les deux interrompent ton combo.',
     frames: [
       { dur: 0.8, entries: FULL, solved: ACROSS, word: 'down', cursor: 3, point: 'hint', stars: 3 },
       { dur: 0.3, entries: FULL, solved: ACROSS, word: 'down', cursor: 3, point: 'hint', press: true, stars: 3 },
@@ -91,7 +93,7 @@ const STEPS: { title: string; text: string; frames: Frame[] }[] = [
   },
   {
     title: 'Étoiles et souvenirs',
-    text: 'Finis une île sans aide pour gagner ses trois étoiles. Des badges brodés t’attendent aussi, certains bien cachés.',
+    text: 'Sans lettre révélée, tu gagnes trois étoiles. Avec une ou deux lettres, tu en gagnes deux. À partir de trois lettres, tu en gardes une.',
     frames: [
       { dur: 0.5, stars: 0, badges: 0 },
       { dur: 0.45, stars: 1, badges: 0, sound: () => sfx.star(0) },
@@ -108,24 +110,25 @@ const cellXY = (i: number) => [GX + (i % COLS) * CELL, GY + Math.floor(i / COLS)
 const KW = 27;
 const KH = 24;
 const KY = 212;
-function keyXY(k: string) {
-  const r = KEYS.findIndex((row) => row.includes(k));
-  const c = KEYS[r]!.indexOf(k);
-  const x0 = (300 - KEYS[r]!.length * KW) / 2;
+function keyXY(k: string, rows: string[]) {
+  const r = rows.findIndex((row) => row.includes(k));
+  const c = rows[r]!.indexOf(k);
+  const x0 = (300 - rows[r]!.length * KW) / 2;
   return [x0 + c * KW, KY + r * (KH + 3)] as const;
 }
-function pointAt(t: Target): [number, number] {
+function pointAt(t: Target, rows: string[]): [number, number] {
   if (t === 'none') return [262, 150];
   if (t === 'hint') return [252, 22];
   if ('cell' in t) {
     const [x, y] = cellXY(t.cell);
     return [x + CELL * 0.62, y + CELL * 0.62];
   }
-  const [x, y] = keyXY(t.key);
+  const [x, y] = keyXY(t.key, rows);
   return [x + KW * 0.6, y + KH * 0.6];
 }
 
 function Demo({ step }: { step: number }) {
+  const rows = useKeyRows();
   const frames = STEPS[step]!.frames;
   const [i, setI] = useState(0);
   useEffect(() => setI(0), [step]);
@@ -139,7 +142,7 @@ function Demo({ step }: { step: number }) {
   const f = frames[Math.min(i, frames.length - 1)]!;
   const entries = f.entries ?? {};
   const word = f.word === 'across' ? ACROSS : f.word === 'down' ? DOWN : [];
-  const [px, py] = pointAt(f.point ?? 'none');
+  const [px, py] = pointAt(f.point ?? 'none', rows);
   const clue = f.clue ? CLUES[f.clue] : f.word ? CLUES[f.word] : null;
 
   if (step === 4) {
@@ -248,9 +251,9 @@ function Demo({ step }: { step: number }) {
       </g>
 
       {/* the keyboard */}
-      {KEYS.flatMap((row) =>
+      {rows.flatMap((row) =>
         [...row].map((k) => {
-          const [x, y] = keyXY(k);
+          const [x, y] = keyXY(k, rows);
           const down = f.press && typeof f.point === 'object' && 'key' in f.point && f.point.key === k;
           return (
             <g key={k} class={`demo-key ${down ? 'down' : ''}`}>
@@ -273,10 +276,25 @@ function Demo({ step }: { step: number }) {
   );
 }
 
-export function HowTo({ onDone, doneLabel = 'C’est parti !', onSkip }: { onDone: () => void; doneLabel?: string; onSkip?: () => void }) {
+export function HowTo({ onDone, doneLabel = 'C’est parti !', onSkip, quick = false }: { onDone: () => void; doneLabel?: string; onSkip?: () => void; quick?: boolean }) {
+  const [summary, setSummary] = useState(quick);
   const [step, setStep] = useState(0);
   const last = step === STEPS.length - 1;
   const go = (n: number) => (sfx.page(), setStep(n));
+  usePageKeys({ next: summary || last ? onDone : () => go(step + 1), dismiss: onSkip ?? onDone });
+  if (summary) return (
+    <main class="screen howto quick-start">
+      <div class="howto-card">
+        <div class="demo-wrap"><Demo step={1} /></div>
+        <h2>Comment jouer</h2>
+        <p>Choisis une case et tape ta réponse. À un croisement, touche la case une deuxième fois pour changer de sens.</p>
+        <p>{SPELLING_TIP}</p>
+        <p>« Indice » est gratuit. « Lettre » peut te coûter une étoile. Touche le livre pour relire un fragment.</p>
+      </div>
+      <button type="button" class="btn big" onClick={onDone}>{doneLabel}</button>
+      <button type="button" class="link" onClick={() => setSummary(false)}>Voir les cinq étapes</button>
+    </main>
+  );
   return (
     <main class="screen howto">
       <header class="howto-head">
