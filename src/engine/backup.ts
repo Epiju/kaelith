@@ -30,13 +30,13 @@ export async function backupWrite(key: string, value: string): Promise<void> {
     } catch {
       resolve();
     }
-  });
+  }).finally(() => db.close());
 }
 
 export async function backupRead(key: string): Promise<string | null> {
   const db = await open();
   if (!db) return null;
-  return new Promise((resolve) => {
+  return new Promise<string | null>((resolve) => {
     try {
       const req = db.transaction(STORE).objectStore(STORE).get(key);
       req.onsuccess = () => resolve(typeof req.result === 'string' ? req.result : null);
@@ -44,5 +44,5 @@ export async function backupRead(key: string): Promise<string | null> {
     } catch {
       resolve(null);
     }
-  });
+  }).finally(() => db.close());
 }

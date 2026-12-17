@@ -69,21 +69,76 @@ export function markSeen(save: Save, key: string): Save {
   return save.seen?.includes(key) ? save : { ...save, seen: [...(save.seen ?? []), key] };
 }
 
-/** A save from an older build, or one hurt in storage: every island keeps the shape the game reads. */
-function mend(s: Save): Save {
-  const repair = (x: IslandSave): IslandSave => ({
-    ...x,
-    found: Array.isArray(x.found) ? x.found.filter((id) => typeof id === 'string') : undefined,
-    lastFound: typeof x.lastFound === 'string' ? x.lastFound : undefined,
-    entries: Array.isArray(x.entries) ? x.entries.map((e) => (typeof e === 'string' ? e : '')) : [],
-    revealed: Array.isArray(x.revealed) ? x.revealed.filter((n) => Number.isInteger(n)) : [],
-  });
-  const islands: Record<string, IslandSave> = {};
-  for (const [id, x] of Object.entries(s.islands)) {
-    if (x && typeof x === 'object') islands[id] = repair(x);
+function record(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+const isText = (v: unknown): v is string => typeof v === 'string';
+const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+const isLetter = (v: unknown): v is string => isText(v) && /^[A-Z]?$/.test(v);
+const strings = (v: unknown): v is string[] => Array.isArray(v) && v.every(isText);
+
+/** Keep usable parts of a damaged save if neither store has a clean copy. */
+function parseSave(raw: string | null): { save: Save; intact: boolean } | null {
+  if (!raw) return null;
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return null;
   }
-  if (s.bonus) return { ...s, islands, bonus: repair(s.bonus) };
-  return { ...s, islands };
+  if (!record(data) || !record(data.islands)) return null;
+  let intact = true;
+  // Older builds omit some fields. A present but malformed value needs repair.
+  function optional<T>(value: unknown, valid: (v: unknown) => v is T): T | undefined {
+    if (valid(value)) return value;
+    if (value !== undefined) intact = false;
+    return undefined;
+  }
+  const repair = (value: unknown): IslandSave | undefined => {
+    if (!record(value)) {
+      intact = false;
+      return;
+    }
+    const { entries, revealed } = value;
+    if (!Array.isArray(entries) || !entries.every(isLetter)) intact = false;
+    if (revealed !== undefined && (!Array.isArray(revealed) || !revealed.every(isCount))) intact = false;
+    return {
+      entries: Array.isArray(entries) ? entries.map(e => isLetter(e) ? e : '') : [],
+      revealed: Array.isArray(revealed) ? revealed.filter(isCount) : [],
+      found: optional(value.found, strings),
+      lastFound: optional(value.lastFound, isText),
+      grid: optional(value.grid, isText),
+      doneAt: optional(value.doneAt, isText),
+      best: optional(value.best, (v): v is number => isCount(v) && v >= 1 && v <= 3),
+      usedClue: optional(value.usedClue, (v): v is boolean => typeof v === 'boolean'),
+    };
+  };
+  const save: Save = { islands: {} };
+  for (const [id, value] of Object.entries(data.islands)) {
+    const island = repair(value);
+    if (island) save.islands[id] = island;
+  }
+  if (data.bonus !== undefined) save.bonus = repair(data.bonus);
+  save.seen = optional(data.seen, strings);
+  if (record(data.badges) && strings(Object.values(data.badges))) save.badges = data.badges as Save['badges'];
+  else if (data.badges !== undefined) intact = false;
+  if (record(data.stats)) {
+    const stats = { ...NO_STATS };
+    for (const key of ['words', 'wrong', 'hints', 'pets', 'bestCombo', 'pokes', 'secrets'] as const) {
+      const n = optional(data.stats[key], isCount);
+      if (n !== undefined) stats[key] = n;
+    }
+    for (const key of ['unassisted', 'night', 'finale'] as const) {
+      const flag = optional(data.stats[key], (v): v is boolean => typeof v === 'boolean');
+      if (flag !== undefined) stats[key] = flag;
+    }
+    save.stats = stats;
+  } else if (data.stats !== undefined) intact = false;
+  if (data.finalePage === 'delivery' || isCount(data.finalePage))
+    save.finalePage = data.finalePage;
+  else if (data.finalePage !== undefined) intact = false;
+  return { save, intact };
 }
 
 /** The serialized value doubles as a version, including for pre-existing saves. */
@@ -96,15 +151,7 @@ export function readSnapshot(): string | null {
 }
 
 export function loadSave(raw = readSnapshot()): Save {
-  try {
-    if (raw) {
-      const s = JSON.parse(raw) as Save;
-      if (s && typeof s === 'object' && s.islands && typeof s.islands === 'object') return mend(s);
-    }
-  } catch {
-    /* private mode or corrupted: start fresh */
-  }
-  return { islands: {} };
+  return parseSave(raw)?.save ?? { islands: {} };
 }
 
 export function writeSave(save: Save): string | null {
@@ -121,25 +168,17 @@ export function writeSave(save: Save): string | null {
   return snapshot;
 }
 
-/**
- * Before the game starts: if the browser lost the save but the IndexedDB copy kept it, bring it back.
- * Resolves once done, so the game opens on the voyage as it was.
- */
+/** Recover a missing or corrupt primary before opening the game. Even an empty valid reset wins. */
 export async function restoreSave(): Promise<void> {
-  let has = false;
-  try {
-    has = !!localStorage.getItem(SAVE_KEY);
-  } catch {
-    return;
-  }
-  if (has) return;
+  const before = readSnapshot();
+  if (parseSave(before)?.intact) return;
   const copy = await backupRead(SAVE_KEY);
-  if (!copy) return;
+  if (!copy || !parseSave(copy)?.intact) return;
   try {
-    const s = JSON.parse(copy) as Save;
-    if (s && typeof s === 'object' && s.islands) localStorage.setItem(SAVE_KEY, copy);
+    // A different tab may have played or reset the voyage during the asynchronous read.
+    if (localStorage.getItem(SAVE_KEY) === before) localStorage.setItem(SAVE_KEY, copy);
   } catch {
-    /* a broken copy: start fresh */
+    /* storage unavailable */
   }
 }
 

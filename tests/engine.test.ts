@@ -15,6 +15,7 @@ import {
 } from '../src/engine/puzzle.ts';
 import { encode, decode } from '../src/engine/codec.ts';
 import data from '../src/data/puzzles.json';
+import { MINI } from '../src/game/mini.ts';
 import { ISLANDS } from '../src/data.ts';
 
 describe('typing across solved crossings', () => {
@@ -30,6 +31,22 @@ describe('typing across solved crossings', () => {
         expect(st.solved).toContain(word.id);
       }
       expect(isComplete(pz, st)).toBe(true);
+    });
+  }
+
+  for (const { id, puzzle: pz } of [...ISLANDS, MINI]) {
+    it(`accepts whole answers in reverse order after reopening ${id}`, () => {
+      let state = initialState(pz);
+      for (const word of [...pz.words].reverse()) {
+        if (state.solved.includes(word.id)) continue;
+        state = selectWord(pz, initialState(pz, state), word.id);
+        const expected = [...state.entries];
+        for (const index of word.cells) expected[index] = pz.cells[index]!.solution;
+        for (const letter of word.answer) state = typeLetter(pz, state, letter);
+        expect(state.entries, word.id).toEqual(expected);
+        expect(state.solved).toContain(word.id);
+      }
+      expect(isComplete(pz, state)).toBe(true);
     });
   }
 

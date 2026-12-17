@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { validateContent, MAX_FRAGMENT } from '../scripts/validateContent.ts';
+import { MINI } from '../src/game/mini.ts';
 import { BADGES } from '../src/game/badges.ts';
 import { BOOK, ISLANDS } from '../src/data.ts';
 import { normalizeAnswer } from '../src/engine/normalize.ts';
@@ -59,19 +61,37 @@ it('keeps the six grids compatible with saves from before the clue revisions', (
   expect(ISLANDS.map(({ id, puzzle }) => [id, gridSig(puzzle)])).toEqual(voyage.map(v => [v.id, v.grid]));
 });
 
-function tokens(text: string) {
-  return (text.match(/\p{L}+/gu) ?? []).map(normalizeAnswer).join(' ');
-}
+it('validates the entire voyage before layout', () => {
+  const bonus = { id: MINI.id, words: MINI.puzzle.words, requiresFragments: false };
+  expect(() => validateContent([...content.islands, bonus])).not.toThrow();
+});
+
+it('flags repeated wording across islands despite case, punctuation and accents', () => {
+  const word = { answer: 'Mer', clue: 'Où va-t-il ?', fragment: 'Un matin.' };
+  expect(() => validateContent([
+    { id: 'a', words: [word] },
+    { id: 'b', words: [{ ...word, answer: 'Bois', clue: 'OU va  t il…' }] },
+  ])).toThrow(/Duplicate clue.*Mer.*Bois/);
+});
+
+it('checks whole French answers and the caption reading limit', () => {
+  const check = (answer: string, clue: string, fragment = 'Un matin.') =>
+    () => validateContent([{ id: 'a', words: [{ answer, clue, fragment }] }]);
+  expect(check('Cœur', 'Au COEUR du bois')).toThrow(/Answer in clue/);
+  expect(check('Moi aussi', 'Moi, aussi !')).toThrow(/Answer in clue/);
+  expect(check('Mer', 'Un mercredi', 'a'.repeat(MAX_FRAGMENT))).not.toThrow();
+  expect(check('Mer', 'Un mercredi', 'a'.repeat(MAX_FRAGMENT + 1))).toThrow(/Fragment too long/);
+  expect(check('Mer', 'Un mercredi', '   ')).toThrow(/Missing fragment/);
+});
 
 for (const { id, medium, hard } of voyage) {
   const puzzle = ISLANDS.find(i => i.id === id)!.puzzle;
-  it(`${id} matches the source and keeps answers out of their own clues`, () => {
+  it(`${id} matches the validated source`, () => {
     const source = content.islands.find(i => i.id === id)!.words;
     expect(puzzle.words).toHaveLength(source.length);
     for (const [index, { answer, clue, hint, fragment }] of source.entries()) {
       const word = puzzle.wordById.get(`${id}-${index + 1}`);
       expect(word).toMatchObject({ display: answer, answer: normalizeAnswer(answer), clue, hint, fragment });
-      expect(` ${tokens(clue)} `, answer).not.toContain(` ${tokens(answer)} `);
     }
   });
 

@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { generateLayout, lightlyCrossed, renderAscii } from '../src/engine/layout.ts';
 import { normalizeAnswer, enumeration } from '../src/engine/normalize.ts';
+import { validateContent } from './validateContent.ts';
 import { encode } from '../src/engine/codec.ts';
 
 interface ContentWord {
@@ -35,6 +36,7 @@ interface Content {
 
 const root = new URL('..', import.meta.url);
 const content = JSON.parse(readFileSync(new URL('content/islands.json', root), 'utf8')) as Content;
+validateContent(content.islands);
 const outPath = new URL('src/data/puzzles.json', root);
 const only = process.argv[2];
 const previous = existsSync(outPath) ? JSON.parse(readFileSync(outPath, 'utf8')) : null;

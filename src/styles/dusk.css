@@ -149,6 +149,10 @@
 }
 .dusk .bar-title p {
   text-shadow: 0 1px 0 rgb(13 15 28 / 0.8);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 .dusk .hint-btn {
   -webkit-backdrop-filter: blur(6px);
@@ -159,9 +163,6 @@
 }
 .dusk .key.wide {
   color: var(--accent);
-}
-.dusk .clue {
-  box-shadow: inset 0 0 0 1px rgb(244 236 220 / 0.08);
 }
 .dusk .cell.solved .letter {
   text-shadow: none;
@@ -330,13 +331,6 @@
     padding-bottom: 14px;
   }
 }
-
-.dusk .bar-title p {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
 .bar-prog {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -344,9 +338,6 @@
 
 /* ---------- the hub at night: map, letters, rules, album, chapter 11 ---------- */
 /* the same night as the puzzles; what is held (letters, cards, pages) stays cream linen */
-body {
-  background: #1b1f3b;
-}
 .map,
 .prologue,
 .finale,
@@ -358,59 +349,6 @@ body {
     #1b1f3b;
   color: #f4ecdc;
 }
-.btn {
-  background: #f4ecdc;
-  color: #1b1f3b;
-  box-shadow: 0 4px 0 #0d0f1c;
-}
-.btn:active {
-  box-shadow: 0 1px 0 #0d0f1c;
-}
-.btn.ghost {
-  background: transparent;
-  color: #f4ecdc;
-  box-shadow: inset 0 0 0 2px rgb(244 236 220 / 0.6);
-}
-.link {
-  color: #f2c28a;
-}
-.quiet {
-  color: #a7a3b8;
-}
-.chip {
-  border-color: rgb(244 236 220 / 0.55);
-  background: rgb(22 26 48 / 0.55);
-  color: #f4ecdc;
-}
-.page-head .icon-btn {
-  border-color: rgb(244 236 220 / 0.55);
-  background: rgb(22 26 48 / 0.55);
-  color: #f4ecdc;
-}
-.demo-wrap {
-  color: #c9c2b6;
-}
-/* the map: the route in apricot thread, the islands' names on cream cards */
-.route {
-  stroke: #f2c28a;
-  opacity: 0.8;
-}
-.far-line path {
-  stroke: #f4ecdc;
-}
-.far-line text {
-  fill: #f4ecdc;
-}
-.island-btn {
-  border-color: #0d0f1c;
-  box-shadow: 0 3px 0 #0d0f1c;
-  color: #1b1f3b;
-}
-.island-btn.locked {
-  background: rgb(244 236 220 / 0.12);
-  border-color: rgb(244 236 220 / 0.4);
-  color: #f4ecdc;
-}
 .island-btn.locked .island-status {
   color: #c9c2b6;
 }
@@ -419,26 +357,6 @@ body {
 .badge-cell.earned {
   color: #1b1f3b;
 }
-.badge-cell {
-  background: rgb(244 236 220 / 0.1);
-  box-shadow: inset 0 0 0 1.5px rgb(244 236 220 / 0.18);
-  color: #c9c2b6;
-}
-.badge-cell.earned {
-  background: #fffaf0;
-}
-.howto-card p {
-  color: #e6dccb;
-}
-.howto-dots .dot::after {
-  background: rgb(244 236 220 / 0.25);
-}
-.howto-dots .dot.on::after {
-  background: #f2c28a;
-}
-.page-head p {
-  color: #c9c2b6;
-}
 .dots .dot {
   background: #f4ecdc;
   opacity: 0.25;
@@ -446,13 +364,6 @@ body {
 .dots .dot.on {
   background: #f2c28a;
   opacity: 1;
-}
-.finale-head p {
-  color: #f2c28a;
-}
-.sound-btn.off {
-  color: #a7a3b8;
-  border-color: #a7a3b8;
 }
 /* sheets that slide up (install help) keep their cream paper */
 .sheet .quiet,
@@ -1010,6 +921,7 @@ body {
 /* ---------- juice: letters stitch themselves in, words click shut ---------- */
 /* a letter pops in with a little overshoot, and its square squashes for a blink */
 .cell .letter.stamp {
+  display: inline-block;
   animation: k-stitch-letter 0.14s cubic-bezier(0.34, 1.8, 0.6, 1) both;
 }
 .cell:has(.letter.stamp) {
@@ -1823,10 +1735,12 @@ button.star-row:active {
 .puzzle .moment.caption {
   top: auto;
   bottom: 14px;
-  left: 14px;
-  right: 14px;
-  width: auto;
-  translate: none;
+  left: 50%;
+  right: auto;
+  width: min(calc(100% - 28px), 620px);
+  translate: -50% 0;
+  animation: k-caption-in 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  padding: 12px 16px 13px;
 }
 .moment-head {
   display: flex;
@@ -1857,9 +1771,6 @@ button.star-row:active {
   font-size: 15px;
   line-height: 1.32;
 }
-.puzzle .moment.caption {
-  animation: k-caption-in 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both;
-}
 .puzzle .moment.caption.leaving {
   animation: k-caption-out 0.35s ease-in both;
 }
@@ -1876,13 +1787,6 @@ button.star-row:active {
   }
 }
 /* on a computer the caption reads at the scene's scale */
-.puzzle .moment.caption {
-  left: 50%;
-  right: auto;
-  width: min(calc(100% - 28px), 620px);
-  translate: -50% 0;
-  padding: 12px 16px 13px;
-}
 .puzzle .moment.caption .moment-word {
   font-size: 21px;
 }
@@ -2092,6 +1996,7 @@ button.star-row:active {
 
 /* ---------- the clue card: the clue, and the two kinds of help at its top right ---------- */
 .dusk .clue {
+  box-shadow: inset 0 0 0 1px rgb(244 236 220 / 0.08);
   position: relative;
   align-items: stretch;
   gap: 0;

@@ -44,8 +44,10 @@ export function App() {
   const externalVersion = useRef(0);
   const version = externalVersion.current;
   const [view, setView] = useState<View>(readView);
-  // #atelier opens every island (for testing); it lasts until the tab is closed
-  const [atelier, setAtelier] = useState(() => location.hash === `#${ATELIER}` || sessionStorageGet('atelier'));
+  // Development only. Ignore stale session flags on a production origin.
+  const [atelier, setAtelier] = useState(
+    () => import.meta.env.DEV && (location.hash === `#${ATELIER}` || sessionStorageGet('atelier')),
+  );
   // the island just finished: the map plays Diddy's journey to the next one
   const [voyage, setVoyage] = useState<number | undefined>(undefined);
   // badges just earned, shown one after the other
@@ -91,7 +93,7 @@ export function App() {
         if (!preview(code)) setNotice('Ce lien de voyage est illisible');
         history.replaceState(null, '', location.pathname + location.search);
       } else setPending(null);
-      if (location.hash === `#${ATELIER}`) {
+      if (import.meta.env.DEV && location.hash === `#${ATELIER}`) {
         sessionStorageSet('atelier');
         setAtelier(true);
         history.replaceState(null, '', '#carte');

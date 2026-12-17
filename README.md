@@ -1,51 +1,40 @@
 # Chapitre 11
 
-Crosswords for Christmas, from the world of *Les Aventures des Kawaii Wizards*.
-There are six islands, each with its own grid. The first four follow her novel (chapters 1 to 3, 4 to 8, 9, then 10 and the epilogue); the last two are new pages, the far lands of chapter 11: the Citadel of Thistles (a summer night at the castle, with the bards and their die) and the Seven Hells (the steaming city, Christmas Eve, the stone bath on the balcony). After the last one comes chapter 11 itself: the page Jorren writes (the summer up north, Christmas in the land of steam), fourteen short pages embroidered as one long tapestry that the camera travels along at each tap while Jorren tells them, the words found in the grids stitched in gold, then the letter.
+A French Christmas crossword game for Alice, set in the world of *Les Aventures des Kawaii Wizards*. The first four islands revisit her novel. The Citadelle des Chardons and the Sept Enfers introduce chapter 11. Each of the 73 answers unlocks a line of the story. After the sixth island, fourteen illustrated pages lead to Diddy’s delivery and Julien’s Christmas letter. A hidden five-word crossword has its own save.
 
-Everything is in French. The app is built for phones and also plays on a computer. Once opened, it works offline (a service worker keeps the whole book), and progress is kept in the browser, with a second copy in IndexedDB in case Safari clears the first.
+The game runs on phones and computers. A production build can reopen offline once the service worker has cached the game. Progress stays in this browser. On startup, a missing or damaged local save can be recovered from IndexedDB. A valid save, including an intentional reset, takes precedence. If both copies disappear, a travel code can recover completed islands and stars. It does not include partial grids or badges.
 
 ## Run it
 
+Use Node 22. The local development server uses the same base path as GitHub Pages.
+
 ```sh
-npm install
+npm ci
 npm run dev        # http://localhost:5173/kaelith/
-npm test           # engine, content and reward tests
+npm test           # engine, saves, content and rewards
 npx playwright install --only-shell chromium  # once, for browser tests
 npm run test:browser
-npm run build      # type check + production build in dist/
+npm run build      # type check and production build in dist/
 ```
 
-To open every island and the ending without solving anything, add `#atelier` to the address (for example `http://localhost:5173/kaelith/#atelier`).
-It lasts until the tab is closed.
+In development, [#atelier](http://localhost:5173/kaelith/#atelier) opens every island and the ending for the current tab. Production ignores the shortcut and its session flag. **Anyone who can open the published site can access the names and personal story in the downloaded game.** The puzzle locks and scrambled answers only discourage spoilers.
+
+### Regression checks
+
+Playwright builds the production app and starts a preview on port 5179. It tests a fresh voyage through the Christmas letter, checks every discovery, and covers cross-tab edits, refreshes, travel codes and offline recovery. The mobile screenshots use Chromium touch emulation at 320 × 568, 390 × 844 and 667 × 375. They hide the moving scene canvas so the keyboard, clue and grid can be compared consistently.
+
+After an intentional visual change, run `npm run test:browser -- mobile.spec.ts --update-snapshots` and review the PNGs in `tests/browser/snapshots/` before committing them. Check haptics and home-screen installation on an iPhone separately.
 
 ## Words and clues
 
-The words and clues all live in `content/islands.json`:
-
-```json
-{
-  "id": "tapis",
-  "name": "Le Tapis des Six Charbons",
-  "progressLabel": "La bosse grandit",
-  "seed": 25,
-  "words": [
-    {
-      "answer": "Latté",
-      "clue": "Doré, il brillait de leur propre mana",
-      "fragment": "Le vingt-sixième jour du sixième mois, un latté et un café noir. Le temps s’arrondit.",
-      "hint": "Un café avec plein de lait mousseux. J’y ai mis le museau."
-    }
-  ]
-}
-```
+Edit the six main crosswords in `content/islands.json`. The independent bonus grid is in `src/game/mini.ts`. The layout script checks every island before writing any files. It rejects answers in their own clues, repeated clue wording, missing fragments and fragments longer than 200 characters. The limit fits the 14-second caption timer. Unit tests also check the bonus clues, which have no story fragments.
 
 - `fragment` is the line of the story that appears when the word is found. It is scrambled in the build like the answers.
 - `hint` is Diddy's second clue, easier and sillier: the first, free rung of the hint button (see below). It is also shown in the Carnet once the word is found.
 - `answer` is written naturally. Accents are ignored in the grid, `Œ` becomes `OE`, and spaces and hyphens are dropped.
   The clue shows the length, such as `(5)` or `(5, 4)` for two words.
   In the grid, a red seam of running stitches marks where two words meet (« Moi aussi »), and a short dash marks a hyphen.
-- Aim for 12 words per island, of at most 9 letters: about 8 words of the story and 4 everyday words from the chapter's world. Grids are at most 11 columns by 9 rows: wider than tall, so on a phone held upright the scene keeps the room above the grid. The generator places about 12 words in that space (some lists of 12 fail: shorter words help, and `npm run layout` says so).
+- Five islands have 12 answers each. The Citadelle has 13. Short answers help the generator fit a grid within 11 columns and 9 rows.
 - **Clues.** Mix everyday definitions with playful misdirection and memories from the story. Match the answer’s grammar and keep the answer out of its own clue. Give Diddy an easier way in from a different angle.
 - **Changing a grid that has been played.** Each saved island remembers a fingerprint of its grid (`src/engine/regrid.ts`). After a change, a finished island stays finished (shown complete, with its stars), and an unfinished one starts that grid over.
 - **The gold thread.** Each grid has one cell stitched in gold. The six letters spell **ÉTOILE** on the map as the player completes the islands. `npm test` checks that each grid contains its letter from `GOLD_WORD` in `src/game/gold.ts`.
@@ -117,7 +106,9 @@ From the menu:
 - **Souvenirs**: the album of stars and badges (`src/ui/Souvenirs.tsx`).
 - **Options** (the gear): music and effects, keyboard mode and layout, replay the opening, reread the parchment, start the voyage again. Starting again clears the islands and the story, and keeps the badges.
 
-The three heroes in the tavern can be tapped (they wave and talk in their own babble; pet Diddy five times), and so can the logo, the fire, the window (a shooting star), the fir, the gifts, the badger, the hat, the microphone and the mugs. Each island gives up to three stars: three without revealing a letter, two with one or two letters revealed, one with more. The eighteen badges (six of them secret) are listed in `src/game/badges.ts`; each one is a test on the save, so they are worked out again on every change and can never be lost.
+Tap the heroes and objects in the tavern for small reactions. Diddy sneezes every fifth pet during a visit. Ten pets across visits earn « Gratouilles ».
+
+Every island awards three stars for finishing without revealing a letter, two for one or two reveals, and one for more. The eighteen badges (six of them secret) are listed in `src/game/badges.ts`. Starting a new voyage keeps them. A full wipe clears them.
 
 ### Hidden extras
 
@@ -156,7 +147,7 @@ The three heroes in the tavern can be tapped (they wave and talk in their own ba
 - **Screen.** Held sideways, the grid takes the left and the keyboard the right.
 - **Grid settings.** Enlarge the grid and drag it to explore. It follows the active cell while the clue and keyboard stay in place. Choose automatic, physical or on-screen keyboard mode and AZERTY (default) or QWERTY. Accents are optional. Type Œ as O followed by E.
 - **Comfort** (Options): *Grand texte* for bigger clues, *Mode tout doux* to fray a wrong letter as soon as it is typed, and *Vibrations* for the haptic ticks.
-- **Offline and updates.** After the first visit the whole book is kept on the phone. A new version, once published, is put in place quietly the next time the map opens.
+- **Offline and updates.** Let the first online visit finish loading. A waiting update is applied when the map opens.
 - **Sharing.** The album and the last page have a "Partager mes étoiles" button: a short text with the stars of each island and the badges, sent with the phone's share sheet (or copied).
 
 ## On a computer
@@ -197,7 +188,8 @@ On iPhone it starts after the first tap and plays even when the phone is on sile
 | `src/ui/IslandFinale.tsx`, `Balloon.tsx`, `EmbroideryBack.tsx`, `postcard.ts` | The island finales, the present balloons, the credits, the postcards |
 | `src/offline.ts`, `src/engine/backup.ts` | The service worker's updates, the IndexedDB copy of the save |
 | `src/styles/game.css` | Title, menu, rules, album, rewards and transitions |
-| `scripts/layout.ts` | Builds the grids from `content/islands.json` |
+| `src/ui/PuzzleScreen.tsx` | Coordinates PuzzleBoard, PuzzleKeyboard, PuzzleCards and the layout, activity and story hooks |
+| `scripts/layout.ts`, `scripts/validateContent.ts` | Validate the word lists and build the grids from `content/islands.json` |
 
 ## Publishing
 
