@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { BADGES } from '../src/game/badges.ts';
-import { BOOK } from '../src/data.ts';
+import { BOOK, ISLANDS } from '../src/data.ts';
+import { normalizeAnswer } from '../src/engine/normalize.ts';
+import { gridSig } from '../src/engine/regrid.ts';
 import content from '../content/islands.json';
 import puzzles from '../src/data/puzzles.json';
 
@@ -15,3 +17,48 @@ it('documents the secret badges and does not advertise a trial version', () => {
 it('omits the old trial flag from source, generated grids and the book', () => {
   for (const data of [content, puzzles, BOOK]) expect(data).not.toHaveProperty('placeholder');
 });
+
+// Editorial ratings only. Keep the eight trickiest answers reachable through easier crossings.
+const voyage = [
+  { id: 'brume', grid: 'jfvofk', medium: ['Levain', 'Vent', 'Opale'], hard: [] },
+  { id: 'tapis', grid: '1i2odc4', medium: ['Latté', 'Bosse', 'Porte', 'Moi aussi'], hard: ['Soixante'] },
+  { id: 'perles', grid: '16fazhd', medium: ['Taverne', 'Nacelle', 'Ombre', 'Rire', 'Cadeau'], hard: ['Lanterne'] },
+  { id: 'grimoire', grid: '723rz', medium: ['Soir', 'Hiver', 'Port', 'Navire', 'Printemps'], hard: ['Froid', 'Ensemble'] },
+  { id: 'chardons', grid: '1l185pi', medium: ['Épices', 'Nord', 'Pluie', 'Bardes', 'Licorne'], hard: ['Vingt', 'Rôle', 'Conte'] },
+  { id: 'enfers', grid: '1uzda1d', medium: ['Kimono', 'Balcon', 'Serviette', 'Épaule'], hard: ['Vapeur'] },
+];
+
+it('keeps the six grids compatible with saves from before the clue revisions', () => {
+  expect(ISLANDS.map(({ id, puzzle }) => [id, gridSig(puzzle)])).toEqual(voyage.map(v => [v.id, v.grid]));
+});
+
+function tokens(text: string) {
+  return (text.match(/\p{L}+/gu) ?? []).map(normalizeAnswer).join(' ');
+}
+
+for (const { id, medium, hard } of voyage) {
+  const puzzle = ISLANDS.find(i => i.id === id)!.puzzle;
+  it(`${id} matches the source and keeps answers out of their own clues`, () => {
+    const source = content.islands.find(i => i.id === id)!.words;
+    expect(puzzle.words).toHaveLength(source.length);
+    for (const [index, { answer, clue, hint, fragment }] of source.entries()) {
+      const word = puzzle.wordById.get(`${id}-${index + 1}`);
+      expect(word).toMatchObject({ display: answer, answer: normalizeAnswer(answer), clue, hint, fragment });
+      expect(` ${tokens(clue)} `, answer).not.toContain(` ${tokens(answer)} `);
+    }
+  });
+
+  it(`${id} supports its difficulty curve with easier crossings and free hints`, () => {
+    const rated = [...medium, ...hard];
+    const easy = puzzle.words.filter(w => !rated.includes(w.display));
+    expect(easy.length + rated.length).toBe(puzzle.words.length);
+    expect(easy.length).toBeGreaterThanOrEqual(5);
+    for (const answer of hard) {
+      const word = puzzle.words.find(w => w.display === answer)!;
+      const easier = puzzle.words.filter(w => !hard.includes(w.display) && w.cells.some(c => word.cells.includes(c)));
+      expect(easier.length, answer).toBeGreaterThanOrEqual(2);
+      expect(easier.some(w => easy.includes(w)), answer).toBe(true);
+      expect(word.hint.trim(), answer).not.toBe('');
+    }
+  });
+}

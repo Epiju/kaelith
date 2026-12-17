@@ -46,7 +46,7 @@ The words and clues all live in `content/islands.json`:
   The clue shows the length, such as `(5)` or `(5, 4)` for two words.
   In the grid, a red seam of running stitches marks where two words meet (« Moi aussi »), and a short dash marks a hyphen.
 - Aim for 12 words per island, of at most 9 letters: about 8 words of the story and 4 everyday words from the chapter's world. Grids are at most 11 columns by 9 rows: wider than tall, so on a phone held upright the scene keeps the room above the grid. The generator places about 12 words in that space (some lists of 12 fail: shorter words help, and `npm run layout` says so).
-- **Clues** (from the research on French crosswords): the main clue is a plain, everyday definition with the grammar of the answer (a masculine answer gets a masculine clue, a plural one a plural clue), with no trivia, abbreviations or hidden puns. The story references and the jokes go in Diddy's `hint`, which should come at the word from another angle, not reword the clue. No clue or hint should contain another answer of the same grid.
+- **Clues.** Mix everyday definitions with playful misdirection and memories from the story. Match the answer’s grammar and keep the answer out of its own clue. Give Diddy an easier way in from a different angle.
 - **Changing a grid that has been played.** Each saved island remembers a fingerprint of its grid (`src/engine/regrid.ts`). After a change, a finished island stays finished (shown complete, with its stars), and an unfinished one starts that grid over.
 - **The gold thread.** Each grid has one cell stitched in gold, and the six gold letters, in the islands' order, spell a secret word (`GOLD_WORD` in `src/game/gold.ts`, now `ETOILE`). The i-th letter must appear somewhere in the i-th island's grid; `npm test` checks it. The word signs the P.S. of the Christmas letter (`GOLD_PS` in `src/story/text.ts`).
 
@@ -61,6 +61,21 @@ This prints each grid so you can check it by eye, then writes `src/data/puzzles.
 If you don't like a grid, change `seed` and run it again. When a seed gives no grid, the script tries the next ones and prints the seed it used.
 Answers in `puzzles.json` are scrambled so a curious look at the page source does not give them away.
 They are not encrypted, and `content/islands.json` holds them in plain text.
+
+### Difficulty along the voyage
+
+The wording sets the pace. Oriandre starts gently, the Citadelle is the toughest stop, and the Sept Enfers give the player a breather before the ending. These are editorial estimates. They don't affect scoring or the order of play.
+
+| Island | Easy | Medium | Challenging | Challenging answers |
+| --- | ---: | ---: | ---: | --- |
+| Les Parchemins d’Oriandre | 9 | 3 | 0 | — |
+| Le Tapis des Six Charbons | 7 | 4 | 1 | Soixante |
+| La Ville des Perles | 6 | 5 | 1 | Lanterne |
+| Le Grimoire sans fin | 5 | 5 | 2 | Froid, Ensemble |
+| La Citadelle des Chardons | 5 | 5 | 3 | Vingt, Rôle, Conte |
+| Les Sept Enfers | 7 | 4 | 1 | Vapeur |
+
+Each challenging answer crosses at least two easier words, including one easy word. The ratings and crossing checks live in `tests/content.test.ts`.
 
 ## The look: a living embroidery
 

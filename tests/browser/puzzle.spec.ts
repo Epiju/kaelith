@@ -123,6 +123,24 @@ test('one last crossing shows both fragments in order before the finale', async 
 
 test.describe('touch layouts', () => {
   test.use({ hasTouch: true, isMobile: true });
+
+  test('the full birthday clue fits above the keyboard on a small phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await openGrid(page, 'perles', { seen: ['perles'], islands: { tapis: { entries: [], revealed: [], doneAt: 'done' } } });
+    const clue = page.locator('.clue-body');
+    await expect(clue).toHaveText('Pour son anniversaire, Jorren en reçut un qui nécessitait de faire ses valises. (6)');
+    const overflow = await clue.evaluate(async el => {
+      await document.fonts.ready;
+      await Promise.all(el.closest('.clue-in')!.getAnimations().map(a => a.finished));
+      const keys = document.querySelector('.keyboard')!.getBoundingClientRect();
+      return Math.max(el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight,
+        el.getBoundingClientRect().bottom - keys.top, keys.bottom - innerHeight);
+    });
+    expect(overflow).toBeLessThanOrEqual(1);
+    for (const k of 'CADEAU') await page.locator(`[data-k="${k}"] .hpad`).tap();
+    await expect(page.locator('.story-word')).toHaveText('Cadeau');
+  });
+
   for (const [width, height] of [[320, 568], [375, 667], [667, 375], [390, 844]] as const) {
     test(`the full Ensemble fragment fits at ${width}×${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
