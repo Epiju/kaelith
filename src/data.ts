@@ -1,4 +1,4 @@
-import raw from './data/puzzles.json';
+import raw from './data/puzzles.json' with { type: 'json' };
 import { decode } from './engine/codec.ts';
 import { buildPuzzle, type Puzzle } from './engine/puzzle.ts';
 import type { Dir } from './engine/layout.ts';

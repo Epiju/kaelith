@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BOOK, ISLANDS } from './data.ts';
-import { loadSave, markSeen, resetSave, wipeAll, withIsland, withStats, writeSave, type Save } from './engine/progress.ts';
+import { loadSave, markSeen, readSnapshot, resetSave, SAVE_KEY, wipeAll, withIsland, withStats, writeSave, type Save } from './engine/progress.ts';
 import { stopVoice } from './audio/voice.ts';
 import { BADGES, freshBadges, MAX_STARS, totalStars } from './game/badges.ts';
 import { shareText } from './game/share.ts';
@@ -31,7 +31,13 @@ function readView(): View {
 
 export function App() {
   // (a save made on an older version of a grid is fitted to the grid of today: see engine/regrid.ts)
-  const [save, setSave] = useState<Save>(() => fitSaves(loadSave(), ISLANDS));
+  const snapshot = useRef<string | null>(null);
+  const [save, setSave] = useState<Save>(() => {
+    snapshot.current = readSnapshot();
+    return fitSaves(loadSave(snapshot.current), ISLANDS);
+  });
+  const externalVersion = useRef(0);
+  const version = externalVersion.current;
   const [view, setView] = useState<View>(readView);
   // #atelier opens every island (for testing); it lasts until the tab is closed
   const [atelier, setAtelier] = useState(() => location.hash === `#${ATELIER}` || sessionStorageGet('atelier'));
@@ -81,12 +87,43 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const update = (f: (s: Save) => Save) =>
+  // Always read the current value: a queued storage event may already be obsolete.
+  // Remount only a changed grid. Mail, badges and other islands must not interrupt a fragment.
+  const sync = () => {
+    const raw = readSnapshot();
+    if (raw === snapshot.current) return false;
+    const previous = loadSave(snapshot.current);
+    snapshot.current = raw;
+    const latest = fitSaves(loadSave(raw), ISLANDS);
+    const id = readView();
+    const changedGrid = JSON.stringify(previous.islands[id]) !== JSON.stringify(latest.islands[id]);
+    if (changedGrid) externalVersion.current++;
+    wasDone.current = ISLANDS.map(({ id }) => !!latest.islands[id]?.doneAt);
+    setSave(latest);
+    return changedGrid;
+  };
+  useEffect(() => {
+    const changed = (e: StorageEvent) => {
+      if (e.key === SAVE_KEY || e.key === null) sync();
+    };
+    window.addEventListener('storage', changed);
+    window.addEventListener('pageshow', sync);
+    sync();
+    return () => {
+      window.removeEventListener('storage', changed);
+      window.removeEventListener('pageshow', sync);
+    };
+  }, []);
+
+  const update = (f: (s: Save) => Save) => {
+    // A suspended tab can receive input before its storage event is delivered.
+    if (sync()) return;
     setSave((s) => {
       const n = f(s);
-      if (n !== s) writeSave(n);
+      if (n !== s) snapshot.current = writeSave(n);
       return n;
     });
+  };
 
   // a badge deserved is a badge given, and announced
   useEffect(() => {
@@ -175,19 +212,22 @@ export function App() {
       const next = ISLANDS[idx + 1];
       return (
         <PuzzleScreen
-          key={island.id}
+          key={`${island.id}-${version}`}
           island={island}
           saved={save.islands[island.id]}
           seenIntro={seen(island.id)}
           onIntroSeen={() => update((s) => markSeen(s, island.id))}
           onSave={(st, d) => {
+            if (version !== externalVersion.current) return;
             if (d && !wasDone.current[idx]) {
               wasDone.current[idx] = true;
               setVoyage(idx);
             }
             update((s) => withIsland(s, island.id, st, d, gridSig(island.puzzle)));
           }}
-          onEvent={onEvent}
+          onEvent={(e) => {
+            if (version === externalVersion.current) onEvent(e);
+          }}
           goldSeen={seen('gold')}
           onBack={() => go('carte')}
           onNext={() => go(next ? 'carte' : 'fin')}
@@ -264,7 +304,7 @@ export function App() {
         onPoke={() => update((s) => withStats(s, (st) => ({ pokes: (st.pokes ?? 0) + 1 })))}
         onReset={() => {
           wasDone.current = ISLANDS.map(() => false);
-          setSave((s) => resetSave(s));
+          update(resetSave);
         }}
         onWipe={() => void wipeAll().then(() => location.reload())}
         onCode={restore}

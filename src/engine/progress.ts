@@ -1,7 +1,7 @@
 import { backupRead, backupWrite } from './backup.ts';
 import type { PlayState } from './puzzle.ts';
 
-const KEY = 'kaelith:v1';
+export const SAVE_KEY = 'kaelith:v1';
 
 export interface IslandSave {
   entries: string[];
@@ -72,9 +72,17 @@ function mend(s: Save): Save {
   return { ...s, islands };
 }
 
-export function loadSave(): Save {
+/** The serialized value doubles as a version, including for pre-existing saves. */
+export function readSnapshot(): string | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    return localStorage.getItem(SAVE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function loadSave(raw = readSnapshot()): Save {
+  try {
     if (raw) {
       const s = JSON.parse(raw) as Save;
       if (s && typeof s === 'object' && s.islands && typeof s.islands === 'object') return mend(s);
@@ -85,14 +93,18 @@ export function loadSave(): Save {
   return { islands: {} };
 }
 
-export function writeSave(save: Save): void {
+export function writeSave(save: Save): string | null {
   const raw = JSON.stringify(save);
+  let snapshot: string | null;
   try {
-    localStorage.setItem(KEY, raw);
+    localStorage.setItem(SAVE_KEY, raw);
+    snapshot = raw;
   } catch {
     /* storage full or unavailable: the game still works for this visit */
+    snapshot = readSnapshot();
   }
-  void backupWrite(KEY, raw);
+  void backupWrite(SAVE_KEY, raw);
+  return snapshot;
 }
 
 /**
@@ -102,16 +114,16 @@ export function writeSave(save: Save): void {
 export async function restoreSave(): Promise<void> {
   let has = false;
   try {
-    has = !!localStorage.getItem(KEY);
+    has = !!localStorage.getItem(SAVE_KEY);
   } catch {
     return;
   }
   if (has) return;
-  const copy = await backupRead(KEY);
+  const copy = await backupRead(SAVE_KEY);
   if (!copy) return;
   try {
     const s = JSON.parse(copy) as Save;
-    if (s && typeof s === 'object' && s.islands) localStorage.setItem(KEY, copy);
+    if (s && typeof s === 'object' && s.islands) localStorage.setItem(SAVE_KEY, copy);
   } catch {
     /* a broken copy: start fresh */
   }
@@ -152,18 +164,18 @@ export function withIsland(save: Save, id: string, st: PlayState, done: boolean,
 export async function wipeAll(): Promise<void> {
   const raw = JSON.stringify({ islands: {} } satisfies Save);
   try {
-    localStorage.setItem(KEY, raw);
+    localStorage.setItem(SAVE_KEY, raw);
   } catch {
     /* unavailable: nothing to clear here */
   }
-  await backupWrite(KEY, raw);
+  await backupWrite(SAVE_KEY, raw);
   for (const store of [() => localStorage, () => sessionStorage]) {
     try {
       const st = store();
       const keys: string[] = [];
       for (let i = 0; i < st.length; i++) {
         const k = st.key(i);
-        if (k?.startsWith('kaelith:') && k !== KEY) keys.push(k);
+        if (k?.startsWith('kaelith:') && k !== SAVE_KEY) keys.push(k);
       }
       for (const k of keys) st.removeItem(k);
     } catch {
@@ -180,6 +192,5 @@ export function resetSave(prev?: Save): Save {
     badges: prev?.badges,
     stats: prev?.stats,
   };
-  writeSave(kept);
   return kept;
 }

@@ -15,6 +15,38 @@ import {
 } from '../src/engine/puzzle.ts';
 import { encode, decode } from '../src/engine/codec.ts';
 import data from '../src/data/puzzles.json';
+import { ISLANDS } from '../src/data.ts';
+
+describe('typing across solved crossings', () => {
+  for (const { id, puzzle: pz } of ISLANDS) {
+    it(`accepts every whole answer on ${id} without spilling into the next one`, () => {
+      let st = initialState(pz);
+      for (const word of pz.words) {
+        expect(currentWord(pz, st).id).toBe(word.id);
+        const expected = [...st.entries];
+        for (const i of word.cells) expected[i] = pz.cells[i]!.solution;
+        for (const ch of word.answer) st = typeLetter(pz, st, ch);
+        expect(st.entries, word.answer).toEqual(expected);
+        expect(st.solved).toContain(word.id);
+      }
+      expect(isComplete(pz, st)).toBe(true);
+    });
+  }
+
+  it('allows skipping the last crossing and cancels the echo after explicit navigation', () => {
+    const pz = ISLANDS[0]!.puzzle;
+    const pick = (answer: string) => pz.words.find((w) => w.answer === answer)!;
+    let st = selectWord(pz, initialState(pz), pick('CRISTAL').id);
+    for (const ch of 'CRISTAL') st = typeLetter(pz, st, ch);
+    st = selectWord(pz, st, pick('VENT').id);
+    for (const ch of 'VEN') st = typeLetter(pz, st, ch);
+    expect(currentWord(pz, st).answer).toBe('PLUME');
+    expect(typeLetter(pz, st, 'T').entries).toEqual(st.entries);
+    expect(typeLetter(pz, st, 'P').entries[st.cursor]).toBe('P');
+    const explicit = selectWord(pz, st, pick('PLUME').id);
+    expect(typeLetter(pz, explicit, 'T').entries[st.cursor]).toBe('T');
+  });
+});
 
 describe('normalize', () => {
   it('drops accents, cedillas, spaces and splits ligatures', () => {

@@ -142,6 +142,8 @@ export interface PlayState {
    * (PRTE, when the O is already there). Not saved.
    */
   skip?: number[];
+  /** Already filled suffix of the previous answer, while the player finishes typing it. */
+  tail?: number[];
   /** the square a letter was just typed over (for a little glow) */
   echo?: number | null;
 }
@@ -203,26 +205,25 @@ function firstOpenWord(pz: Puzzle, st: PlayState, from?: Word): Word | undefined
   return undefined;
 }
 
-/** Tap on a cell: select it; tapping the selected cell again turns the direction. */
 /**
  * A tap on a square. On a square of the word being played that another word crosses, it swaps to that other
  * word (a second tap swaps back); elsewhere it moves there, keeping the direction when the square allows it.
  */
-export function selectCell(pz: Puzzle, st: PlayState, index: number): PlayState {
+export function selectCell(pz: Puzzle, st: PlayState, index: number, source: 'tap' | 'arrow' = 'tap'): PlayState {
   const cell = pz.cells[index];
   if (!cell) return st;
   let dir = st.dir;
   const other: Dir = dir === 'across' ? 'down' : 'across';
   const playing = pz.cells[st.cursor]?.[dir];
-  if (playing && cell[dir] === playing && cell[other]) dir = other;
+  if (source === 'tap' && playing && cell[dir] === playing && cell[other]) dir = other;
   else if (!cell[dir]) dir = cell.across ? 'across' : 'down';
-  return { ...st, cursor: index, dir, wrong: null, skip: [], echo: null };
+  return { ...st, cursor: index, dir, wrong: null, skip: [], tail: undefined, echo: null };
 }
 
 export function toggleDir(pz: Puzzle, st: PlayState): PlayState {
   const cell = pz.cells[st.cursor]!;
   const dir: Dir = st.dir === 'across' ? 'down' : 'across';
-  return cell[dir] ? { ...st, dir, wrong: null, skip: [] } : st;
+  return cell[dir] ? { ...st, dir, wrong: null, skip: [], tail: undefined } : st;
 }
 
 /** The previous or next clue. Words already found are skipped while some are still open. */
@@ -236,15 +237,7 @@ export function gotoWord(pz: Puzzle, st: PlayState, delta: 1 | -1): PlayState {
     w = list[k]!;
     if (!open || !st.solved.includes(w.id)) break;
   }
-  const cursor = firstEmptyIn(w, st.entries) ?? w.cells[0]!;
-  return {
-    ...st,
-    dir: w.dir,
-    cursor,
-    wrong: null,
-    skip: passed(w, st.entries, -1, cursor),
-    echo: null,
-  };
+  return selectWord(pz, st, w.id);
 }
 
 /** Go straight to a word, as when its clue is picked from the list: its first empty cell, its direction. */
@@ -258,6 +251,7 @@ export function selectWord(pz: Puzzle, st: PlayState, id: string): PlayState {
     cursor,
     wrong: null,
     skip: passed(w, st.entries, -1, cursor),
+    tail: undefined,
     echo: null,
   };
 }
@@ -308,6 +302,13 @@ function moveOn(pz: Puzzle, next: PlayState, w: Word, at: number): PlayState {
 
 export function typeLetter(pz: Puzzle, st: PlayState, letter: string): PlayState {
   if (!pz.cells[st.cursor]) return st;
+  // VENT with a crossed T completes on N. Echo the T without consuming PLUME's first
+  // square or its own skipped prefix. A different key or explicit move ends this.
+  const tail = st.tail;
+  if (tail?.length && st.entries[tail[0]!] === letter) {
+    return { ...st, echo: tail[0], tail: tail.slice(1) };
+  }
+  if (tail) st = { ...st, tail: undefined };
   const w = currentWord(pz, st);
   // on a revealed or solved letter: it stays, the cursor goes on to the next free square of the word, and the
   // letters passed over can be typed over
@@ -323,10 +324,16 @@ export function typeLetter(pz: Puzzle, st: PlayState, letter: string): PlayState
   if (skip.length && cur.entries[skip[0]!] === letter) return { ...cur, skip: skip.slice(1), echo: skip[0]!, wrong: null };
   const at = cur.cursor;
   const entries = cur.entries.map((e, i) => (i === at ? letter : e));
-  return moveOn(pz, settle(pz, { ...cur, entries, skip: [], echo: null }, wordsAt(pz, at)), w, at);
+  const next = moveOn(pz, settle(pz, { ...cur, entries, skip: [], echo: null }, wordsAt(pz, at)), w, at);
+  if (next.solved.includes(w.id) && currentWord(pz, next) !== w) {
+    const cells = w.cells.slice(w.cells.indexOf(at) + 1);
+    if (cells.length) return { ...next, tail: cells };
+  }
+  return next;
 }
 
 export function backspace(pz: Puzzle, st: PlayState): PlayState {
+  if (st.tail) st = { ...st, tail: undefined };
   const w = currentWord(pz, st);
   const locked = (i: number) => isLocked(pz, st, i);
   let target = st.cursor;
@@ -366,7 +373,7 @@ export function revealLetter(pz: Puzzle, st: PlayState, rand: () => number = Mat
   const at = open[Math.min(open.length - 1, Math.floor(rand() * open.length))]!;
   const entries = st.entries.map((e, i) => (i === at ? pz.cells[at]!.solution : e));
   const revealed = [...st.revealed, at];
-  const next = settle(pz, { ...st, entries, revealed }, wordsAt(pz, at));
+  const next = settle(pz, { ...st, entries, revealed, tail: undefined }, wordsAt(pz, at));
   if (!next.solved.includes(w.id) && at !== st.cursor && !right(st.cursor)) return { ...next, skip: [], echo: null };
   return moveOn(pz, { ...next, echo: null }, w, at);
 }

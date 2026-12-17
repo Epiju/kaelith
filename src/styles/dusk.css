@@ -1775,11 +1775,7 @@ button.star-row:active {
   z-index: 30;
   gap: 3px;
   padding: 8px 12px 9px;
-  /* she keeps playing: taps go through it */
-  pointer-events: none;
-}
-.puzzle .moment.banner {
-  top: calc(env(safe-area-inset-top) + 6px);
+  cursor: pointer;
 }
 .puzzle .moment.caption {
   top: auto;
@@ -1815,10 +1811,6 @@ button.star-row:active {
   font-weight: 700;
 }
 .puzzle .moment-text {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
   font-size: 15px;
   line-height: 1.32;
 }
@@ -1839,21 +1831,6 @@ button.star-row:active {
     opacity: 0;
     transform: translateY(12px);
   }
-}
-/* over the title bar (no room above the grid): it keeps within the bar, the story in two lines */
-.puzzle .moment.over-bar {
-  max-height: calc(var(--bar-h, 70px) - 4px);
-  overflow: hidden;
-  padding: 5px 10px 6px;
-  gap: 1px;
-}
-.puzzle .moment.over-bar .moment-word {
-  font-size: 15px;
-}
-.puzzle .moment.over-bar .moment-text {
-  -webkit-line-clamp: 2;
-  font-size: 13px;
-  line-height: 1.25;
 }
 /* on a computer the caption reads at the scene's scale */
 .puzzle .moment.caption {
@@ -2134,10 +2111,16 @@ button.star-row:active {
 }
 
 /* ---------- a found word, told in the clue card for a moment: a tap (or a key) and the next clue is back ---------- */
+/* Let the fragment size the row. The stage gives up space before a line is lost. */
+.dusk .clue.telling {
+  flex: none;
+  padding: 0;
+}
+.clue.telling > :is(.clue-main, .icon-btn) {
+  display: none;
+}
 .clue-story {
-  position: absolute;
-  z-index: 4;
-  inset: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2188,10 +2171,6 @@ button.star-row:active {
   background: var(--accent);
 }
 .story-line {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
   font: 400 14.5px/1.28 var(--f-clue);
 }
 @keyframes k-story-in {

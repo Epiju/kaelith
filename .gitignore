@@ -4,3 +4,7 @@ dist
 .DS_Store
 # reference photos never go in the repo
 references/
+
+# Playwright
+/test-results/
+/playwright-report/
