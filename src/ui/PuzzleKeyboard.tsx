@@ -82,11 +82,25 @@ interface Controls {
 }
 
 export function usePuzzleKeys({ pz, act, type, erase }: Controls, paused: boolean) {
-  // Physical keyboard on a computer
+  // Escape switches between crossword shortcuts and native keyboard navigation.
+  const browsing = useRef(false);
   useLayoutEffect(() => {
     if (paused) return;
+    const resumeTyping = () => { browsing.current = false; };
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || document.querySelector('dialog[open]')) return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || document.querySelector('dialog[open]')) return;
+      if (e.key === 'Escape') {
+        if (e.repeat) return;
+        e.preventDefault();
+        browsing.current = !browsing.current;
+        const target = browsing.current ? '.puzzle .bar button' : '.puzzle .cursor';
+        document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
+        return;
+      }
+      if (browsing.current) {
+        if (!normalizeKey(e.key) && e.key !== 'Backspace') return;
+        resumeTyping();
+      }
       if (e.key === 'Backspace') {
         e.preventDefault();
         erase();
@@ -119,7 +133,11 @@ export function usePuzzleKeys({ pz, act, type, erase }: Controls, paused: boolea
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', resumeTyping);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', resumeTyping);
+    };
   }, [pz, paused, act, type, erase]);
 }
 
@@ -134,7 +152,7 @@ export function PuzzleKeyboard({ pz, act, type, erase, st, physical, desk }: Key
   const word = currentWord(pz, st);
   return physical ? (
     <div class="physical-panel">
-      <p class="cl-help"><kbd>↔ ↕</kbd> Case · <kbd>Espace</kbd> Sens · <kbd>Tab</kbd> Suite · <kbd>Maj + Tab</kbd> Retour</p>
+      <p class="cl-help"><kbd>↔ ↕</kbd> Case · <kbd>Espace</kbd> Sens · <kbd>Tab</kbd> Suite · <kbd>Maj + Tab</kbd> Retour · <kbd>Échap</kbd> Commandes</p>
       {desk && <ClueList pz={pz} st={st} current={word.id} onPick={(id) => act((s) => selectWord(pz, s, id))} />}
     </div>
   ) : (

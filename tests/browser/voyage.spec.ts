@@ -1,3 +1,4 @@
+import { offlineTest } from './offline.ts';
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { ISLANDS } from '../../src/data.ts';
@@ -207,12 +208,13 @@ test('the mailbox preserves the surprise until the end of the tapestry', async (
   await expect(page.locator('.paw-letter').first()).toContainText('Pour Alice');
 });
 
-test('a legacy letter bookmark opens both downloadable PNG keepsakes offline', async ({ page }) => {
+offlineTest('a legacy letter bookmark opens both downloadable PNG keepsakes offline', async ({ page, site }) => {
   const save = applyCode({ islands: {} }, ISLANDS, [1, 2, 3, 1, 2, 3]);
   await start(page, 'fin', { ...save, finalePage: 14 });
   await expect(page.locator('.missive > :last-child')).toHaveText('Julien');
   await page.evaluate(() => document.fonts.ready);
-  await page.context().setOffline(true);
+  await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated');
+  await site.close();
   for (const [label, filename] of [
     ['Garder un souvenir de notre aventure', 'kaelith-noel-2026.png'],
     ['Télécharger la lettre de Noël', 'lettre-pour-alice.png'],
@@ -225,6 +227,17 @@ test('a legacy letter bookmark opens both downloadable PNG keepsakes offline', a
     expect(png.toString('ascii', 1, 4)).toBe('PNG');
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1440, 1800]);
   }
+});
+
+test('a stalled font request cannot leave both keepsake buttons disabled', async ({ page }) => {
+  const save = applyCode({ islands: {} }, ISLANDS, [1, 2, 3, 1, 2, 3]);
+  await start(page, 'fin', { ...save, finalePage: 14 });
+  await expect(page.locator('.missive')).toBeVisible();
+  await page.evaluate(() => { document.fonts.load = () => new Promise(() => {}); });
+  const download = page.waitForEvent('download', { timeout: 6000 });
+  await page.locator('.keepsakes button').first().click();
+  expect((await download).suggestedFilename()).toBe('kaelith-noel-2026.png');
+  await expect(page.locator('.keepsakes button:enabled')).toHaveCount(2);
 });
 
 test.describe('optional sock trail', () => {

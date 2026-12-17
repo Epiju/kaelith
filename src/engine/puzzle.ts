@@ -133,6 +133,8 @@ export interface PlayState {
   revealed: number[];
   /** Diddy's free clue affects the unassisted badge, never the stars. */
   usedClue?: boolean;
+  /** Answers helped by Diddy in this attempt, even if selected again after a reload. */
+  assisted?: string[];
   cursor: number;
   dir: Dir;
   solved: string[];
@@ -157,6 +159,7 @@ export function initialState(pz: Puzzle, saved?: Partial<PlayState>): PlayState 
     entries,
     revealed: saved?.revealed ?? [],
     usedClue: saved?.usedClue ?? false,
+    assisted: saved?.assisted ?? [],
     cursor: first.cells[0]!,
     dir: first.dir,
     solved: [],
@@ -322,16 +325,30 @@ export function typeLetter(pz: Puzzle, st: PlayState, letter: string): PlayState
     if (k < 0) return moveOn(pz, { ...st, echo: null }, w, st.cursor);
     cur = { ...st, cursor: rest[k]!, skip: rest.slice(0, k) };
   }
-  // the letter already there, just passed over: taken as typed over it
   const skip = cur.skip ?? [];
-  if (skip.length && cur.entries[skip[0]!] === letter) return { ...cur, skip: skip.slice(1), echo: skip[0]!, wrong: null };
+  const passedCell = skip[0];
   const at = cur.cursor;
+  // If both the crossing and the gap take S (BOSSE), fill the gap now.
+  // The second S in a fully typed answer can still echo over that square.
+  const matches = passedCell !== undefined && cur.entries[passedCell] === letter;
+  if (matches && (pz.cells[at]!.solution !== letter || skip.some(i => cur.entries[i] !== pz.cells[i]!.solution)))
+    return { ...cur, skip: skip.slice(1), echo: passedCell, wrong: null };
+
+  // Retyping after a partial guess: correct a skipped, editable prefix in place.
+  // A normal continuation still goes to the cursor, and crossings stay locked.
+  if (!matches && passedCell !== undefined && pz.cells[passedCell]!.solution === letter && !isLocked(pz, cur, passedCell)) {
+    const entries = cur.entries.slice();
+    entries[passedCell] = letter;
+    return settle(pz, { ...cur, entries, skip: skip.slice(1), echo: null }, wordsAt(pz, passedCell));
+  }
   const entries = cur.entries.map((e, i) => (i === at ? letter : e));
   const next = moveOn(pz, settle(pz, { ...cur, entries, skip: [], echo: null }, wordsAt(pz, at)), w, at);
   if (next.solved.includes(w.id) && currentWord(pz, next) !== w) {
     const cells = w.cells.slice(w.cells.indexOf(at) + 1);
+    if (matches) cells.unshift(at);
     if (cells.length) return { ...next, tail: cells };
   }
+  if (matches && currentWord(pz, next) === w) return { ...next, skip: [at, ...(next.skip ?? [])] };
   return next;
 }
 

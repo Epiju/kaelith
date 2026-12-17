@@ -61,7 +61,7 @@ export function PuzzlePanel({ panel, word, reveals, mode, onMode, onReveal, onCl
             <KeyboardSettings mode={mode} onMode={onMode} />
             <p>{SPELLING_TIP}</p>
             <p>Flèches pour te déplacer, espace pour changer de sens, Tab pour la suite et Maj + Tab pour revenir.</p>
-            <p>Entrée pour tourner la page, Échap pour fermer.</p>
+            <p>Échap ferme ce panneau. Dans la grille, Échap alterne entre la saisie et les commandes accessibles avec Tab.</p>
             <button type="button" class="btn" onClick={onClose}>Fermer</button>
           </>
         ) : panel === 'read' ? (

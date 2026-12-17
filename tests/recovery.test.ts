@@ -1,9 +1,16 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { backupRead } from '../src/engine/backup.ts';
-import { loadSave, restoreSave, SAVE_KEY } from '../src/engine/progress.ts';
+import { ISLANDS } from '../src/data.ts';
+import { MINI } from '../src/game/mini.ts';
+import { gridSig } from '../src/engine/regrid.ts';
+import { backupRead, backupWrite } from '../src/engine/backup.ts';
+import { loadSave, restoreSave, SAVE_KEY, wipeAll, writeSave } from '../src/engine/progress.ts';
 
 vi.mock('../src/engine/backup.ts', () => ({ backupRead: vi.fn(), backupWrite: vi.fn() }));
-const backup = JSON.stringify({ islands: { brume: { entries: ['R'], revealed: [] } }, seen: ['opening'] });
+const restore = () => restoreSave(ISLANDS, MINI.puzzle);
+const puzzle = ISLANDS[0]!.puzzle;
+const entries = puzzle.cells.map(c => c?.solution ?? '');
+const grid = { entries, revealed: [], grid: gridSig(puzzle) };
+const backup = JSON.stringify({ islands: { brume: grid }, seen: ['opening'] });
 let primary: string | null;
 
 beforeEach(() => {
@@ -23,16 +30,15 @@ it.each([
 ])(
   'restores a missing or invalid primary (%s)', async raw => {
     primary = raw;
-    await restoreSave();
-    expect(primary).toBe(backup);
+    await restore();
+    expect(JSON.parse(primary!)).toEqual(JSON.parse(backup));
   },
 );
 
-it.each(['{"islands":{}}', '{"islands":{"brume":{"entries":["A"]}}}'])(
+it.each(['{"islands":{}}', JSON.stringify({ islands: { brume: { entries } } })])(
   'respects resets and legacy saves (%s)', async raw => {
     primary = raw;
-    await restoreSave();
-    expect(backupRead).not.toHaveBeenCalled();
+    await restore();
     expect(primary).toBe(raw);
   },
 );
@@ -41,7 +47,7 @@ it('preserves usable islands if the backup is broken too', async () => {
   const raw = '{"islands":{"brume":{"entries":["R",false]},"tapis":null},"seen":true}';
   primary = raw;
   vi.mocked(backupRead).mockResolvedValue('{"islands":[]}');
-  await restoreSave();
+  await restore();
   expect(primary).toBe(raw);
   expect(loadSave()).toMatchObject({ islands: { brume: { entries: ['R', ''], revealed: [] } } });
   expect(loadSave().seen).toBeUndefined();
@@ -49,9 +55,56 @@ it('preserves usable islands if the backup is broken too', async () => {
 
 it('does not overwrite another tab while waiting for IndexedDB', async () => {
   primary = '{';
-  const pending = restoreSave();
+  const pending = restore();
   const newer = '{"islands":{},"seen":["howto"]}';
   primary = newer;
   await pending;
   expect(primary).toBe(newer);
+});
+
+it.each([
+  { ...grid, entries: [] },
+  { ...grid, entries: entries.slice(1) },
+  { ...grid, entries: entries.map((e, i) => puzzle.cells[i] ? e : 'X') },
+  { ...grid, revealed: [entries.length] },
+  { ...grid, revealed: [entries.indexOf('')] },
+  { ...grid, revealed: [entries.findIndex(Boolean)], entries: entries.map(() => '') },
+])('checks actual grid shape even with a matching fingerprint (%#)', async broken => {
+  primary = JSON.stringify({ islands: { brume: broken } });
+  await restore();
+  expect(loadSave().islands.brume?.entries).toEqual(entries);
+});
+
+it('recovers a damaged bonus but never promotes a damaged backup', async () => {
+  const damaged = JSON.stringify({ islands: {}, bonus: { entries: [], grid: gridSig(MINI.puzzle) } });
+  primary = damaged;
+  await restore();
+  expect(loadSave().islands.brume?.entries).toEqual(entries);
+  primary = null;
+  vi.mocked(backupRead).mockResolvedValue(damaged);
+  await restore();
+  expect(primary).toBeNull();
+});
+
+it('a quota fallback cannot replace a different save or reset', async () => {
+  primary = '{"islands":{}}';
+  const fallbackFor = JSON.stringify({ islands: {}, seen: ['opening'] });
+  vi.mocked(backupRead).mockResolvedValue(JSON.stringify({ ...JSON.parse(backup), fallbackFor }));
+  await restore();
+  expect(primary).toBe('{"islands":{}}');
+});
+
+it('wiping with a full local store discards even the pending voyage and fallback metadata', async () => {
+  primary = backup;
+  vi.stubGlobal('localStorage', {
+    getItem: () => primary,
+    setItem: () => { throw new Error('Full'); },
+    removeItem: (key: string) => { if (key === SAVE_KEY) primary = null; },
+  });
+  writeSave({ islands: {}, seen: ['howto'] });
+  expect(loadSave().seen).toEqual(['howto']);
+  await wipeAll();
+  expect(primary).toBeNull();
+  expect(loadSave()).toEqual({ islands: {} });
+  expect(backupWrite).toHaveBeenLastCalledWith(SAVE_KEY, '{"islands":{}}');
 });

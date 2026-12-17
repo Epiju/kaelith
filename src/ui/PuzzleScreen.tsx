@@ -161,13 +161,23 @@ export function PuzzleScreen({ island, home, saved, onSave, onBack, onNext, next
   useLayoutEffect(() => {
     const prev = previous.current;
     previous.current = st;
-    if (st.entries === prev.entries && st.revealed === prev.revealed && st.usedClue === prev.usedClue) return;
+    if (st.entries === prev.entries && st.revealed === prev.revealed &&
+      st.usedClue === prev.usedClue && st.assisted === prev.assisted) return;
     onSave(st, done);
     const fresh = st.solved.filter((id) => !prev.solved.includes(id));
     if (!fresh.length) return;
-    combo.current++;
-    for (let k = 0; k < fresh.length; k++) onEvent?.({ type: 'word', combo: combo.current });
-    const c = combo.current;
+    if (say) {
+      stopVoice('diddy');
+      setSay(null);
+    }
+    // An assisted answer breaks a streak and cannot start the next one.
+    const added = fresh.map((id, k) => {
+      const helped = st.assisted?.includes(id) || pz.wordById.get(id)!.cells.some(i => st.revealed.includes(i));
+      combo.current = helped || st.wrong ? 0 : combo.current + 1;
+      onEvent?.({ type: 'word', combo: combo.current });
+      return { id, ...comboLine(combo.current), last: done && k === fresh.length - 1 };
+    });
+    const c = Math.max(1, combo.current);
     // a breath of stillness after the last letter, then the word clicks shut: stitches tighten, the hoop wobbles
     later(0.06, () => {
       setPopped(fresh);
@@ -198,7 +208,6 @@ export function PuzzleScreen({ island, home, saved, onSave, onBack, onNext, next
       later(6.5, () => setBalloon(Date.now()));
     }
     if (done) setBalloon(0);
-    const added = fresh.map((id, k) => ({ id, ...comboLine(c), last: done && k === fresh.length - 1 }));
     enqueue(added);
   }, [st]);
 
@@ -337,7 +346,9 @@ export function PuzzleScreen({ island, home, saved, onSave, onBack, onNext, next
     if (done || !word.hint || st.solved.includes(word.id) || moment?.leaving || Date.now() - closedAt.current < 400) return;
     // help, even free, ends the combo: a combo is words found all alone
     combo.current = 0;
-    setSt((s) => s.usedClue ? s : { ...s, usedClue: true });
+    setSt((s) => s.assisted?.includes(word.id) ? s : {
+      ...s, usedClue: true, assisted: [...(s.assisted ?? []), word.id],
+    });
     setAsked((a) => (a.includes(word.id) ? a : [...a, word.id]));
     diddySays(word.hint);
   };
@@ -386,7 +397,9 @@ export function PuzzleScreen({ island, home, saved, onSave, onBack, onNext, next
   const type = (ch: string) => {
     const s = stRef.current;
     sfx.key(Math.max(0, currentWord(pz, s).cells.indexOf(s.cursor)), theme);
-    act((s) => typeLetter(pz, s, ch));
+    // Echoes finish spelling the previous answer. Only new input dismisses its caption.
+    if (s.tail?.length && s.entries[s.tail[0]!] === ch) setSt(prev => typeLetter(pz, prev, ch));
+    else act(prev => typeLetter(pz, prev, ch));
   };
   // previous / next clue, by the arrows or a swipe on the clue
   const navDir = useRef(1);

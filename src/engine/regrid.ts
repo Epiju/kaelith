@@ -20,11 +20,12 @@ export function gridSig(pz: Puzzle): string {
 
 /** Was this island saved on this grid? Saves from before fingerprints are judged by their shape. */
 export function fitsGrid(pz: Puzzle, saved: IslandSave): boolean {
-  if (saved.grid) return saved.grid === gridSig(pz);
+  if (saved.grid && saved.grid !== gridSig(pz)) return false;
   return (
     saved.entries.length === pz.cells.length &&
     saved.entries.every((e, i) => !e || !!pz.cells[i]) &&
-    saved.revealed.every((i) => !!pz.cells[i])
+    new Set(saved.revealed).size === saved.revealed.length &&
+    saved.revealed.every((i) => !!pz.cells[i] && saved.entries[i] === pz.cells[i]!.solution)
   );
 }
 
@@ -41,7 +42,7 @@ export function fitSaves(save: Save, islands: { id: string; puzzle: Puzzle }[]):
       const lettered = pz.cells.flatMap((c, k) => (c ? [k] : []));
       fitted[id] = { entries: pz.cells.map((c) => c?.solution ?? ''), revealed: lettered.slice(0, saved.revealed.length), doneAt: saved.doneAt, grid: gridSig(pz), ...(saved.best ? { best: saved.best } : {}) };
     } else {
-      fitted[id] = { entries: [], revealed: [], grid: gridSig(pz) };
+      fitted[id] = { entries: pz.cells.map(() => ''), revealed: [], grid: gridSig(pz) };
     }
   }
   return changed ? { ...save, islands: fitted } : save;

@@ -176,13 +176,27 @@ function HoldButton({ label, onDone, ms = 2000 }: { label: string; onDone: () =>
     timer.current = undefined;
     setHeld(false);
   };
-  useEffect(() => stop, []);
+  useEffect(() => {
+    // A release can land on another control, or outside the tab altogether.
+    window.addEventListener('blur', stop);
+    document.addEventListener('visibilitychange', stop);
+    return () => {
+      clearTimeout(timer.current);
+      window.removeEventListener('blur', stop);
+      document.removeEventListener('visibilitychange', stop);
+    };
+  }, []);
   return (
     <button
       type="button"
       class={`btn small danger hold${held ? ' held' : ''}`}
       style={{ '--hold': `${ms}ms` }}
-      onPointerDown={(e) => (e.preventDefault(), start())}
+      onBlur={stop}
+      onPointerDown={(e) => {
+        if (e.button !== 0 || !e.isPrimary) return;
+        e.preventDefault();
+        start();
+      }}
       onPointerUp={stop}
       onPointerLeave={stop}
       onPointerCancel={stop}

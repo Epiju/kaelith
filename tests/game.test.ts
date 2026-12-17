@@ -73,7 +73,8 @@ describe('travel codes', () => {
     const { CODE_WORDS, travelCode, readCode } = await import('../src/game/passcode.ts');
     const { ISLANDS } = await import('../src/data.ts');
     expect(new Set(CODE_WORDS).size).toBe(CODE_WORDS.length);
-    const answers = new Set(ISLANDS.flatMap(({ puzzle }) => puzzle.words.map(w => w.answer)));
+    const { MINI } = await import('../src/game/mini.ts');
+    const answers = new Set([...ISLANDS, MINI].flatMap(({ puzzle }) => puzzle.words.map(w => w.answer)));
     expect(CODE_WORDS.filter(word => answers.has(word))).toEqual([]);
     const seen = new Set<string>();
     // every number of islands done, every way of getting their stars
@@ -85,7 +86,10 @@ describe('travel codes', () => {
         expect(seen.has(code)).toBe(false);
         seen.add(code);
         expect(readCode(code, ISLANDS.length)).toEqual(stars);
-        // All old codes still work, including MIEL in either or both positions.
+        // Codes from both earlier vocabularies retain the same stars.
+        const old = code.replaceAll('BRIOCHE', 'BISCUIT');
+        expect(readCode(old, ISLANDS.length)).toEqual(stars);
+        expect(readCode(old.replaceAll('FLOCON', 'MIEL'), ISLANDS.length)).toEqual(stars);
         expect(readCode(code.replaceAll('FLOCON', 'MIEL'), ISLANDS.length)).toEqual(stars);
       }
     }
@@ -165,7 +169,7 @@ describe('saves made on an older version of a grid', () => {
     expect(done.doneAt).toBe('hier');
     expect(isComplete(a!.puzzle, initialState(a!.puzzle, done))).toBe(true);
     expect(islandStars(fitted, a!.id)).toBe(islandStars(save, a!.id));
-    expect(fitted.islands[b!.id]!.entries).toEqual([]);
+    expect(fitted.islands[b!.id]!.entries).toEqual(b!.puzzle.cells.map(() => ''));
     expect(fitted.islands[b!.id]!.grid).toBe(gridSig(b!.puzzle));
     // a save that belongs to its grid is left alone
     expect(fitsGrid(a!.puzzle, done)).toBe(true);

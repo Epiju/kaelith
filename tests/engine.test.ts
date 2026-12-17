@@ -359,3 +359,41 @@ describe('word breaks in the grid', () => {
     expect(wordBreaks('Parchemin')).toEqual([]);
   });
 });
+
+describe('resuming and retyping real answers', () => {
+  for (const { id, puzzle } of [...ISLANDS, MINI]) {
+    it(`${id} accepts whole answers and gaps for every crossing combination`, () => {
+      for (const w of puzzle.words) {
+        const crossings = w.cells.filter(i => puzzle.cells[i]!.across && puzzle.cells[i]!.down);
+        for (let mask = 1; mask < 2 ** crossings.length; mask++) {
+          const before = initialState(puzzle);
+          crossings.forEach((cell, n) => {
+            if (mask & (1 << n)) before.entries[cell] = puzzle.cells[cell]!.solution;
+          });
+          const expected = [...before.entries];
+          for (const i of w.cells) expected[i] = puzzle.cells[i]!.solution;
+          const gaps = w.cells.filter(i => !before.entries[i]).map(i => expected[i]).join('');
+          for (const keys of [gaps, w.answer]) {
+            let state = selectWord(puzzle, before, w.id);
+            for (const key of keys) state = typeLetter(puzzle, state, key);
+            expect(state.entries, w.answer + ' / ' + keys).toEqual(expected);
+          }
+        }
+      }
+    });
+
+    it(`${id} can correct a partial guess by retyping from the start`, () => {
+      for (const w of puzzle.words) {
+        for (let i = 0; i < w.answer.length - 1; i++) {
+          let state = selectWord(puzzle, initialState(puzzle), w.id);
+          const guess = w.answer.slice(0, i) + (w.answer[i] === 'X' ? 'Z' : 'X');
+          for (const key of guess) state = typeLetter(puzzle, state, key);
+          state = selectWord(puzzle, initialState(puzzle, state), w.id);
+          for (const key of w.answer) state = typeLetter(puzzle, state, key);
+          expect(state.solved, w.answer + ' after ' + guess).toContain(w.id);
+          expect(state.entries.filter(Boolean)).toHaveLength(w.cells.length);
+        }
+      }
+    });
+  }
+});

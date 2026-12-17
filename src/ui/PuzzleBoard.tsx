@@ -85,6 +85,7 @@ export function PuzzleBoard({ pz, st, gold, cellSize, gentle, frayed, popped, st
                 key={i}
                 type="button"
                 role="gridcell"
+                tabIndex={i === st.cursor ? 0 : -1}
                 data-i={i}
                 class={cls.join(' ')}
                 style={wave !== undefined ? { '--k': wave } : undefined}

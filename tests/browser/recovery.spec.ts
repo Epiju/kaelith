@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { SAVE_KEY } from '../../src/engine/progress.ts';
+import { offlineTest } from './offline.ts';
 
 test('production ignores the atelier URL and session flag', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('kaelith:atelier', '1'));
@@ -10,11 +11,11 @@ test('production ignores the atelier URL and session flag', async ({ page }) => 
   await expect(page.locator('.finale-nav')).toHaveCount(0);
 });
 
-test('a confirmed travel code survives a cold offline start and a damaged local save', async ({ page, context }) => {
+offlineTest('a confirmed travel code survives a cold offline start and a damaged local save', async ({ page, context, site }) => {
   await page.goto('./#voyage=MIEL-CANNELLE');
   await page.locator('.voyage-preview').getByRole('button', { name: 'Reprendre' }).click();
   await expect(page.locator('.island-btn.done')).toHaveCount(2);
-  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated');
   await expect.poll(() => page.evaluate(key => new Promise<boolean>((resolve, reject) => {
     const open = indexedDB.open('kaelith');
     open.onerror = () => reject(open.error);
@@ -29,7 +30,7 @@ test('a confirmed travel code survives a cold offline start and a damaged local 
 
   await page.evaluate(key => localStorage.setItem(key, '{'), SAVE_KEY);
   await page.close();
-  await context.setOffline(true);
+  await site.close();
   const reopened = await context.newPage();
   await reopened.goto('./#carte');
   await expect(reopened.locator('.island-btn.done')).toHaveCount(2);

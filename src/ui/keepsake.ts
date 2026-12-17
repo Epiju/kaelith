@@ -4,6 +4,7 @@ import { SPRITES, THREADS, type SpriteName } from '../art/sprites.ts';
 import { drawStitches } from '../art/stitch.ts';
 import { BOOK } from '../data.ts';
 import { CHRISTMAS } from '../story/text.ts';
+import { loadCanvasFonts } from './postcard.ts';
 
 export type Keepsake = 'voyage' | 'letter';
 type Context = CanvasRenderingContext2D;
@@ -121,8 +122,9 @@ function letter(c: Context) {
 
 /** Render locally, including on a phone without a network connection. */
 export async function keepsakeBlob(kind: Keepsake): Promise<Blob | null> {
-  await Promise.all(['400 54px Kalam', '700 72px Kalam', '400 74px "IM Fell French Canon"', '600 53px "Pixelify Sans"']
-    .map(font => document.fonts.load(font).catch(() => [])));
+  const fonts = ['400 54px Kalam', '700 72px Kalam'];
+  if (kind === 'voyage') fonts.push('400 74px "IM Fell French Canon"', '600 53px "Pixelify Sans"');
+  await loadCanvasFonts(fonts);
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;

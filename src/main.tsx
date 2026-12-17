@@ -19,6 +19,8 @@ import './styles/game.css';
 import './styles/dusk.css';
 import { App } from './app.tsx';
 import { installUnlock } from './audio/sound.ts';
+import { ISLANDS } from './data.ts';
+import { MINI } from './game/mini.ts';
 import { restoreSave } from './engine/progress.ts';
 import { installOffline } from './offline.ts';
 import { applyComfort } from './ui/prefs.ts';
@@ -30,4 +32,4 @@ installOffline();
 document.addEventListener('touchstart', () => {}, { passive: true });
 
 // the save is checked against its IndexedDB copy first, so a voyage the browser lost comes back
-void restoreSave().finally(() => render(<App />, document.getElementById('app')!));
+void restoreSave(ISLANDS, MINI.puzzle).finally(() => render(<App />, document.getElementById('app')!));

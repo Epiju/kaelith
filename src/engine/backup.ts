@@ -10,7 +10,12 @@ function open(): Promise<IDBDatabase | null> {
     try {
       const req = indexedDB.open(DB, 1);
       req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-      req.onsuccess = () => resolve(req.result);
+      let blocked = false;
+      req.onblocked = () => {
+        blocked = true;
+        resolve(null);
+      };
+      req.onsuccess = () => blocked ? req.result.close() : resolve(req.result);
       req.onerror = () => resolve(null);
     } catch {
       resolve(null);

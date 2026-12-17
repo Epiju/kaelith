@@ -1,6 +1,6 @@
 import { backupRead, backupWrite } from './backup.ts';
 import { solvedWords, type PlayState, type Puzzle } from './puzzle.ts';
-import { gridSig } from './regrid.ts';
+import { fitsGrid, gridSig } from './regrid.ts';
 
 export const SAVE_KEY = 'kaelith:v1';
 
@@ -8,6 +8,7 @@ export interface IslandSave {
   entries: string[];
   revealed: number[];
   usedClue?: boolean;
+  assisted?: string[];
   /** Words discovered across attempts at an unfinished grid. A finished island unlocks all of them. */
   found?: string[];
   /** Discovery order differs from crossword numbering, especially after a restart. */
@@ -79,7 +80,7 @@ const isLetter = (v: unknown): v is string => isText(v) && /^[A-Z]?$/.test(v);
 const strings = (v: unknown): v is string[] => Array.isArray(v) && v.every(isText);
 
 /** Keep usable parts of a damaged save if neither store has a clean copy. */
-function parseSave(raw: string | null): { save: Save; intact: boolean } | null {
+function parseSave(raw: string | null): { save: Save; intact: boolean; fallbackFor?: string | null } | null {
   if (!raw) return null;
   let data: unknown;
   try {
@@ -107,6 +108,7 @@ function parseSave(raw: string | null): { save: Save; intact: boolean } | null {
       entries: Array.isArray(entries) ? entries.map(e => isLetter(e) ? e : '') : [],
       revealed: Array.isArray(revealed) ? revealed.filter(isCount) : [],
       found: optional(value.found, strings),
+      assisted: optional(value.assisted, strings),
       lastFound: optional(value.lastFound, isText),
       grid: optional(value.grid, isText),
       doneAt: optional(value.doneAt, isText),
@@ -138,11 +140,14 @@ function parseSave(raw: string | null): { save: Save; intact: boolean } | null {
   if (data.finalePage === 'delivery' || isCount(data.finalePage))
     save.finalePage = data.finalePage;
   else if (data.finalePage !== undefined) intact = false;
-  return { save, intact };
+  const fallbackFor = data.fallbackFor === null || isText(data.fallbackFor) ? data.fallbackFor : undefined;
+  return { save, intact, fallbackFor };
 }
 
-/** The serialized value doubles as a version, including for pre-existing saves. */
-export function readSnapshot(): string | null {
+/** A failed local write is still usable until another tab replaces that exact primary. */
+let pending: { base: string | null; raw: string } | undefined;
+
+function readPrimary(): string | null {
   try {
     return localStorage.getItem(SAVE_KEY);
   } catch {
@@ -150,36 +155,59 @@ export function readSnapshot(): string | null {
   }
 }
 
+export function readSnapshot(): string | null {
+  const primary = readPrimary();
+  if (pending && pending.base === primary) return pending.raw;
+  pending = undefined;
+  return primary;
+}
+
 export function loadSave(raw = readSnapshot()): Save {
   return parseSave(raw)?.save ?? { islands: {} };
 }
 
-export function writeSave(save: Save): string | null {
+// Keep the normal backup identical to localStorage. Only a failed primary write
+// carries its old value, so an unrelated backup can never override a valid reset.
+function storePrimary(save: Save): { raw: string; backup: string } {
   const raw = JSON.stringify(save);
-  let snapshot: string | null;
+  const base = readPrimary();
   try {
     localStorage.setItem(SAVE_KEY, raw);
-    snapshot = raw;
+    pending = undefined;
+    return { raw, backup: raw };
   } catch {
-    /* storage full or unavailable: the game still works for this visit */
-    snapshot = readSnapshot();
+    pending = { base, raw };
+    return { raw, backup: JSON.stringify({ ...save, fallbackFor: base }) };
   }
-  void backupWrite(SAVE_KEY, raw);
-  return snapshot;
 }
 
-/** Recover a missing or corrupt primary before opening the game. Even an empty valid reset wins. */
-export async function restoreSave(): Promise<void> {
-  const before = readSnapshot();
-  if (parseSave(before)?.intact) return;
-  const copy = await backupRead(SAVE_KEY);
-  if (!copy || !parseSave(copy)?.intact) return;
-  try {
-    // A different tab may have played or reset the voyage during the asynchronous read.
-    if (localStorage.getItem(SAVE_KEY) === before) localStorage.setItem(SAVE_KEY, copy);
-  } catch {
-    /* storage unavailable */
+export function writeSave(save: Save): string {
+  const { raw, backup } = storePrimary(save);
+  void backupWrite(SAVE_KEY, backup);
+  return raw;
+}
+
+/** Validate dimensions even when the fingerprint survived a partial write. */
+function usable(raw: string | null, islands: { id: string; puzzle: Puzzle }[], bonus: Puzzle) {
+  const parsed = parseSave(raw);
+  if (!parsed?.intact) return null;
+  const { save } = parsed;
+  for (const { id, puzzle } of islands) {
+    const grid = save.islands[id];
+    if (grid && !fitsGrid(puzzle, grid)) return null;
   }
+  if (save.bonus && !fitsGrid(bonus, save.bonus)) return null;
+  return parsed;
+}
+
+/** Check both stores before rendering, including when the primary is readable but stale. */
+export async function restoreSave(islands: { id: string; puzzle: Puzzle }[], bonus: Puzzle): Promise<void> {
+  const before = readPrimary();
+  const backup = usable(await backupRead(SAVE_KEY), islands, bonus);
+  if (!backup || readPrimary() !== before) return;
+  if (backup.fallbackFor !== before && usable(before, islands, bonus)) return;
+  const { raw } = storePrimary(backup.save);
+  if (!pending && backup.fallbackFor !== undefined) await backupWrite(SAVE_KEY, raw);
 }
 
 /** Stars for a finished grid: three without help, two with a little, one with more. */
@@ -207,6 +235,7 @@ export function saveGrid(prev: IslandSave | undefined, st: PlayState, done: bool
     entries: st.entries,
     revealed: st.revealed,
     usedClue: st.usedClue,
+    assisted: st.assisted,
     lastFound,
     ...(!done && !prev?.doneAt ? { found: [...new Set([...known, ...st.solved])] } : {}),
     doneAt: done ? (prev?.doneAt ?? new Date().toString()) : prev?.doneAt,
@@ -222,13 +251,15 @@ export function saveGrid(prev: IslandSave | undefined, st: PlayState, done: bool
  * of the game itself is not the player's data and stays. Only this browser's copy of the book is cleared.
  */
 export async function wipeAll(): Promise<void> {
-  const raw = JSON.stringify({ islands: {} } satisfies Save);
+  // A wipe must never embed the old voyage in fallback metadata.
+  pending = undefined;
+  const empty = JSON.stringify({ islands: {} });
   try {
-    localStorage.setItem(SAVE_KEY, raw);
+    localStorage.setItem(SAVE_KEY, empty);
   } catch {
-    /* unavailable: nothing to clear here */
+    try { localStorage.removeItem(SAVE_KEY); } catch { /* storage unavailable */ }
   }
-  await backupWrite(SAVE_KEY, raw);
+  await backupWrite(SAVE_KEY, empty);
   for (const store of [() => localStorage, () => sessionStorage]) {
     try {
       const st = store();
